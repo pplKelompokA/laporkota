@@ -1,4 +1,6 @@
-# LaporKota Template
+# LaporKota
+
+## Bagian Frontendnya di folder client
 
 ## Setup
 
