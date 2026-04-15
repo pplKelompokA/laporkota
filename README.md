@@ -8,8 +8,8 @@
 
 ## Install
 
-npm install
-npm run install-client
+- npm install
+- npm run install-client
 
 ## Run Dev
 
@@ -17,8 +17,8 @@ npm run dev
 
 ## Build Production
 
-npm run build
-npm start
+- npm run build
+- npm start
 
 ## Database
 
