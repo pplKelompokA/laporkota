@@ -6,13 +6,15 @@ const UserDashboard = () => {
   const dummyReports = [
     {
       id: 1,
-      title: 'Text',
-      description: 'Text TextTextTextTextTextTextText'
+      title: 'Jalan Berlubang di Jl. Sudirman',
+      description: 'Terdapat lubang besar di tengah jalan yang sangat membahayakan pengendara.',
+      date: '14 April 2025'
     },
     {
       id: 2,
-      title: 'Text',
-      description: 'Text TextTextTextTextTextTextText'
+      title: 'Lampu Jalan Mati di Gang Mawar',
+      description: 'Lampu penerangan jalan sudah mati sejak seminggu yang lalu dan belum diperbaiki.',
+      date: '15 April 2025'
     }
   ];
 
@@ -30,6 +32,7 @@ const UserDashboard = () => {
               key={report.id}
               title={report.title}
               description={report.description}
+              date={report.date}
             />
           ))}
         </div>

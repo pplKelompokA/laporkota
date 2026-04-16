@@ -16,11 +16,22 @@
   margin-bottom: 12px;
 }
 
+.report-title-area {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .report-title {
   margin: 0;
   color: var(--primary-blue-dark);
   font-size: 16px;
   font-weight: 700;
+}
+
+.report-date {
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .report-actions {

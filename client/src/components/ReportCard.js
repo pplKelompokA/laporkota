@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ThumbsUp, ThumbsDown } from 'lucide-react';
 import './ReportCard.css';
 
-const ReportCard = ({ title, description }) => {
+const ReportCard = ({ title, description, date }) => {
   const [vote, setVote] = useState(null);
 
   const handleVote = (type) => {
@@ -12,7 +12,10 @@ const ReportCard = ({ title, description }) => {
   return (
     <div className="report-card">
       <div className="report-card-header">
-        <h3 className="report-title">{title}</h3>
+        <div className="report-title-area">
+          <h3 className="report-title">{title}</h3>
+          {date && <span className="report-date">{date}</span>}
+        </div>
         <div className="report-actions">
           <button 
             className={`vote-btn ${vote === 'up' ? 'active-up' : ''}`}
