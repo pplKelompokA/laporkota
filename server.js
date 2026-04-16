@@ -16,8 +16,12 @@ app.use("/api/laporan", laporanRoutes);
 // Serve React
 app.use(express.static(path.join(__dirname, "client/build")));
 
-app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "client/build", "index.html"));
+app.use((req, res) => {
+    res.sendFile(path.join(__dirname, "client/build", "index.html"), (err) => {
+        if (err) {
+            res.status(500).send("Server Backend jalan, tapi folder build React belum ada. Jika sedang development, pastikan membuka port 3000 (Vite/React Server) bukan port 5000.");
+        }
+    });
 });
 
 const PORT = process.env.PORT || 5000;
