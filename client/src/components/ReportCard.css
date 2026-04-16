@@ -78,3 +78,23 @@
 .view-details-btn:hover {
   background-color: var(--primary-blue);
 }
+
+.vote-btn.active-up {
+  background-color: var(--primary-blue);
+  color: white;
+}
+
+.vote-btn.active-up:hover {
+  background-color: var(--primary-blue-dark);
+  color: white;
+}
+
+.vote-btn.active-down {
+  background-color: #fecdd3; /* Light rose */
+  color: #be123c; /* Dark rose */
+}
+
+.vote-btn.active-down:hover {
+  background-color: #fda4af;
+  color: #9f1239;
+}
