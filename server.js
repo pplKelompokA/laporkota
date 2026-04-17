@@ -16,8 +16,8 @@ app.use("/api/laporan", laporanRoutes);
 // Serve React
 app.use(express.static(path.join(__dirname, "client/build")));
 
-app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "client/build", "index.html"));
+app.use((req, res) => {
+  res.status(404).json({ message: "Not Found" });
 });
 
 const PORT = process.env.PORT || 5000;
@@ -25,3 +25,6 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
     console.log(`Server jalan di http://localhost:${PORT}`);
 });
+
+const dashboardRoutes = require("./routes/dashboard");
+app.use("/api/dashboard", dashboardRoutes);
