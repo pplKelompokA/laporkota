@@ -1,27 +1,18 @@
-const express = require("express");
-const path = require("path");
-const cors = require("cors");
-require("dotenv").config();
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+
+import laporanRoutes from "./routes/laporan.js";
+
+dotenv.config();
 
 const app = express();
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 
-// Routes
-const laporanRoutes = require("./routes/laporan");
-app.use("/api/laporan", laporanRoutes);
+app.use("/api", laporanRoutes);
 
-// Serve React
-app.use(express.static(path.join(__dirname, "client/build")));
-
-app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "client/build", "index.html"));
-});
-
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-    console.log(`Server jalan di http://localhost:${PORT}`);
+app.listen(3000, () => {
+  console.log("Server jalan di http://localhost:5000");
 });

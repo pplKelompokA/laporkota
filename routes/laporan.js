@@ -1,8 +1,8 @@
-const express = require("express");
+import express from "express";
+import { createReport } from "../controllers/reportController.js";
+
 const router = express.Router();
 
-router.get("/", (req, res) => {
-    res.json({ message: "API laporan jalan 🚀" });
-});
+router.post("/laporan", createReport);
 
-module.exports = router;
+export default router;
