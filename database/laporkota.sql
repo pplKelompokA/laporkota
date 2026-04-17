@@ -7,6 +7,11 @@ CREATE TABLE roles (
   nama_role VARCHAR(50)
 );
 
+INSERT INTO roles (id_role, nama_role)
+  VALUES
+  ('ROLE-WARGA', 'Warga'),
+  ('ROLE-PETUGAS', 'Petugas');
+
 -- USERS
 CREATE TABLE users (
   id_user VARCHAR(50) PRIMARY KEY,
@@ -22,6 +27,12 @@ CREATE TABLE users (
   FOREIGN KEY (id_role) REFERENCES roles(id_role)
 );
 
+INSERT INTO users (id_user, id_role, nama, email, password, no_hp, alamat, status_akun)
+  VALUES
+  ('USR-WARGA-001', 'ROLE-WARGA', 'Budi Warga', 'budiwarga@mail.com', '123456', '081111111111', 'Jakarta', 'aktif'),
+  ('USR-PETUGAS-001', 'ROLE-PETUGAS', 'Rafayel Salihin', 'rafayel@mail.com', '123456', '082222222222', 'Jakarta', 'aktif'),
+  ('USR-PETUGAS-002', 'ROLE-PETUGAS', 'Andi Pratama', 'andi@mail.com', '123456', '083333333333', 'Jakarta', 'aktif');
+
 -- KATEGORI
 CREATE TABLE kategori (
   id_kategori VARCHAR(50) PRIMARY KEY,
@@ -31,6 +42,13 @@ CREATE TABLE kategori (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
+
+INSERT INTO kategori (id_kategori, nama_kategori, deskripsi_kategori, status_kategori)
+    VALUES
+    ('KAT-001', 'Kebersihan & Sampah', 'Laporan kebersihan dan sampah', 'aktif'),
+    ('KAT-002', 'Infrastruktur Jalan', 'Laporan jalan dan fasilitas jalan', 'aktif'),
+    ('KAT-003', 'Drainase & Sanitasi', 'Laporan drainase dan sanitasi', 'aktif'),
+    ('KAT-004', 'Taman & Fasilitas', 'Laporan taman dan fasilitas umum', 'aktif');
 
 -- LAPORAN (CORE)
 CREATE TABLE laporan (
@@ -50,6 +68,63 @@ CREATE TABLE laporan (
 
   FOREIGN KEY (id_user) REFERENCES users(id_user),
   FOREIGN KEY (id_kategori) REFERENCES kategori(id_kategori)
+);
+
+INSERT INTO laporan (
+  id_laporan,
+  id_user,
+  id_kategori,
+  judul_laporan,
+  lokasi_alamat,
+  latitude,
+  longitude,
+  status_laporan,
+  tanggal_laporan
+)
+VALUES
+(
+  'LAP-001',
+  'USR-WARGA-001',
+  'KAT-001',
+  'Tempat sampah umum di Pasar Minggu penuh dan tidak diangkut',
+  'Kec. Pasar Minggu',
+  -6.2841,
+  106.8446,
+  'todo',
+  NOW()
+),
+(
+  'LAP-002',
+  'USR-WARGA-001',
+  'KAT-004',
+  'Taman bermain anak di RW 07 rusak, ayunan dan perosotan patah',
+  'Kec. Kebayoran',
+  -6.2442,
+  106.7821,
+  'todo',
+  NOW()
+),
+(
+  'LAP-003',
+  'USR-WARGA-001',
+  'KAT-002',
+  'Jalan berlubang di Jl. Sudirman No. 45 membahayakan pengendara',
+  'Kec. Menteng',
+  -6.1944,
+  106.8229,
+  'in_progress',
+  NOW()
+),
+(
+  'LAP-004',
+  'USR-WARGA-001',
+  'KAT-003',
+  'Saluran drainase tersumbat di Gang Mawar menyebabkan banjir kecil',
+  'Kec. Pasar Minggu',
+  -6.2900,
+  106.8100,
+  'selesai',
+  NOW()
 );
 
 -- FOTO LAPORAN
@@ -117,6 +192,32 @@ CREATE TABLE penugasan (
 
   FOREIGN KEY (id_laporan) REFERENCES laporan(id_laporan),
   FOREIGN KEY (id_user) REFERENCES users(id_user)
+);
+
+INSERT INTO penugasan (
+  id_penugasan,
+  id_laporan,
+  id_user,
+  tanggal_claim,
+  status_penugasan,
+  catatan_petugas
+)
+VALUES
+(
+  'PNG-001',
+  'LAP-003',
+  'USR-PETUGAS-002',
+  NOW(),
+  'in_progress',
+  'Sedang dikerjakan petugas'
+),
+(
+  'PNG-002',
+  'LAP-004',
+  'USR-PETUGAS-002',
+  NOW(),
+  'selesai',
+  'Tugas selesai ditangani'
 );
 
 -- DUKUNGAN LAPORAN (LIKE / SUPPORT)
