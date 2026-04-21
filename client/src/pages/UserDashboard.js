@@ -1,4 +1,5 @@
 import React from 'react';
+import { SlidersHorizontal, ChevronDown } from 'lucide-react';
 import ReportCard from '../components/ReportCard';
 import './UserDashboard.css';
 
@@ -25,10 +26,20 @@ const UserDashboard = () => {
 
       {/* Reports List Section */}
       <div className="dashboard-section">
-        <h2 className="section-title">Daftar Laporan</h2>
+        <div className="section-header">
+          <h2 className="section-title">Daftar Laporan</h2>
+
+          {/* Filter Button (belum interaktif) */}
+          <button id="filter-btn" className="filter-btn">
+            <SlidersHorizontal size={15} />
+            <span>Filter</span>
+            <ChevronDown size={14} className="filter-chevron" />
+          </button>
+        </div>
+
         <div className="reports-list">
           {dummyReports.map((report) => (
-            <ReportCard 
+            <ReportCard
               key={report.id}
               title={report.title}
               description={report.description}

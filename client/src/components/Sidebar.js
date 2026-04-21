@@ -1,4 +1,5 @@
 import React from 'react';
+import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, FileText } from 'lucide-react';
 import './Sidebar.css';
 
@@ -10,14 +11,14 @@ const Sidebar = () => {
       </div>
       
       <div className="sidebar-nav">
-        <a href="/" className="nav-item active">
+        <NavLink to="/dashboard" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
           <LayoutDashboard size={20} className="nav-icon" />
           <span>Dashboard</span>
-        </a>
-        <a href="/laporan" className="nav-item">
+        </NavLink>
+        <NavLink to="/laporan" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
           <FileText size={20} className="nav-icon" />
           <span>Laporan</span>
-        </a>
+        </NavLink>
       </div>
     </div>
   );
