@@ -1,7 +1,14 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { SlidersHorizontal, ChevronDown } from 'lucide-react';
 import ReportCard from '../components/ReportCard';
 import './UserDashboard.css';
+
+const filterOptions = [
+  { id: 'today', label: 'Recent (Today)' },
+  { id: '7days', label: '7 Hari Terakhir' },
+  { id: '30days', label: '30 Hari Terakhir' },
+  { id: 'custom', label: 'Custom Date' },
+];
 
 const UserDashboard = () => {
   const dummyReports = [
@@ -19,22 +26,53 @@ const UserDashboard = () => {
     }
   ];
 
+  const [filterOpen, setFilterOpen] = useState(false);
+  const filterRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (filterRef.current && !filterRef.current.contains(e.target)) {
+        setFilterOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
     <div className="dashboard-container">
-      {/* Top Hero Widget Area */}
       <div className="dashboard-hero-widget"></div>
 
-      {/* Reports List Section */}
       <div className="dashboard-section">
         <div className="section-header">
           <h2 className="section-title">Daftar Laporan</h2>
 
-          {/* Filter Button (belum interaktif) */}
-          <button id="filter-btn" className="filter-btn">
-            <SlidersHorizontal size={15} />
-            <span>Filter</span>
-            <ChevronDown size={14} className="filter-chevron" />
-          </button>
+          <div className="filter-wrapper" ref={filterRef}>
+            <button
+              id="filter-btn"
+              className={`filter-btn ${filterOpen ? 'active' : ''}`}
+              onClick={() => setFilterOpen(prev => !prev)}
+            >
+              <SlidersHorizontal size={15} />
+              <span>Filter</span>
+              <ChevronDown size={14} className={`filter-chevron ${filterOpen ? 'open' : ''}`} />
+            </button>
+
+            {/* Dropdown Menu */}
+            {filterOpen && (
+              <div className="filter-dropdown" id="filter-dropdown-menu">
+                {filterOptions.map((opt) => (
+                  <button
+                    key={opt.id}
+                    className="filter-option"
+                    id={`filter-option-${opt.id}`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="reports-list">
