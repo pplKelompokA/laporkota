@@ -27,6 +27,7 @@ const UserDashboard = () => {
   ];
 
   const [filterOpen, setFilterOpen] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState(null);
   const filterRef = useRef(null);
 
   useEffect(() => {
@@ -38,6 +39,13 @@ const UserDashboard = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const handleSelectFilter = (optionId) => {
+    setSelectedFilter(optionId);
+    setFilterOpen(false);
+  };
+
+  const activeLabel = filterOptions.find(o => o.id === selectedFilter)?.label;
 
   return (
     <div className="dashboard-container">
@@ -54,7 +62,7 @@ const UserDashboard = () => {
               onClick={() => setFilterOpen(prev => !prev)}
             >
               <SlidersHorizontal size={15} />
-              <span>Filter</span>
+              <span>{activeLabel || 'Filter'}</span>
               <ChevronDown size={14} className={`filter-chevron ${filterOpen ? 'open' : ''}`} />
             </button>
 
@@ -64,7 +72,8 @@ const UserDashboard = () => {
                 {filterOptions.map((opt) => (
                   <button
                     key={opt.id}
-                    className="filter-option"
+                    className={`filter-option ${selectedFilter === opt.id ? 'selected' : ''}`}
+                    onClick={() => handleSelectFilter(opt.id)}
                     id={`filter-option-${opt.id}`}
                   >
                     {opt.label}

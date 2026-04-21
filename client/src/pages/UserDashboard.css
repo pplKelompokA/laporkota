@@ -122,3 +122,9 @@
   background-color: #f5f6fa;
   color: var(--primary-blue-dark);
 }
+
+.filter-option.selected {
+  background-color: #eaf4f8;
+  color: var(--primary-blue-dark);
+  font-weight: 600;
+}
