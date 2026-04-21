@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { SlidersHorizontal, ChevronDown, Calendar } from 'lucide-react';
 import ReportCard from '../components/ReportCard';
 import './UserDashboard.css';
 
@@ -28,6 +28,8 @@ const UserDashboard = () => {
 
   const [filterOpen, setFilterOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState(null);
+  const [customFrom, setCustomFrom] = useState('');
+  const [customTo, setCustomTo] = useState('');
   const filterRef = useRef(null);
 
   useEffect(() => {
@@ -42,7 +44,10 @@ const UserDashboard = () => {
 
   const handleSelectFilter = (optionId) => {
     setSelectedFilter(optionId);
-    setFilterOpen(false);
+    // Tetap buka dropdown jika Custom Date agar date picker tampil
+    if (optionId !== 'custom') {
+      setFilterOpen(false);
+    }
   };
 
   const activeLabel = filterOptions.find(o => o.id === selectedFilter)?.label;
@@ -79,6 +84,39 @@ const UserDashboard = () => {
                     {opt.label}
                   </button>
                 ))}
+
+                {/* Custom Date Picker — muncul saat pilih Custom Date */}
+                {selectedFilter === 'custom' && (
+                  <div className="custom-date-picker">
+                    <div className="date-range-row">
+                      <div className="date-field">
+                        <label htmlFor="date-from">
+                          <Calendar size={12} /> Dari
+                        </label>
+                        <input
+                          type="date"
+                          id="date-from"
+                          value={customFrom}
+                          onChange={(e) => setCustomFrom(e.target.value)}
+                        />
+                      </div>
+                      <div className="date-field">
+                        <label htmlFor="date-to">
+                          <Calendar size={12} /> Sampai
+                        </label>
+                        <input
+                          type="date"
+                          id="date-to"
+                          value={customTo}
+                          onChange={(e) => setCustomTo(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <button className="apply-date-btn" id="apply-custom-date">
+                      Terapkan
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
