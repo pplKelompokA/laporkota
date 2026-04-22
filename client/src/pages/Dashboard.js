@@ -11,6 +11,12 @@ import {
   ThumbsDown,
   Settings,
   Users,
+  ClipboardList,
+  CheckCircle,
+  Clock,
+  XCircle,
+  TrendingUp,
+  TrendingDown,
 } from "lucide-react";
 
 const reports = [
@@ -31,6 +37,41 @@ const menuItems = [
   { icon: <FileText size={18} />, label: "Laporan", key: "laporan" },
   { icon: <Users size={18} />, label: "Pengguna", key: "pengguna" },
   { icon: <Settings size={18} />, label: "Pengaturan", key: "pengaturan" },
+];
+
+const stats = [
+  {
+    label: "Total Laporan",
+    value: "1,248",
+    change: "+12%",
+    up: true,
+    icon: <ClipboardList size={20} />,
+    color: "blue",
+  },
+  {
+    label: "Selesai",
+    value: "847",
+    change: "+8%",
+    up: true,
+    icon: <CheckCircle size={20} />,
+    color: "green",
+  },
+  {
+    label: "Dalam Proses",
+    value: "312",
+    change: "+3%",
+    up: true,
+    icon: <Clock size={20} />,
+    color: "yellow",
+  },
+  {
+    label: "Ditolak",
+    value: "89",
+    change: "-5%",
+    up: false,
+    icon: <XCircle size={20} />,
+    color: "red",
+  },
 ];
 
 export default function Dashboard() {
@@ -96,6 +137,23 @@ export default function Dashboard() {
             </button>
           </div>
         </header>
+
+        {/* Stats Cards */}
+        <div className="stats-grid">
+          {stats.map((stat, i) => (
+            <div className="stat-card" key={i}>
+              <div className="stat-header">
+                <div className={`stat-icon ${stat.color}`}>{stat.icon}</div>
+                <span className={`stat-change ${stat.up ? "up" : "down"}`}>
+                  {stat.up ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
+                  {stat.change}
+                </span>
+              </div>
+              <div className="stat-value">{stat.value}</div>
+              <div className="stat-label">{stat.label}</div>
+            </div>
+          ))}
+        </div>
 
         {/* Hero */}
         <section className="hero-box" />
