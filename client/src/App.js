@@ -1,8 +1,8 @@
 import React from "react";
-import DaftarTugasPage from "./pages/DaftarTugasPage";
+import Dashboard from "./pages/Dashboard";
 
 function App() {
-  return <DaftarTugasPage />;
+  return <Dashboard />;
 }
 
-export default App;
+export default App;
