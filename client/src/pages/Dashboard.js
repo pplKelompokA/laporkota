@@ -56,6 +56,21 @@ const reports = [
   },
 ];
 
+const activities = [
+  { id: 1, color: "green", text: "Laporan #0023 berhasil diselesaikan", time: "5 menit lalu" },
+  { id: 2, color: "blue", text: "Laporan baru diterima: Jalan Berlubang", time: "1 jam lalu" },
+  { id: 3, color: "yellow", text: "Laporan #0019 sedang dalam proses", time: "3 jam lalu" },
+  { id: 4, color: "red", text: "Laporan #0015 ditolak oleh admin", time: "1 hari lalu" },
+  { id: 5, color: "green", text: "Laporan #0012 telah diverifikasi", time: "2 hari lalu" },
+];
+
+const categories = [
+  { name: "Infrastruktur", count: 38, total: 80, color: "#3b82f6" },
+  { name: "Kebersihan", count: 26, total: 80, color: "#10b981" },
+  { name: "Penerangan", count: 9, total: 80, color: "#f59e0b" },
+  { name: "Drainase", count: 7, total: 80, color: "#ef4444" },
+];
+
 const menuItems = [
   { icon: <LayoutDashboard size={18} />, label: "Dashboard", key: "dashboard" },
   { icon: <FileText size={18} />, label: "Laporan", key: "laporan" },
@@ -210,9 +225,11 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {/* Report List */}
-        <section className="report-section">
-          <div className="section-header">
+        {/* Content Grid */}
+        <div className="content-grid">
+          {/* Report List */}
+          <section className="report-section">
+            <div className="section-header">
             <h2>Daftar Laporan</h2>
             <button className="view-all">
               Lihat Semua <ChevronRight size={14} />
@@ -288,7 +305,51 @@ export default function Dashboard() {
               ))
             )}
           </div>
-        </section>
+          </section>
+
+          {/* Right Panel */}
+          <div className="right-panel">
+            {/* Activity */}
+            <div className="activity-card">
+              <h3>Aktivitas Terbaru</h3>
+              <div className="activity-list">
+                {activities.map((act) => (
+                  <div className="activity-item" key={act.id}>
+                    <div className={`activity-dot ${act.color}`} />
+                    <div className="activity-content">
+                      <p>{act.text}</p>
+                      <span>{act.time}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Categories */}
+            <div className="category-card">
+              <h3>Laporan per Kategori</h3>
+              <div className="category-list">
+                {categories.map((cat) => (
+                  <div className="category-item" key={cat.name}>
+                    <div className="category-label">
+                      <span>{cat.name}</span>
+                      <span>{cat.count} laporan</span>
+                    </div>
+                    <div className="category-bar">
+                      <div
+                        className="category-bar-fill"
+                        style={{
+                          width: `${(cat.count / cat.total) * 100}%`,
+                          background: cat.color,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
   );
