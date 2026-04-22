@@ -16,7 +16,7 @@ app.use("/api/laporan", laporanRoutes);
 // Serve React
 app.use(express.static(path.join(__dirname, "client/build")));
 
-app.get("*", (req, res) => {
+app.use((req, res) => {
     res.sendFile(path.join(__dirname, "client/build", "index.html"));
 });
 

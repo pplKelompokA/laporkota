@@ -25,7 +25,7 @@ const getAllLaporan = () => {
       if (err) {
         reject(err);
       } else {
-        resolve(results);
+        resolve(results.rows);
       }
     });
   });
@@ -35,7 +35,7 @@ const checkPenugasanByLaporan = (idLaporan) => {
   return new Promise((resolve, reject) => {
     const query = `
       SELECT * FROM penugasan
-      WHERE id_laporan = ?
+      WHERE id_laporan = $1
       LIMIT 1
     `;
 
@@ -43,7 +43,7 @@ const checkPenugasanByLaporan = (idLaporan) => {
       if (err) {
         reject(err);
       } else {
-        resolve(results[0]);
+        resolve(results.rows[0]);
       }
     });
   });
@@ -54,7 +54,7 @@ const insertPenugasan = (data) => {
     const query = `
       INSERT INTO penugasan 
       (id_penugasan, id_laporan, id_user, tanggal_claim, status_penugasan, catatan_petugas)
-      VALUES (?, ?, ?, NOW(), ?, ?)
+      VALUES ($1, $2, $3, NOW(), $4, $5)
     `;
 
     db.query(
@@ -81,8 +81,8 @@ const updateStatusLaporan = (idLaporan, statusLaporan) => {
   return new Promise((resolve, reject) => {
     const query = `
       UPDATE laporan
-      SET status_laporan = ?, updated_at = NOW()
-      WHERE id_laporan = ?
+      SET status_laporan = $1, updated_at = NOW()
+      WHERE id_laporan = $2
     `;
 
     db.query(query, [statusLaporan, idLaporan], (err, result) => {
@@ -110,7 +110,7 @@ const getDashboardStats = () => {
       if (err) {
         reject(err);
       } else {
-        resolve(results[0]);
+        resolve(results.rows[0]);
       }
     });
   });

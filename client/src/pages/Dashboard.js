@@ -18,6 +18,7 @@ import {
   TrendingDown,
   MapPin,
   ChevronRight,
+  Briefcase,
 } from "lucide-react";
 
 const reports = [
@@ -215,7 +216,7 @@ export default function Dashboard() {
         <section className="hero-box">
           <div className="hero-content">
             <div className="hero-text">
-              <h2>Selamat Datang, Rafayel! 👋</h2>
+              <h2>Selamat Datang, Rafayel!</h2>
               <p>
                 Pantau dan kelola laporan warga secara real-time. Ada{" "}
                 <strong>12 laporan baru</strong> yang menunggu tindakan hari ini.
@@ -296,6 +297,11 @@ export default function Dashboard() {
                           {report.dislikes + (dislikedReports[report.id] ? 1 : 0)}
                         </button>
                       </div>
+                      {report.status === "pending" && (
+                        <button className="take-task-btn" onClick={(e) => { e.stopPropagation(); alert(`Fitur Ambil Tugas (ID: ${report.id}) akan segera diintegrasikan!`); }}>
+                          <Briefcase size={13} /> Ambil Tugas
+                        </button>
+                      )}
                       <button className="detail-btn">
                         Detail <ChevronRight size={13} />
                       </button>
