@@ -6,7 +6,6 @@ import {
   LogOut,
   Search,
   Bell,
-  User,
   ThumbsUp,
   ThumbsDown,
   Settings,
@@ -17,18 +16,43 @@ import {
   XCircle,
   TrendingUp,
   TrendingDown,
+  MapPin,
+  ChevronRight,
 } from "lucide-react";
 
 const reports = [
   {
     id: 1,
     title: "Jalan Berlubang di Jl. Sudirman",
-    description: "Terdapat lubang besar di tengah jalan yang membahayakan pengendara.",
+    description: "Terdapat lubang besar di tengah jalan yang membahayakan pengendara, terutama saat malam hari.",
+    category: "Infrastruktur",
+    location: "Jl. Sudirman No. 45, Jakarta Pusat",
+    date: "22 Apr 2026",
+    status: "proses",
+    likes: 24,
+    dislikes: 2,
   },
   {
     id: 2,
-    title: "Lampu Jalan Mati di Perumahan",
-    description: "Beberapa lampu jalan sudah tidak menyala selama 2 minggu.",
+    title: "Lampu Jalan Mati di Perumahan Griya Asri",
+    description: "Beberapa lampu jalan di blok B dan C sudah tidak menyala selama 2 minggu.",
+    category: "Penerangan",
+    location: "Perumahan Griya Asri, Blok B-C",
+    date: "21 Apr 2026",
+    status: "pending",
+    likes: 18,
+    dislikes: 0,
+  },
+  {
+    id: 3,
+    title: "Sampah Menumpuk di TPS Pasar Minggu",
+    description: "Sampah sudah menumpuk lebih dari 3 hari dan belum diangkut, menyebabkan bau tidak sedap.",
+    category: "Kebersihan",
+    location: "Pasar Minggu, Jakarta Selatan",
+    date: "20 Apr 2026",
+    status: "selesai",
+    likes: 41,
+    dislikes: 1,
   },
 ];
 
@@ -40,42 +64,46 @@ const menuItems = [
 ];
 
 const stats = [
-  {
-    label: "Total Laporan",
-    value: "1,248",
-    change: "+12%",
-    up: true,
-    icon: <ClipboardList size={20} />,
-    color: "blue",
-  },
-  {
-    label: "Selesai",
-    value: "847",
-    change: "+8%",
-    up: true,
-    icon: <CheckCircle size={20} />,
-    color: "green",
-  },
-  {
-    label: "Dalam Proses",
-    value: "312",
-    change: "+3%",
-    up: true,
-    icon: <Clock size={20} />,
-    color: "yellow",
-  },
-  {
-    label: "Ditolak",
-    value: "89",
-    change: "-5%",
-    up: false,
-    icon: <XCircle size={20} />,
-    color: "red",
-  },
+  { label: "Total Laporan", value: "1,248", change: "+12%", up: true, icon: <ClipboardList size={20} />, color: "blue" },
+  { label: "Selesai",       value: "847",   change: "+8%",  up: true, icon: <CheckCircle size={20} />, color: "green" },
+  { label: "Dalam Proses",  value: "312",   change: "+3%",  up: true, icon: <Clock size={20} />,       color: "yellow" },
+  { label: "Ditolak",       value: "89",    change: "-5%",  up: false,icon: <XCircle size={20} />,     color: "red" },
 ];
 
+const filterTabs = ["Semua", "Pending", "Proses", "Selesai", "Ditolak"];
+
+const statusLabel = { pending: "Pending", proses: "Diproses", selesai: "Selesai", ditolak: "Ditolak" };
+
 export default function Dashboard() {
-  const [activeMenu, setActiveMenu] = useState("dashboard");
+  const [activeMenu, setActiveMenu]       = useState("dashboard");
+  const [activeFilter, setActiveFilter]   = useState("Semua");
+  const [likedReports, setLikedReports]   = useState({});
+  const [dislikedReports, setDislikedReports] = useState({});
+  const [searchQuery, setSearchQuery]     = useState("");
+
+  const handleLike = (id, e) => {
+    e.stopPropagation();
+    setLikedReports((prev) => ({ ...prev, [id]: !prev[id] }));
+    if (dislikedReports[id]) setDislikedReports((prev) => ({ ...prev, [id]: false }));
+  };
+
+  const handleDislike = (id, e) => {
+    e.stopPropagation();
+    setDislikedReports((prev) => ({ ...prev, [id]: !prev[id] }));
+    if (likedReports[id]) setLikedReports((prev) => ({ ...prev, [id]: false }));
+  };
+
+  const filteredReports = reports.filter((r) => {
+    const matchStatus = activeFilter === "Semua" || r.status === activeFilter.toLowerCase();
+    const matchSearch =
+      r.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      r.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchStatus && matchSearch;
+  });
+
+  const today = new Date().toLocaleDateString("id-ID", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+  });
 
   return (
     <div className="dashboard">
@@ -122,19 +150,32 @@ export default function Dashboard() {
       <main className="main-content">
         {/* Topbar */}
         <header className="topbar">
-          <div className="search-box">
-            <Search size={16} className="search-icon" />
-            <input type="text" placeholder="Cari laporan..." />
+          <div className="topbar-left">
+            <h1>Dashboard</h1>
+            <p>{today}</p>
           </div>
 
           <div className="topbar-right">
-            <div className="user-info">
-              <User size={18} />
-              <span>Rafayel Salihin</span>
+            <div className="search-box">
+              <Search size={15} className="search-icon" />
+              <input
+                type="text"
+                placeholder="Cari laporan..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
             </div>
-            <button className="icon-btn">
-              <Bell size={18} />
-            </button>
+
+            <div className="topbar-actions">
+              <button className="icon-btn" title="Notifikasi">
+                <Bell size={17} />
+                <span className="notif-dot" />
+              </button>
+              <div className="user-chip">
+                <div className="user-avatar-sm">RS</div>
+                <span className="user-name">Rafayel</span>
+              </div>
+            </div>
           </div>
         </header>
 
@@ -171,32 +212,81 @@ export default function Dashboard() {
 
         {/* Report List */}
         <section className="report-section">
-          <h2>Daftar Laporan</h2>
+          <div className="section-header">
+            <h2>Daftar Laporan</h2>
+            <button className="view-all">
+              Lihat Semua <ChevronRight size={14} />
+            </button>
+          </div>
+
+          {/* Filter Tabs */}
+          <div className="filter-tabs">
+            {filterTabs.map((tab) => (
+              <button
+                key={tab}
+                className={`filter-tab ${activeFilter === tab ? "active" : ""}`}
+                onClick={() => setActiveFilter(tab)}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
 
           <div className="report-list">
-            {reports.map((report) => (
-              <div className="report-card" key={report.id}>
-                <div className="report-header">
-                  <div>
-                    <h3>{report.title}</h3>
-                    <p>{report.description}</p>
-                  </div>
-
-                  <div className="report-actions">
-                    <button className="reaction-btn">
-                      <ThumbsUp size={16} />
-                    </button>
-                    <button className="reaction-btn">
-                      <ThumbsDown size={16} />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="report-footer">
-                  <button className="detail-btn">View details</button>
-                </div>
+            {filteredReports.length === 0 ? (
+              <div className="empty-state">
+                <FileText size={36} />
+                <p>Tidak ada laporan yang cocok.</p>
               </div>
-            ))}
+            ) : (
+              filteredReports.map((report) => (
+                <div className="report-card" key={report.id}>
+                  <div className="report-header">
+                    <div className="report-info">
+                      <div className="report-meta">
+                        <span className="report-category">{report.category}</span>
+                        <span className="report-date">
+                          <Clock size={11} /> {report.date}
+                        </span>
+                      </div>
+                      <h3>{report.title}</h3>
+                      <p>{report.description}</p>
+                    </div>
+                    <span className={`status-badge ${report.status}`}>
+                      {statusLabel[report.status]}
+                    </span>
+                  </div>
+
+                  <div className="report-footer">
+                    <div className="report-location">
+                      <MapPin size={12} />
+                      {report.location}
+                    </div>
+                    <div className="report-actions-row">
+                      <div className="reaction-group">
+                        <button
+                          className={`reaction-btn ${likedReports[report.id] ? "liked" : ""}`}
+                          onClick={(e) => handleLike(report.id, e)}
+                        >
+                          <ThumbsUp size={13} />
+                          {report.likes + (likedReports[report.id] ? 1 : 0)}
+                        </button>
+                        <button
+                          className={`reaction-btn ${dislikedReports[report.id] ? "disliked" : ""}`}
+                          onClick={(e) => handleDislike(report.id, e)}
+                        >
+                          <ThumbsDown size={13} />
+                          {report.dislikes + (dislikedReports[report.id] ? 1 : 0)}
+                        </button>
+                      </div>
+                      <button className="detail-btn">
+                        Detail <ChevronRight size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </section>
       </main>
