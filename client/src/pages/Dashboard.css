@@ -331,15 +331,88 @@ body {
   font-weight: 500;
 }
 
-/* Hero */
+/* ========================
+   HERO BANNER
+======================== */
 .hero-box {
   width: 100%;
-  height: 180px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0e7fc2 0%, #0891b2 50%, #0ea5e9 100%);
+  padding: 32px 36px;
   margin-bottom: 24px;
-  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(14, 127, 194, 0.3);
 }
+
+.hero-box::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hero-box::after {
+  content: '';
+  position: absolute;
+  bottom: -70px;
+  right: 120px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-text h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 8px;
+  letter-spacing: -0.3px;
+}
+
+.hero-text p {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 480px;
+  line-height: 1.6;
+}
+
+.hero-text strong {
+  color: white;
+  font-weight: 700;
+}
+
+.hero-btn {
+  background: white;
+  color: #0e7fc2;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  margin-top: 16px;
+  display: inline-block;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.hero-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
 
 /* Report Section */
 .report-section h2 {

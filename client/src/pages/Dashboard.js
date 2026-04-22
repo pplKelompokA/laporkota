@@ -155,8 +155,19 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* Hero */}
-        <section className="hero-box" />
+        {/* Hero Banner */}
+        <section className="hero-box">
+          <div className="hero-content">
+            <div className="hero-text">
+              <h2>Selamat Datang, Rafayel! 👋</h2>
+              <p>
+                Pantau dan kelola laporan warga secara real-time. Ada{" "}
+                <strong>12 laporan baru</strong> yang menunggu tindakan hari ini.
+              </p>
+              <button className="hero-btn">Lihat Laporan Baru →</button>
+            </div>
+          </div>
+        </section>
 
         {/* Report List */}
         <section className="report-section">
