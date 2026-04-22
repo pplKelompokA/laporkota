@@ -32,31 +32,23 @@ const ambilTugas = async (req, res) => {
       });
     }
 
-    const existingPenugasan = await laporanModel.checkPenugasanByLaporan(id);
-
-    if (existingPenugasan) {
-      return res.status(400).json({
-        success: false,
-        message: "Laporan ini sudah diambil petugas lain",
-      });
-    }
-
     const idPenugasan = `PNG-${Date.now()}`;
 
-    await laporanModel.insertPenugasan({
-      id_penugasan: idPenugasan,
-      id_laporan: id,
-      id_user: id_user,
-      status_penugasan: "in_progress",
-      catatan_petugas: "Tugas diambil oleh petugas",
-    });
-
-    await laporanModel.updateStatusLaporan(id, "in_progress");
-
-    res.status(200).json({
-      success: true,
-      message: "Tugas berhasil diambil",
-    });
+    try {
+      await laporanModel.ambilTugasTransaction(id, id_user, idPenugasan);
+      res.status(200).json({
+        success: true,
+        message: "Tugas berhasil diambil",
+      });
+    } catch (dbError) {
+      if (dbError.message === 'Laporan ini sudah diambil petugas lain') {
+        return res.status(400).json({
+          success: false,
+          message: dbError.message,
+        });
+      }
+      throw dbError;
+    }
   } catch (error) {
     console.error("Error ambilTugas:", error);
     res.status(500).json({

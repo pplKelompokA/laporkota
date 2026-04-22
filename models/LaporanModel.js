@@ -116,10 +116,50 @@ const getDashboardStats = () => {
   });
 };
 
+const ambilTugasTransaction = async (idLaporan, idUser, idPenugasan) => {
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    
+    // 1. Check existing penugasan
+    const checkQuery = `SELECT * FROM penugasan WHERE id_laporan = $1 LIMIT 1`;
+    const checkResult = await client.query(checkQuery, [idLaporan]);
+    
+    if (checkResult.rows.length > 0) {
+      throw new Error('Laporan ini sudah diambil petugas lain');
+    }
+
+    // 2. Insert penugasan
+    const insertQuery = `
+      INSERT INTO penugasan 
+      (id_penugasan, id_laporan, id_user, tanggal_claim, status_penugasan, catatan_petugas)
+      VALUES ($1, $2, $3, NOW(), 'in_progress', 'Tugas diambil oleh petugas')
+    `;
+    await client.query(insertQuery, [idPenugasan, idLaporan, idUser]);
+
+    // 3. Update status laporan
+    const updateQuery = `
+      UPDATE laporan
+      SET status_laporan = 'in_progress', updated_at = NOW()
+      WHERE id_laporan = $1
+    `;
+    await client.query(updateQuery, [idLaporan]);
+
+    await client.query('COMMIT');
+    return true;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 module.exports = {
   getAllLaporan,
   checkPenugasanByLaporan,
   insertPenugasan,
   updateStatusLaporan,
   getDashboardStats,
+  ambilTugasTransaction,
 };

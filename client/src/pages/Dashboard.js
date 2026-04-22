@@ -91,6 +91,7 @@ const filterTabs = ["Semua", "Pending", "Proses", "Selesai", "Ditolak"];
 const statusLabel = { pending: "Pending", proses: "Diproses", selesai: "Selesai", ditolak: "Ditolak" };
 
 export default function Dashboard() {
+  const [reportsData, setReportsData]     = useState(reports);
   const [activeMenu, setActiveMenu]       = useState("dashboard");
   const [activeFilter, setActiveFilter]   = useState("Semua");
   const [likedReports, setLikedReports]   = useState({});
@@ -109,7 +110,38 @@ export default function Dashboard() {
     if (likedReports[id]) setLikedReports((prev) => ({ ...prev, [id]: false }));
   };
 
-  const filteredReports = reports.filter((r) => {
+  const handleAmbilTugas = async (id, e) => {
+    e.stopPropagation();
+    try {
+      const response = await fetch(`http://localhost:5000/api/laporan/${id}/ambil`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          id_user: 1, // ID user dummy (misal: Rafayel)
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert("Berhasil: " + data.message);
+        setReportsData((prev) =>
+          prev.map((report) =>
+            report.id === id ? { ...report, status: "proses" } : report
+          )
+        );
+      } else {
+        alert("Gagal: " + data.message);
+      }
+    } catch (error) {
+      console.error("Error ambil tugas:", error);
+      alert("Terjadi kesalahan koneksi server.");
+    }
+  };
+
+  const filteredReports = reportsData.filter((r) => {
     const matchStatus = activeFilter === "Semua" || r.status === activeFilter.toLowerCase();
     const matchSearch =
       r.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -297,7 +329,7 @@ export default function Dashboard() {
                           {report.dislikes + (dislikedReports[report.id] ? 1 : 0)}
                         </button>
                       </div>
-                      <button className="take-task-btn" onClick={(e) => { e.stopPropagation(); alert(`Fitur Ambil Tugas (ID: ${report.id}) akan segera diintegrasikan!`); }}>
+                      <button className="take-task-btn" onClick={(e) => handleAmbilTugas(report.id, e)}>
                         <Briefcase size={13} /> Ambil Tugas
                       </button>
                       <button className="detail-btn">
