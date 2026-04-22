@@ -397,10 +397,25 @@ body {
   justify-content: center;
 }
 
-.stat-icon.blue  { background: #dbeafe; color: #1d4ed8; }
-.stat-icon.green { background: #d1fae5; color: #059669; }
-.stat-icon.yellow{ background: #fef3c7; color: #d97706; }
-.stat-icon.red   { background: #fee2e2; color: #dc2626; }
+.stat-icon.blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.stat-icon.green {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.stat-icon.yellow {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.stat-icon.red {
+  background: #fee2e2;
+  color: #dc2626;
+}
 
 .stat-change {
   font-size: 12px;
@@ -412,8 +427,15 @@ body {
   border-radius: 20px;
 }
 
-.stat-change.up   { background: #d1fae5; color: #059669; }
-.stat-change.down { background: #fee2e2; color: #dc2626; }
+.stat-change.up {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.stat-change.down {
+  background: #fee2e2;
+  color: #dc2626;
+}
 
 .stat-value {
   font-size: 28px;
@@ -671,10 +693,25 @@ body {
   white-space: nowrap;
 }
 
-.status-badge.pending { background: #fef3c7; color: #d97706; }
-.status-badge.proses { background: #dbeafe; color: #1d4ed8; }
-.status-badge.selesai { background: #d1fae5; color: #059669; }
-.status-badge.ditolak { background: #fee2e2; color: #dc2626; }
+.status-badge.pending {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.status-badge.proses {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-badge.selesai {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.status-badge.ditolak {
+  background: #fee2e2;
+  color: #dc2626;
+}
 
 /* Report Footer */
 .report-footer {
@@ -727,8 +764,13 @@ body {
   color: var(--primary);
 }
 
-.reaction-btn.liked { color: var(--success); }
-.reaction-btn.disliked { color: var(--danger); }
+.reaction-btn.liked {
+  color: var(--success);
+}
+
+.reaction-btn.disliked {
+  color: var(--danger);
+}
 
 .take-task-btn {
   background: var(--success);
@@ -844,10 +886,21 @@ body {
   flex-shrink: 0;
 }
 
-.activity-dot.green { background: var(--success); }
-.activity-dot.blue { background: var(--primary); }
-.activity-dot.yellow { background: var(--warning); }
-.activity-dot.red { background: var(--danger); }
+.activity-dot.green {
+  background: var(--success);
+}
+
+.activity-dot.blue {
+  background: var(--primary);
+}
+
+.activity-dot.yellow {
+  background: var(--warning);
+}
+
+.activity-dot.red {
+  background: var(--danger);
+}
 
 .activity-content p {
   font-size: 13px;

@@ -297,11 +297,9 @@ export default function Dashboard() {
                           {report.dislikes + (dislikedReports[report.id] ? 1 : 0)}
                         </button>
                       </div>
-                      {report.status === "pending" && (
-                        <button className="take-task-btn" onClick={(e) => { e.stopPropagation(); alert(`Fitur Ambil Tugas (ID: ${report.id}) akan segera diintegrasikan!`); }}>
-                          <Briefcase size={13} /> Ambil Tugas
-                        </button>
-                      )}
+                      <button className="take-task-btn" onClick={(e) => { e.stopPropagation(); alert(`Fitur Ambil Tugas (ID: ${report.id}) akan segera diintegrasikan!`); }}>
+                        <Briefcase size={13} /> Ambil Tugas
+                      </button>
                       <button className="detail-btn">
                         Detail <ChevronRight size={13} />
                       </button>
