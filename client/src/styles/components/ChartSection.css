@@ -1,0 +1,80 @@
+/* Chart Section */
+.chart-section {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+}
+
+.chart-section h2 {
+    margin: 0 0 25px 0;
+    color: #2c3e50;
+    font-size: 22px;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 15px;
+}
+
+.charts-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.chart-card {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+
+.chart-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: #3498db;
+}
+
+.chart-card.full-width {
+    grid-column: 1 / -1;
+}
+
+.chart-card h3 {
+    margin: 0 0 15px 0;
+    color: #2c3e50;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.chart-wrapper {
+    position: relative;
+    height: 300px;
+}
+
+.chart-wrapper.tall {
+    height: 400px;
+}
+
+.chart-wrapper canvas {
+    max-height: 100%;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .chart-section {
+        padding: 20px;
+    }
+
+    .charts-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .chart-wrapper {
+        height: 250px;
+    }
+
+    .chart-card.full-width {
+        grid-column: 1;
+    }
+}

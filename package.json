@@ -18,9 +18,17 @@
     "axios": "^1.15.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
+    "exceljs": "^4.4.0",
     "express": "^5.2.1",
+<<<<<<< HEAD
     "mysql2": "^3.22.0",
     "react-router-dom": "^7.14.1"
+=======
+    "moment": "^2.30.1",
+    "mysql2": "^3.22.0",
+    "pdfkit": "^0.13.0",
+    "socket.io": "^4.8.3"
+>>>>>>> 035fc99 (PROJ-77 Sebagai admin, saya ingin melihat dashboard statistik sehingga dapat melakukan monitoring.)
   },
   "devDependencies": {
     "concurrently": "^9.2.1",
