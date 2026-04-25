@@ -1,8 +1,12 @@
 import express from "express";
-import { createReport } from "../controllers/reportController.js";
+import { createReport, getPublicReports } from "../controllers/ReportController.js";
 
 const router = express.Router();
 
-router.post("/laporan", createReport);
+// Endpoint POST untuk membuat laporan
+router.post("/", createReport); 
+
+// Endpoint GET untuk mengambil daftar laporan
+router.get("/", getPublicReports); 
 
 export default router;
