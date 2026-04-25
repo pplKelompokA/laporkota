@@ -14,7 +14,6 @@ export const createReport = async (req, res) => {
   try {
     const formattedPhone = formatPhone(phone);
     
-    // 1. Ensure Role "Warga" exists
     const [roles] = await db.execute("SELECT id_role FROM roles WHERE nama_role = 'Warga'");
     let id_role = roles.length > 0 ? roles[0].id_role : null;
     if (!id_role) {
@@ -33,7 +32,6 @@ export const createReport = async (req, res) => {
       );
     }
 
-    // 3. Ensure Category exists
     const [categories] = await db.execute("SELECT id_kategori FROM kategori WHERE nama_kategori = ?", [kategori]);
     let id_kategori = categories.length > 0 ? categories[0].id_kategori : null;
     if (!id_kategori) {
@@ -44,7 +42,6 @@ export const createReport = async (req, res) => {
       );
     }
 
-    // 4. Insert Report
     const id_laporan = crypto.randomUUID();
     const judul_laporan = deskripsi.substring(0, 150); // limit to 150 chars
     
@@ -53,7 +50,6 @@ export const createReport = async (req, res) => {
       [id_laporan, id_user, id_kategori, judul_laporan, "Dilaporkan"]
     );
 
-    // 5. Send WA
     try {
       await sendWhatsApp(
         formattedPhone,
@@ -67,5 +63,30 @@ export const createReport = async (req, res) => {
   } catch (err) {
     console.error("Database Error:", err);
     res.status(500).json({ message: "Error server" });
+  }
+};
+
+export const getPublicReports = async (req, res) => {
+  try {
+    const query = `
+      SELECT 
+        l.id_laporan, 
+        l.judul_laporan, 
+        l.lokasi_alamat, 
+        l.status_laporan, 
+        l.created_at,
+        k.nama_kategori, 
+        u.nama AS pelapor
+      FROM laporan l
+      LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+      LEFT JOIN users u ON l.id_user = u.id_user
+      ORDER BY l.created_at DESC
+    `;
+    
+    const [laporan] = await db.execute(query);
+    res.status(200).json(laporan);
+  } catch (err) {
+    console.error("Database Error (GET Laporan):", err);
+    res.status(500).json({ message: "Terjadi kesalahan saat mengambil data laporan" });
   }
 };
