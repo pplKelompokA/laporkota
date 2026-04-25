@@ -14,7 +14,6 @@ export const createReport = async (req, res) => {
   try {
     const formattedPhone = formatPhone(phone);
     
-    // 1. Ensure Role "Warga" exists
     const [roles] = await db.execute("SELECT id_role FROM roles WHERE nama_role = 'Warga'");
     let id_role = roles.length > 0 ? roles[0].id_role : null;
     if (!id_role) {
@@ -22,7 +21,6 @@ export const createReport = async (req, res) => {
       await db.execute("INSERT INTO roles (id_role, nama_role) VALUES (?, ?)", [id_role, 'Warga']);
     }
 
-    // 2. Ensure User exists with this phone
     const [users] = await db.execute("SELECT id_user FROM users WHERE no_hp = ?", [formattedPhone]);
     let id_user = users.length > 0 ? users[0].id_user : null;
     if (!id_user) {
@@ -33,7 +31,6 @@ export const createReport = async (req, res) => {
       );
     }
 
-    // 3. Ensure Category exists
     const [categories] = await db.execute("SELECT id_kategori FROM kategori WHERE nama_kategori = ?", [kategori]);
     let id_kategori = categories.length > 0 ? categories[0].id_kategori : null;
     if (!id_kategori) {
@@ -44,7 +41,6 @@ export const createReport = async (req, res) => {
       );
     }
 
-    // 4. Insert Report
     const id_laporan = crypto.randomUUID();
     const judul_laporan = deskripsi.substring(0, 150); // limit to 150 chars
     
@@ -53,7 +49,6 @@ export const createReport = async (req, res) => {
       [id_laporan, id_user, id_kategori, judul_laporan, "Dilaporkan"]
     );
 
-    // 5. Send WA
     try {
       await sendWhatsApp(
         formattedPhone,
@@ -70,14 +65,8 @@ export const createReport = async (req, res) => {
   }
 };
 
-// laporkota/controllers/ReportController.js
-
-// ... (kode createReport sebelumnya tetap ada) ...
-
 export const getPublicReports = async (req, res) => {
   try {
-    // Mengambil data laporan publik, diurutkan dari yang terbaru
-    // Kita melakukan JOIN untuk mendapatkan nama kategori dan nama pelapor (disamarkan untuk privasi jika perlu)
     const [laporan] = await db.execute(`
       SELECT 
         l.id_laporan, 

@@ -5,6 +5,7 @@ import { createReport, getPublicReports } from "../controllers/ReportController.
 const router = express.Router();
 
 router.post("/laporan", createReport);
-router.get("/laporan", getPublicReports); // Endpoint baru untuk PBI ini
+router.get("/laporan", getPublicReports);
+router.get("/", getPublicReports); 
 
 export default router;
