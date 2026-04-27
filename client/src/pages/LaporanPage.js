@@ -16,6 +16,20 @@ const LaporanPage = () => {
   // Ambil daftar kategori unik dari data
   const kategoriOptions = ['semua', ...new Set(dummyLaporan.map((l) => l.nama_kategori))];
 
+  const handleReset = () => {
+    setKeyword('');
+    setFilterStatus('semua');
+    setFilterKategori('semua');
+    setFilterTanggal('semua');
+    setCustomDate('');
+  };
+
+  const isFiltered =
+    keyword !== '' ||
+    filterStatus !== 'semua' ||
+    filterKategori !== 'semua' ||
+    filterTanggal !== 'semua';
+
   const filteredLaporan = dummyLaporan.filter((laporan) => {
     const matchKeyword =
       keyword === '' ||
@@ -127,6 +141,13 @@ const LaporanPage = () => {
                 className="filter-date-input"
               />
             </div>
+          )}
+
+          {/* Tombol Reset */}
+          {isFiltered && (
+            <button className="reset-btn" onClick={handleReset}>
+              ✕ Reset Filter
+            </button>
           )}
         </div>
       </div>
