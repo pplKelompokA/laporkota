@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import LaporanCard from '../components/LaporanCard';
 import dummyLaporan from '../utils/mockData';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal, Calendar } from 'lucide-react';
 import './LaporanPage.css';
 
 const STATUS_OPTIONS = ['semua', 'menunggu', 'diproses', 'selesai', 'ditolak'];
@@ -9,6 +9,12 @@ const STATUS_OPTIONS = ['semua', 'menunggu', 'diproses', 'selesai', 'ditolak'];
 const LaporanPage = () => {
   const [keyword, setKeyword] = useState('');
   const [filterStatus, setFilterStatus] = useState('semua');
+  const [filterKategori, setFilterKategori] = useState('semua');
+  const [filterTanggal, setFilterTanggal] = useState('semua');
+  const [customDate, setCustomDate] = useState('');
+
+  // Ambil daftar kategori unik dari data
+  const kategoriOptions = ['semua', ...new Set(dummyLaporan.map((l) => l.nama_kategori))];
 
   const filteredLaporan = dummyLaporan.filter((laporan) => {
     const matchKeyword =
@@ -19,7 +25,29 @@ const LaporanPage = () => {
     const matchStatus =
       filterStatus === 'semua' || laporan.status_laporan === filterStatus;
 
-    return matchKeyword && matchStatus;
+    const matchKategori =
+      filterKategori === 'semua' || laporan.nama_kategori === filterKategori;
+
+    const tgl = new Date(laporan.tanggal_laporan);
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const last7Days = new Date(startOfToday);
+    last7Days.setDate(last7Days.getDate() - 6);
+
+    let matchTanggal = true;
+    if (filterTanggal === 'recent') {
+      matchTanggal = tgl >= startOfToday;
+    } else if (filterTanggal === 'last7') {
+      matchTanggal = tgl >= last7Days;
+    } else if (filterTanggal === 'custom' && customDate) {
+      const picked = new Date(customDate);
+      matchTanggal =
+        tgl.getFullYear() === picked.getFullYear() &&
+        tgl.getMonth() === picked.getMonth() &&
+        tgl.getDate() === picked.getDate();
+    }
+
+    return matchKeyword && matchStatus && matchKategori && matchTanggal;
   });
 
   return (
@@ -58,6 +86,48 @@ const LaporanPage = () => {
               ))}
             </select>
           </div>
+
+          {/* Dropdown Kategori */}
+          <div className="filter-group">
+            <select
+              value={filterKategori}
+              onChange={(e) => setFilterKategori(e.target.value)}
+              className="filter-select"
+            >
+              {kategoriOptions.map((k) => (
+                <option key={k} value={k}>
+                  {k === 'semua' ? 'Semua Kategori' : k}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Dropdown Tanggal */}
+          <div className="filter-group">
+            <Calendar size={15} className="filter-icon" />
+            <select
+              value={filterTanggal}
+              onChange={(e) => { setFilterTanggal(e.target.value); setCustomDate(''); }}
+              className="filter-select"
+            >
+              <option value="semua">Semua Tanggal</option>
+              <option value="recent">Hari Ini</option>
+              <option value="last7">7 Hari Terakhir</option>
+              <option value="custom">Pilih Tanggal</option>
+            </select>
+          </div>
+
+          {/* Custom Date Picker */}
+          {filterTanggal === 'custom' && (
+            <div className="filter-group">
+              <input
+                type="date"
+                value={customDate}
+                onChange={(e) => setCustomDate(e.target.value)}
+                className="filter-date-input"
+              />
+            </div>
+          )}
         </div>
       </div>
 

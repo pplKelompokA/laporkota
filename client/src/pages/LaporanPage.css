@@ -96,6 +96,16 @@
   font-weight: 600;
 }
 
+.filter-date-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+  color: var(--text-dark);
+  cursor: pointer;
+  font-weight: 600;
+}
+
 /* Empty State */
 .empty-state {
   text-align: center;
