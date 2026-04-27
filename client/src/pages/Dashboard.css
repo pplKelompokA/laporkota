@@ -841,6 +841,10 @@ body {
   margin-bottom: 20px;
 }
 
+.content-grid.full-width {
+  grid-template-columns: 1fr;
+}
+
 /* ========================
    RIGHT PANEL
 ======================== */

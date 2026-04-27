@@ -55,6 +55,39 @@ const reports = [
     likes: 41,
     dislikes: 1,
   },
+  {
+    id: 4,
+    title: "Pohon Tumbang di Jl. Merdeka",
+    description: "Ada pohon besar yang tumbang dan menutupi separuh jalan raya.",
+    category: "Infrastruktur",
+    location: "Jl. Merdeka No. 10",
+    date: "23 Apr 2026",
+    status: "pending",
+    likes: 12,
+    dislikes: 0,
+  },
+  {
+    id: 5,
+    title: "Selokan Mampet Banjir",
+    description: "Setiap hujan turun selalu banjir karena selokan utama mampet penuh lumpur.",
+    category: "Kebersihan",
+    location: "Komp. Bunga Indah",
+    date: "24 Apr 2026",
+    status: "pending",
+    likes: 5,
+    dislikes: 0,
+  },
+  {
+    id: 6,
+    title: "Tiang Listrik Miring",
+    description: "Tiang listrik hampir roboh, sangat berbahaya bagi warga sekitar.",
+    category: "Penerangan",
+    location: "Jl. Pahlawan",
+    date: "25 Apr 2026",
+    status: "pending",
+    likes: 33,
+    dislikes: 1,
+  },
 ];
 
 const activities = [
@@ -75,15 +108,13 @@ const categories = [
 const menuItems = [
   { icon: <LayoutDashboard size={18} />, label: "Dashboard", key: "dashboard" },
   { icon: <FileText size={18} />, label: "Laporan", key: "laporan" },
-  { icon: <Users size={18} />, label: "Pengguna", key: "pengguna" },
-  { icon: <Settings size={18} />, label: "Pengaturan", key: "pengaturan" },
 ];
 
 const stats = [
   { label: "Total Laporan", value: "1,248", change: "+12%", up: true, icon: <ClipboardList size={20} />, color: "blue" },
-  { label: "Selesai",       value: "847",   change: "+8%",  up: true, icon: <CheckCircle size={20} />, color: "green" },
-  { label: "Dalam Proses",  value: "312",   change: "+3%",  up: true, icon: <Clock size={20} />,       color: "yellow" },
-  { label: "Ditolak",       value: "89",    change: "-5%",  up: false,icon: <XCircle size={20} />,     color: "red" },
+  { label: "Selesai", value: "847", change: "+8%", up: true, icon: <CheckCircle size={20} />, color: "green" },
+  { label: "Dalam Proses", value: "312", change: "+3%", up: true, icon: <Clock size={20} />, color: "yellow" },
+  { label: "Ditolak", value: "89", change: "-5%", up: false, icon: <XCircle size={20} />, color: "red" },
 ];
 
 const filterTabs = ["Semua", "Pending", "Proses", "Selesai", "Ditolak"];
@@ -91,12 +122,12 @@ const filterTabs = ["Semua", "Pending", "Proses", "Selesai", "Ditolak"];
 const statusLabel = { pending: "Pending", proses: "Diproses", selesai: "Selesai", ditolak: "Ditolak" };
 
 export default function Dashboard() {
-  const [reportsData, setReportsData]     = useState(reports);
-  const [activeMenu, setActiveMenu]       = useState("dashboard");
-  const [activeFilter, setActiveFilter]   = useState("Semua");
-  const [likedReports, setLikedReports]   = useState({});
+  const [reportsData, setReportsData] = useState(reports);
+  const [activeMenu, setActiveMenu] = useState("dashboard");
+  const [activeFilter, setActiveFilter] = useState("Semua");
+  const [likedReports, setLikedReports] = useState({});
   const [dislikedReports, setDislikedReports] = useState({});
-  const [searchQuery, setSearchQuery]     = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const handleLike = (id, e) => {
     e.stopPropagation();
@@ -158,8 +189,7 @@ export default function Dashboard() {
       {/* Sidebar */}
       <aside className="sidebar">
         <div className="logo-container">
-          <div className="logo-icon">LK</div>
-          <span className="logo-text">LaporKota</span>
+          <span className="logo-text">L O G O</span>
         </div>
 
         <span className="menu-section-label">Navigasi</span>
@@ -188,7 +218,7 @@ export default function Dashboard() {
             <div className="sidebar-avatar">RS</div>
             <div className="sidebar-user-info">
               <div className="sidebar-user-name">Rafayel Salihin</div>
-              <div className="sidebar-user-role">Administrator</div>
+              <div className="sidebar-user-role">Petugas</div>
             </div>
           </div>
         </div>
@@ -228,163 +258,169 @@ export default function Dashboard() {
         </header>
 
         {/* Stats Cards */}
-        <div className="stats-grid">
-          {stats.map((stat, i) => (
-            <div className="stat-card" key={i}>
-              <div className="stat-header">
-                <div className={`stat-icon ${stat.color}`}>{stat.icon}</div>
-                <span className={`stat-change ${stat.up ? "up" : "down"}`}>
-                  {stat.up ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
-                  {stat.change}
-                </span>
+        {activeMenu === "dashboard" && (
+          <div className="stats-grid">
+            {stats.map((stat, i) => (
+              <div className="stat-card" key={i}>
+                <div className="stat-header">
+                  <div className={`stat-icon ${stat.color}`}>{stat.icon}</div>
+                  <span className={`stat-change ${stat.up ? "up" : "down"}`}>
+                    {stat.up ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
+                    {stat.change}
+                  </span>
+                </div>
+                <div className="stat-value">{stat.value}</div>
+                <div className="stat-label">{stat.label}</div>
               </div>
-              <div className="stat-value">{stat.value}</div>
-              <div className="stat-label">{stat.label}</div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
         {/* Hero Banner */}
-        <section className="hero-box">
-          <div className="hero-content">
-            <div className="hero-text">
-              <h2>Selamat Datang, Rafayel!</h2>
-              <p>
-                Pantau dan kelola laporan warga secara real-time. Ada{" "}
-                <strong>12 laporan baru</strong> yang menunggu tindakan hari ini.
-              </p>
-              <button className="hero-btn">Lihat Laporan Baru →</button>
+        {activeMenu === "dashboard" && (
+          <section className="hero-box">
+            <div className="hero-content">
+              <div className="hero-text">
+                <h2>Selamat Datang, Rafayel!</h2>
+                <p>
+                  Pantau dan kelola laporan warga secara real-time. Ada{" "}
+                  <strong>12 laporan baru</strong> yang menunggu tindakan hari ini.
+                </p>
+                <button className="hero-btn">Lihat Laporan Baru →</button>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Content Grid */}
-        <div className="content-grid">
+        <div className={`content-grid ${activeMenu === "laporan" ? "full-width" : ""}`}>
           {/* Report List */}
           <section className="report-section">
             <div className="section-header">
-            <h2>Daftar Laporan</h2>
-            <button className="view-all">
-              Lihat Semua <ChevronRight size={14} />
-            </button>
-          </div>
-
-          {/* Filter Tabs */}
-          <div className="filter-tabs">
-            {filterTabs.map((tab) => (
-              <button
-                key={tab}
-                className={`filter-tab ${activeFilter === tab ? "active" : ""}`}
-                onClick={() => setActiveFilter(tab)}
-              >
-                {tab}
+              <h2>Daftar Laporan</h2>
+              <button className="view-all">
+                Lihat Semua <ChevronRight size={14} />
               </button>
-            ))}
-          </div>
+            </div>
 
-          <div className="report-list">
-            {filteredReports.length === 0 ? (
-              <div className="empty-state">
-                <FileText size={36} />
-                <p>Tidak ada laporan yang cocok.</p>
-              </div>
-            ) : (
-              filteredReports.map((report) => (
-                <div className="report-card" key={report.id}>
-                  <div className="report-header">
-                    <div className="report-info">
-                      <div className="report-meta">
-                        <span className="report-category">{report.category}</span>
-                        <span className="report-date">
-                          <Clock size={11} /> {report.date}
-                        </span>
-                      </div>
-                      <h3>{report.title}</h3>
-                      <p>{report.description}</p>
-                    </div>
-                    <span className={`status-badge ${report.status}`}>
-                      {statusLabel[report.status]}
-                    </span>
-                  </div>
+            {/* Filter Tabs */}
+            <div className="filter-tabs">
+              {filterTabs.map((tab) => (
+                <button
+                  key={tab}
+                  className={`filter-tab ${activeFilter === tab ? "active" : ""}`}
+                  onClick={() => setActiveFilter(tab)}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
 
-                  <div className="report-footer">
-                    <div className="report-location">
-                      <MapPin size={12} />
-                      {report.location}
-                    </div>
-                    <div className="report-actions-row">
-                      <div className="reaction-group">
-                        <button
-                          className={`reaction-btn ${likedReports[report.id] ? "liked" : ""}`}
-                          onClick={(e) => handleLike(report.id, e)}
-                        >
-                          <ThumbsUp size={13} />
-                          {report.likes + (likedReports[report.id] ? 1 : 0)}
-                        </button>
-                        <button
-                          className={`reaction-btn ${dislikedReports[report.id] ? "disliked" : ""}`}
-                          onClick={(e) => handleDislike(report.id, e)}
-                        >
-                          <ThumbsDown size={13} />
-                          {report.dislikes + (dislikedReports[report.id] ? 1 : 0)}
-                        </button>
-                      </div>
-                      <button className="take-task-btn" onClick={(e) => handleAmbilTugas(report.id, e)}>
-                        <Briefcase size={13} /> Ambil Tugas
-                      </button>
-                      <button className="detail-btn">
-                        Detail <ChevronRight size={13} />
-                      </button>
-                    </div>
-                  </div>
+            <div className="report-list">
+              {filteredReports.length === 0 ? (
+                <div className="empty-state">
+                  <FileText size={36} />
+                  <p>Tidak ada laporan yang cocok.</p>
                 </div>
-              ))
-            )}
-          </div>
+              ) : (
+                filteredReports.map((report) => (
+                  <div className="report-card" key={report.id}>
+                    <div className="report-header">
+                      <div className="report-info">
+                        <div className="report-meta">
+                          <span className="report-category">{report.category}</span>
+                          <span className="report-date">
+                            <Clock size={11} /> {report.date}
+                          </span>
+                        </div>
+                        <h3>{report.title}</h3>
+                        <p>{report.description}</p>
+                      </div>
+                      <span className={`status-badge ${report.status}`}>
+                        {statusLabel[report.status]}
+                      </span>
+                    </div>
+
+                    <div className="report-footer">
+                      <div className="report-location">
+                        <MapPin size={12} />
+                        {report.location}
+                      </div>
+                      <div className="report-actions-row">
+                        <div className="reaction-group">
+                          <button
+                            className={`reaction-btn ${likedReports[report.id] ? "liked" : ""}`}
+                            onClick={(e) => handleLike(report.id, e)}
+                          >
+                            <ThumbsUp size={13} />
+                            {report.likes + (likedReports[report.id] ? 1 : 0)}
+                          </button>
+                          <button
+                            className={`reaction-btn ${dislikedReports[report.id] ? "disliked" : ""}`}
+                            onClick={(e) => handleDislike(report.id, e)}
+                          >
+                            <ThumbsDown size={13} />
+                            {report.dislikes + (dislikedReports[report.id] ? 1 : 0)}
+                          </button>
+                        </div>
+                        <button className="take-task-btn" onClick={(e) => handleAmbilTugas(report.id, e)}>
+                          <Briefcase size={13} /> Ambil Tugas
+                        </button>
+                        <button className="detail-btn">
+                          Detail <ChevronRight size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </section>
 
           {/* Right Panel */}
-          <div className="right-panel">
-            {/* Activity */}
-            <div className="activity-card">
-              <h3>Aktivitas Terbaru</h3>
-              <div className="activity-list">
-                {activities.map((act) => (
-                  <div className="activity-item" key={act.id}>
-                    <div className={`activity-dot ${act.color}`} />
-                    <div className="activity-content">
-                      <p>{act.text}</p>
-                      <span>{act.time}</span>
+          {activeMenu === "dashboard" && (
+            <div className="right-panel">
+              {/* Activity */}
+              <div className="activity-card">
+                <h3>Aktivitas Terbaru</h3>
+                <div className="activity-list">
+                  {activities.map((act) => (
+                    <div className="activity-item" key={act.id}>
+                      <div className={`activity-dot ${act.color}`} />
+                      <div className="activity-content">
+                        <p>{act.text}</p>
+                        <span>{act.time}</span>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Categories */}
-            <div className="category-card">
-              <h3>Laporan per Kategori</h3>
-              <div className="category-list">
-                {categories.map((cat) => (
-                  <div className="category-item" key={cat.name}>
-                    <div className="category-label">
-                      <span>{cat.name}</span>
-                      <span>{cat.count} laporan</span>
+              {/* Categories */}
+              <div className="category-card">
+                <h3>Laporan per Kategori</h3>
+                <div className="category-list">
+                  {categories.map((cat) => (
+                    <div className="category-item" key={cat.name}>
+                      <div className="category-label">
+                        <span>{cat.name}</span>
+                        <span>{cat.count} laporan</span>
+                      </div>
+                      <div className="category-bar">
+                        <div
+                          className="category-bar-fill"
+                          style={{
+                            width: `${(cat.count / cat.total) * 100}%`,
+                            background: cat.color,
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div className="category-bar">
-                      <div
-                        className="category-bar-fill"
-                        style={{
-                          width: `${(cat.count / cat.total) * 100}%`,
-                          background: cat.color,
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </main>
     </div>
