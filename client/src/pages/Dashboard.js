@@ -19,6 +19,7 @@ import {
   MapPin,
   ChevronRight,
   Briefcase,
+  User,
 } from "lucide-react";
 
 const reports = [
@@ -30,6 +31,7 @@ const reports = [
     location: "Jl. Sudirman No. 45, Jakarta Pusat",
     date: "22 Apr 2026",
     status: "proses",
+    petugas: "Rafayel Salihin",
     likes: 24,
     dislikes: 2,
   },
@@ -52,6 +54,7 @@ const reports = [
     location: "Pasar Minggu, Jakarta Selatan",
     date: "20 Apr 2026",
     status: "selesai",
+    petugas: "Rafayel Salihin",
     likes: 41,
     dislikes: 1,
   },
@@ -160,7 +163,7 @@ export default function Dashboard() {
         alert("Berhasil: " + data.message);
         setReportsData((prev) =>
           prev.map((report) =>
-            report.id === id ? { ...report, status: "proses" } : report
+            report.id === id ? { ...report, status: "proses", petugas: "Rafayel Salihin" } : report
           )
         );
       } else {
@@ -335,6 +338,11 @@ export default function Dashboard() {
                         </div>
                         <h3>{report.title}</h3>
                         <p>{report.description}</p>
+                        {report.status !== "pending" && (
+                          <div className="report-assignee">
+                            <User size={12} /> Ditangani oleh: <strong>{report.petugas || "Petugas Lain"}</strong>
+                          </div>
+                        )}
                       </div>
                       <span className={`status-badge ${report.status}`}>
                         {statusLabel[report.status]}
@@ -363,9 +371,11 @@ export default function Dashboard() {
                             {report.dislikes + (dislikedReports[report.id] ? 1 : 0)}
                           </button>
                         </div>
-                        <button className="take-task-btn" onClick={(e) => handleAmbilTugas(report.id, e)}>
-                          <Briefcase size={13} /> Ambil Tugas
-                        </button>
+                        {report.status === "pending" && (
+                          <button className="take-task-btn" onClick={(e) => handleAmbilTugas(report.id, e)}>
+                            <Briefcase size={13} /> Ambil Tugas
+                          </button>
+                        )}
                         <button className="detail-btn">
                           Detail <ChevronRight size={13} />
                         </button>
