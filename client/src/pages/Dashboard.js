@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Dashboard.css";
 import {
   LayoutDashboard,
@@ -113,12 +113,7 @@ const menuItems = [
   { icon: <FileText size={18} />, label: "Laporan", key: "laporan" },
 ];
 
-const stats = [
-  { label: "Total Laporan", value: "1,248", change: "+12%", up: true, icon: <ClipboardList size={20} />, color: "blue" },
-  { label: "Selesai", value: "847", change: "+8%", up: true, icon: <CheckCircle size={20} />, color: "green" },
-  { label: "Dalam Proses", value: "312", change: "+3%", up: true, icon: <Clock size={20} />, color: "yellow" },
-  { label: "Ditolak", value: "89", change: "-5%", up: false, icon: <XCircle size={20} />, color: "red" },
-];
+
 
 const filterTabs = ["Semua", "Pending", "Proses", "Selesai", "Ditolak"];
 
@@ -131,6 +126,55 @@ export default function Dashboard() {
   const [likedReports, setLikedReports] = useState({});
   const [dislikedReports, setDislikedReports] = useState({});
   const [searchQuery, setSearchQuery] = useState("");
+  const [statsData, setStatsData] = useState({
+    total_tugas: "0",
+    selesai: "0",
+    dikerjakan: "0",
+    belum_diambil: "0",
+  });
+
+  const displayStats = [
+    { label: "Total Laporan", value: statsData.total_tugas, change: "+12%", up: true, icon: <ClipboardList size={20} />, color: "blue" },
+    { label: "Selesai", value: statsData.selesai, change: "+8%", up: true, icon: <CheckCircle size={20} />, color: "green" },
+    { label: "Dalam Proses", value: statsData.dikerjakan, change: "+3%", up: true, icon: <Clock size={20} />, color: "yellow" },
+    { label: "Belum Diambil", value: statsData.belum_diambil, change: "-", up: false, icon: <XCircle size={20} />, color: "red" },
+  ];
+
+  useEffect(() => {
+    const fetchReports = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/laporan");
+        const json = await response.json();
+        if (json.success) {
+          const mappedData = json.data.map((item) => ({
+            id: item.id_laporan,
+            title: item.judul_laporan,
+            description: item.judul_laporan, // Fallback since DB has no description
+            category: item.nama_kategori || "Umum",
+            location: item.lokasi_alamat,
+            date: item.tanggal_laporan
+              ? new Date(item.tanggal_laporan).toLocaleDateString("id-ID", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "Belum ditentukan",
+            status: item.status_laporan === "in_progress" ? "proses" : item.status_laporan,
+            petugas: item.nama_petugas,
+            likes: Math.floor(Math.random() * 20), // Dummy likes
+            dislikes: 0,
+          }));
+          setReportsData(mappedData);
+          if (json.statistik) {
+            setStatsData(json.statistik);
+          }
+        }
+      } catch (error) {
+        console.error("Gagal mengambil data laporan:", error);
+      }
+    };
+    fetchReports();
+  }, []);
 
   const handleLike = (id, e) => {
     e.stopPropagation();
@@ -153,7 +197,7 @@ export default function Dashboard() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          id_user: 1, // ID user dummy (misal: Rafayel)
+          id_user: "USR-PET-001", // ID Petugas yang ada di database baru
         }),
       });
 
@@ -166,6 +210,12 @@ export default function Dashboard() {
             report.id === id ? { ...report, status: "proses", petugas: "Rafayel Salihin" } : report
           )
         );
+        // Update stats instantly
+        setStatsData((prev) => ({
+          ...prev,
+          belum_diambil: (parseInt(prev.belum_diambil) - 1).toString(),
+          dikerjakan: (parseInt(prev.dikerjakan) + 1).toString(),
+        }));
       } else {
         alert("Gagal: " + data.message);
       }
@@ -263,7 +313,7 @@ export default function Dashboard() {
         {/* Stats Cards */}
         {activeMenu === "dashboard" && (
           <div className="stats-grid">
-            {stats.map((stat, i) => (
+            {displayStats.map((stat, i) => (
               <div className="stat-card" key={i}>
                 <div className="stat-header">
                   <div className={`stat-icon ${stat.color}`}>{stat.icon}</div>
