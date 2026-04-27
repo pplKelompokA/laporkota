@@ -31,5 +31,16 @@ INSERT INTO laporan (id_laporan, id_user, id_kategori, judul_laporan, lokasi_ala
   ('LAP-006', 'USR-002', 'KAT-02', 'Tiang Listrik Miring', 'Jl. Pahlawan', 'pending'),
   ('LAP-007', 'USR-001', 'KAT-03', 'Sampah Berserakan di Pasar Cengakareng', 'Jl. Angke', 'pending'),
   ('LAP-008', 'USR-002', 'KAT-01', 'Jalan Tergenang Air di Pesing', 'Jl. Kebon Jeruk', 'pending'),
-  ('LAP-009', 'USR-001', 'KAT-02', 'Tiang Listrik Rusak', 'Jl. Keramat No. 81', 'pending')
+  ('LAP-009', 'USR-001', 'KAT-02', 'Tiang Listrik Rusak', 'Jl. Keramat No. 81', 'pending'),
+  ('LAP-010', 'USR-001', 'KAT-04', 'Saluran Air Tersumbat di Depan Pasar', 'Jl. Pasar Raya', 'pending'),
+  ('LAP-011', 'USR-002', 'KAT-05', 'Bangku Taman Rusak Parah', 'Taman Suropati', 'pending'),
+  ('LAP-012', 'USR-001', 'KAT-01', 'Jembatan Penyeberangan Retak', 'Jl. Thamrin', 'pending'),
+  ('LAP-013', 'USR-002', 'KAT-02', 'Lampu Merah Mati Total', 'Perempatan Kuningan', 'pending'),
+  ('LAP-014', 'USR-001', 'KAT-03', 'Tumpukan Sampah Bau Menyengat', 'Pasar Senen', 'pending'),
+  ('LAP-015', 'USR-002', 'KAT-04', 'Gorong-gorong Ambles', 'Jl. Diponegoro', 'pending'),
+  ('LAP-016', 'USR-001', 'KAT-05', 'Fasilitas Halte Busway Rusak', 'Halte Dukuh Atas', 'pending'),
+  ('LAP-017', 'USR-002', 'KAT-01', 'Aspal Mengelupas Lebar', 'Jl. Gatot Subroto', 'pending'),
+  ('LAP-018', 'USR-001', 'KAT-02', 'Kabel Listrik Menjuntai ke Jalan', 'Jl. Sabang', 'pending'),
+  ('LAP-019', 'USR-002', 'KAT-03', 'Sampah Menumpuk di Bantaran Kali', 'Kali Ciliwung', 'pending'),
+  ('LAP-020', 'USR-001', 'KAT-04', 'Genangan Air Cukup Dalam', 'Kawasan Monas', 'pending')
 ON CONFLICT (id_laporan) DO NOTHING;
