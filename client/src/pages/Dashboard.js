@@ -154,10 +154,10 @@ export default function Dashboard() {
             location: item.lokasi_alamat,
             date: item.tanggal_laporan
               ? new Date(item.tanggal_laporan).toLocaleDateString("id-ID", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
               : "Belum ditentukan",
             status: item.status_laporan === "in_progress" ? "proses" : item.status_laporan,
             petugas: item.nama_petugas,
@@ -436,51 +436,6 @@ export default function Dashboard() {
               )}
             </div>
           </section>
-
-          {/* Right Panel */}
-          {activeMenu === "dashboard" && (
-            <div className="right-panel">
-              {/* Activity */}
-              <div className="activity-card">
-                <h3>Aktivitas Terbaru</h3>
-                <div className="activity-list">
-                  {activities.map((act) => (
-                    <div className="activity-item" key={act.id}>
-                      <div className={`activity-dot ${act.color}`} />
-                      <div className="activity-content">
-                        <p>{act.text}</p>
-                        <span>{act.time}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Categories */}
-              <div className="category-card">
-                <h3>Laporan per Kategori</h3>
-                <div className="category-list">
-                  {categories.map((cat) => (
-                    <div className="category-item" key={cat.name}>
-                      <div className="category-label">
-                        <span>{cat.name}</span>
-                        <span>{cat.count} laporan</span>
-                      </div>
-                      <div className="category-bar">
-                        <div
-                          className="category-bar-fill"
-                          style={{
-                            width: `${(cat.count / cat.total) * 100}%`,
-                            background: cat.color,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </main>
     </div>
