@@ -11,11 +11,11 @@ const Sidebar = () => {
       </div>
       
       <div className="sidebar-nav">
-        <NavLink to="/dashboard" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+        <NavLink to="/" end className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
           <LayoutDashboard size={20} className="nav-icon" />
           <span>Dashboard</span>
         </NavLink>
-        <NavLink to="/laporan" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+        <NavLink to="/laporan" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
           <FileText size={20} className="nav-icon" />
           <span>Laporan</span>
         </NavLink>

@@ -1,0 +1,75 @@
+.laporan-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.laporan-page-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--primary-blue-dark);
+}
+
+.laporan-count {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.laporan-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Filter Bar */
+.filter-bar {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.filter-search {
+  display: flex;
+  align-items: center;
+  background: #f5f6fa;
+  border-radius: 8px;
+  padding: 10px 14px;
+  gap: 10px;
+}
+
+.filter-search-icon {
+  color: #a0a5ba;
+  flex-shrink: 0;
+}
+
+.filter-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  flex: 1;
+  font-size: 14px;
+  color: var(--text-dark);
+}
+
+.filter-input::placeholder {
+  color: #a0a5ba;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 15px;
+}
