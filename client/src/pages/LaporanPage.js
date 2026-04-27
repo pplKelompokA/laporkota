@@ -1,18 +1,25 @@
 import React, { useState } from 'react';
 import LaporanCard from '../components/LaporanCard';
 import dummyLaporan from '../utils/mockData';
-import { Search } from 'lucide-react';
+import { Search, SlidersHorizontal } from 'lucide-react';
 import './LaporanPage.css';
+
+const STATUS_OPTIONS = ['semua', 'menunggu', 'diproses', 'selesai', 'ditolak'];
 
 const LaporanPage = () => {
   const [keyword, setKeyword] = useState('');
+  const [filterStatus, setFilterStatus] = useState('semua');
 
   const filteredLaporan = dummyLaporan.filter((laporan) => {
-    return (
+    const matchKeyword =
       keyword === '' ||
       laporan.judul_laporan.toLowerCase().includes(keyword.toLowerCase()) ||
-      laporan.lokasi_alamat.toLowerCase().includes(keyword.toLowerCase())
-    );
+      laporan.lokasi_alamat.toLowerCase().includes(keyword.toLowerCase());
+
+    const matchStatus =
+      filterStatus === 'semua' || laporan.status_laporan === filterStatus;
+
+    return matchKeyword && matchStatus;
   });
 
   return (
@@ -33,6 +40,24 @@ const LaporanPage = () => {
             onChange={(e) => setKeyword(e.target.value)}
             className="filter-input"
           />
+        </div>
+
+        {/* Dropdown Status */}
+        <div className="filter-dropdowns">
+          <div className="filter-group">
+            <SlidersHorizontal size={15} className="filter-icon" />
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="filter-select"
+            >
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  {s === 'semua' ? 'Semua Status' : s.charAt(0).toUpperCase() + s.slice(1)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 

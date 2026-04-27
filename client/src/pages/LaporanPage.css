@@ -63,6 +63,39 @@
   color: #a0a5ba;
 }
 
+/* Dropdowns Row */
+.filter-dropdowns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f5f6fa;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.filter-icon {
+  color: #a0a5ba;
+  flex-shrink: 0;
+}
+
+.filter-select {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+  color: var(--text-dark);
+  cursor: pointer;
+  font-weight: 600;
+}
+
 /* Empty State */
 .empty-state {
   text-align: center;
