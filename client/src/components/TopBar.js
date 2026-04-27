@@ -10,7 +10,7 @@ const dummyUser = {
   wa: '08123456789',
 };
 
-const TopBar = ({ pageTitle = 'Dashboard' }) => {
+const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -33,15 +33,17 @@ const TopBar = ({ pageTitle = 'Dashboard' }) => {
       </div>
 
       {/* Search */}
-      <div className="search-container">
-        <Search size={16} className="search-icon" />
-        <input
-          type="text"
-          placeholder="Cari laporan..."
-          className="search-input"
-          id="topbar-search"
-        />
-      </div>
+      {showSearch && (
+        <div className="search-container">
+          <Search size={16} className="search-icon" />
+          <input
+            type="text"
+            placeholder="Cari laporan..."
+            className="search-input"
+            id="topbar-search"
+          />
+        </div>
+      )}
 
       {/* Right Section */}
       <div className="topbar-right">
