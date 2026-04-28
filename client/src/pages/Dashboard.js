@@ -132,6 +132,12 @@ export default function Dashboard() {
     dikerjakan: "0",
     belum_diambil: "0",
   });
+  const [toast, setToast] = useState({ show: false, message: "", type: "" });
+
+  const showToast = (message, type = "success") => {
+    setToast({ show: true, message, type });
+    setTimeout(() => setToast({ show: false, message: "", type: "" }), 3500);
+  };
 
   const displayStats = [
     { label: "Total Laporan", value: statsData.total_tugas, change: "+12%", up: true, icon: <ClipboardList size={20} />, color: "blue" },
@@ -204,7 +210,7 @@ export default function Dashboard() {
       const data = await response.json();
 
       if (data.success) {
-        alert("Berhasil: " + data.message);
+        showToast(data.message, "success");
         setReportsData((prev) =>
           prev.map((report) =>
             report.id === id ? { ...report, status: "proses", petugas: "Rafayel Salihin" } : report
@@ -217,11 +223,11 @@ export default function Dashboard() {
           dikerjakan: (parseInt(prev.dikerjakan) + 1).toString(),
         }));
       } else {
-        alert("Gagal: " + data.message);
+        showToast(data.message, "error");
       }
     } catch (error) {
       console.error("Error ambil tugas:", error);
-      alert("Terjadi kesalahan koneksi server.");
+      showToast("Terjadi kesalahan koneksi server.", "error");
     }
   };
 
@@ -438,6 +444,17 @@ export default function Dashboard() {
           </section>
         </div>
       </main>
+
+      {/* Toast Notification */}
+      {toast.show && (
+        <div className={`toast-notif toast-${toast.type}`}>
+          <div className="toast-notif-icon">
+            {toast.type === "success" ? <CheckCircle size={16} /> : <XCircle size={16} />}
+          </div>
+          <span>{toast.message}</span>
+          <div className="toast-notif-bar" />
+        </div>
+      )}
     </div>
   );
 }
