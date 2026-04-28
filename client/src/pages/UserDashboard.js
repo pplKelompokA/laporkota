@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { SlidersHorizontal, ChevronDown, Calendar } from 'lucide-react';
-import ReportCard from '../components/ReportCard';
+import LaporanCard from '../components/LaporanCard';
 import './UserDashboard.css';
 
 const filterOptions = [
@@ -125,12 +125,7 @@ const UserDashboard = () => {
 
         <div className="reports-list">
           {laporanList.map((laporan) => (
-            <ReportCard
-              key={laporan.id_laporan}
-              title={laporan.judul_laporan}
-              description={laporan.lokasi_alamat}
-              date={laporan.tanggal_laporan}
-            />
+            <LaporanCard key={laporan.id_laporan} laporan={laporan} />
           ))}
         </div>
       </div>
