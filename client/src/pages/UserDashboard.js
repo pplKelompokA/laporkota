@@ -11,20 +11,21 @@ const filterOptions = [
 ];
 
 const UserDashboard = () => {
-  const dummyReports = [
-    {
-      id: 1,
-      title: 'Jalan Berlubang di Jl. Sudirman',
-      description: 'Terdapat lubang besar di tengah jalan yang sangat membahayakan pengendara.',
-      date: '14 April 2025'
-    },
-    {
-      id: 2,
-      title: 'Lampu Jalan Mati di Gang Mawar',
-      description: 'Lampu penerangan jalan sudah mati sejak seminggu yang lalu dan belum diperbaiki.',
-      date: '15 April 2025'
-    }
-  ];
+  const [laporanList, setLaporanList] = useState([]);
+
+  useEffect(() => {
+    const fetchLaporan = async () => {
+      try {
+        const res = await fetch('/api/laporan');
+        const data = await res.json();
+        // Ambil 3 laporan terbaru saja
+        setLaporanList(data.slice(0, 3));
+      } catch (err) {
+        console.error('Gagal fetch laporan:', err.message);
+      }
+    };
+    fetchLaporan();
+  }, []);
 
   const [filterOpen, setFilterOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState(null);
@@ -123,12 +124,12 @@ const UserDashboard = () => {
         </div>
 
         <div className="reports-list">
-          {dummyReports.map((report) => (
+          {laporanList.map((laporan) => (
             <ReportCard
-              key={report.id}
-              title={report.title}
-              description={report.description}
-              date={report.date}
+              key={laporan.id_laporan}
+              title={laporan.judul_laporan}
+              description={laporan.lokasi_alamat}
+              date={laporan.tanggal_laporan}
             />
           ))}
         </div>
