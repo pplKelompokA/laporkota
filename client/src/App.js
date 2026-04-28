@@ -14,7 +14,7 @@ const pageTitles = {
 function AppContent() {
   const location = useLocation();
   const pageTitle = pageTitles[location.pathname] || 'Dashboard';
-  const showSearch = location.pathname !== '/laporan';
+  const showSearch = !['/laporan', '/'].includes(location.pathname);
 
   return (
     <div className="layout-container">

@@ -1,9 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import LaporanCard from '../components/LaporanCard';
+import FilterDropdown from '../components/FilterDropdown';
 import { Search, SlidersHorizontal, Calendar } from 'lucide-react';
 import './LaporanPage.css';
 
-const STATUS_OPTIONS = ['semua', 'menunggu', 'diproses', 'selesai', 'ditolak'];
+const STATUS_OPTIONS = [
+  { value: 'semua', label: 'Semua Status' },
+  { value: 'menunggu', label: 'Menunggu' },
+  { value: 'diproses', label: 'Diproses' },
+  { value: 'selesai', label: 'Selesai' },
+  { value: 'ditolak', label: 'Ditolak' },
+];
+
+const TANGGAL_OPTIONS = [
+  { value: 'semua', label: 'Semua Tanggal' },
+  { value: 'recent', label: 'Hari Ini' },
+  { value: 'last7', label: '7 Hari Terakhir' },
+  { value: 'custom', label: 'Pilih Tanggal' },
+];
 
 const LaporanPage = () => {
   const [laporanList, setLaporanList] = useState([]);
@@ -107,52 +121,27 @@ const LaporanPage = () => {
               />
             </div>
 
-            {/* Dropdown Status */}
+            {/* Dropdown Filters */}
             <div className="filter-dropdowns">
-              <div className="filter-group">
-                <SlidersHorizontal size={15} className="filter-icon" />
-                <select
-                  value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value)}
-                  className="filter-select"
-                >
-                  {STATUS_OPTIONS.map((s) => (
-                    <option key={s} value={s}>
-                      {s === 'semua' ? 'Semua Status' : s.charAt(0).toUpperCase() + s.slice(1)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <FilterDropdown
+                value={filterStatus}
+                onChange={setFilterStatus}
+                options={STATUS_OPTIONS}
+                icon={SlidersHorizontal}
+              />
 
-              {/* Dropdown Kategori */}
-              <div className="filter-group">
-                <select
-                  value={filterKategori}
-                  onChange={(e) => setFilterKategori(e.target.value)}
-                  className="filter-select"
-                >
-                  {kategoriOptions.map((k) => (
-                    <option key={k} value={k}>
-                      {k === 'semua' ? 'Semua Kategori' : k}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <FilterDropdown
+                value={filterKategori}
+                onChange={setFilterKategori}
+                options={kategoriOptions.map((k) => ({ value: k, label: k === 'semua' ? 'Semua Kategori' : k }))}
+              />
 
-              {/* Dropdown Tanggal */}
-              <div className="filter-group">
-                <Calendar size={15} className="filter-icon" />
-                <select
-                  value={filterTanggal}
-                  onChange={(e) => { setFilterTanggal(e.target.value); setCustomDate(''); }}
-                  className="filter-select"
-                >
-                  <option value="semua">Semua Tanggal</option>
-                  <option value="recent">Hari Ini</option>
-                  <option value="last7">7 Hari Terakhir</option>
-                  <option value="custom">Pilih Tanggal</option>
-                </select>
-              </div>
+              <FilterDropdown
+                value={filterTanggal}
+                onChange={(val) => { setFilterTanggal(val); setCustomDate(''); }}
+                options={TANGGAL_OPTIONS}
+                icon={Calendar}
+              />
 
               {/* Custom Date Picker */}
               {filterTanggal === 'custom' && (
