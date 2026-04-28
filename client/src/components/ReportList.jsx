@@ -1,69 +1,81 @@
-// laporkota/client/src/components/ReportList.jsx
 import React, { useEffect, useState } from 'react';
 
 const ReportList = () => {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [locationStatus, setLocationStatus] = useState("Mencari lokasi Anda...");
 
   useEffect(() => {
-    const fetchReports = async () => {
+    // Fungsi untuk fetch data ke API
+    const fetchReports = async (lat = null, lng = null) => {
       try {
-        const response = await fetch('http://localhost:3000/api/laporan');
+        let url = 'http://localhost:3000/api/laporan';
+        if (lat && lng) {
+          url += `?lat=${lat}&lng=${lng}`;
+          setLocationStatus("Menampilkan laporan di sekitar Anda");
+        } else {
+          setLocationStatus("Akses lokasi ditolak. Menampilkan semua laporan.");
+        }
+
+        const response = await fetch(url);
         const data = await response.json();
         setReports(data);
       } catch (err) {
-        console.error("Gagal ambil data:", err);
+        console.error("Error fetching data", err);
       } finally {
         setLoading(false);
       }
     };
-    fetchReports();
+
+    // Meminta akses lokasi dari browser pengguna
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          fetchReports(position.coords.latitude, position.coords.longitude);
+        },
+        (error) => {
+          console.warn("Izin lokasi ditolak atau gagal.", error);
+          fetchReports(); // Fallback: ambil semua laporan tanpa filter jarak
+        }
+      );
+    } else {
+      fetchReports();
+    }
   }, []);
 
-  if (loading) return <div className="p-8 text-center text-gray-500">Memuatkan data...</div>;
+  if (loading) return <div className="loading">Memuat data...</div>;
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-bold text-gray-800">Daftar Laporan</h2>
-        <button className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
-          + Buat Laporan
-        </button>
+    <div className="report-container">
+      <div className="report-header">
+        <div>
+          <h2 className="report-title">Daftar Laporan</h2>
+          <p className="report-subtitle">{locationStatus}</p>
+        </div>
+        <button className="btn-primary">+ Buat Laporan</button>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-gray-50 text-gray-600 font-medium border-b border-gray-100">
+      <div className="table-wrapper">
+        <table className="report-table">
+          <thead>
             <tr>
-              <th className="px-4 py-4">Judul Laporan</th>
-              <th className="px-4 py-4">Kategori</th>
-              <th className="px-4 py-4">Status</th>
-              <th className="px-4 py-4">Pelapor</th>
-              <th className="px-4 py-4">Tarikh</th>
-              <th className="px-4 py-4">Aksi</th>
+              <th>Judul Laporan</th>
+              <th>Kategori</th>
+              <th>Status</th>
+              <th>Jarak</th>
+              <th>Pelapor</th>
+              <th>Tanggal</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody>
             {reports.map((report) => (
-              <tr key={report.id_laporan} className="hover:bg-gray-50 transition-colors">
-                <td className="px-4 py-4 font-medium text-gray-800">{report.judul_laporan}</td>
-                <td className="px-4 py-4">
-                   <span className="px-2 py-1 bg-blue-50 text-blue-600 rounded text-xs">{report.nama_kategori}</span>
-                </td>
-                <td className="px-4 py-4">
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                    report.status_laporan === 'Dilaporkan' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'
-                  }`}>
-                    {report.status_laporan}
-                  </span>
-                </td>
-                <td className="px-4 py-4 text-gray-600">{report.pelapor}</td>
-                <td className="px-4 py-4 text-gray-500">
-                  {new Date(report.created_at).toLocaleDateString('id-ID')}
-                </td>
-                <td className="px-4 py-4">
-                  <button className="text-blue-600 hover:underline font-medium text-xs">Lihat Detail</button>
-                </td>
+              <tr key={report.id_laporan}>
+                <td className="fw-bold">{report.judul_laporan}</td>
+                <td><span className="badge badge-blue">{report.nama_kategori || 'Umum'}</span></td>
+                <td><span className={`badge badge-${report.status_laporan === 'Dilaporkan' ? 'yellow' : 'green'}`}>{report.status_laporan}</span></td>
+                <td>{report.jarak_km ? `${parseFloat(report.jarak_km).toFixed(2)} KM` : '-'}</td>
+                <td>{report.pelapor}</td>
+                <td>{new Date(report.created_at).toLocaleDateString('id-ID')}</td>
               </tr>
             ))}
           </tbody>

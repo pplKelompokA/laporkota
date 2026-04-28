@@ -65,26 +65,50 @@ export const createReport = async (req, res) => {
   }
 };
 
+// laporkota/controllers/ReportController.js
+
 export const getPublicReports = async (req, res) => {
+  const { lat, lng } = req.query; 
+
   try {
-    const [laporan] = await db.execute(`
-      SELECT 
-        l.id_laporan, 
-        l.judul_laporan, 
-        l.lokasi_alamat, 
-        l.status_laporan, 
-        l.created_at,
-        k.nama_kategori, 
-        u.nama AS pelapor
-      FROM laporan l
-      LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
-      LEFT JOIN users u ON l.id_user = u.id_user
-      ORDER BY l.created_at DESC
-    `);
+    let query = "";
+    let params = [];
+
+    // Jika user mengizinkan akses lokasi
+    if (lat && lng) {
+      query = `
+        SELECT 
+          l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.status_laporan, l.created_at,
+          k.nama_kategori, 
+          -- PRIVACY PROTECTED: Menyamarkan nomor HP pelapor (Contoh: 6281****90)
+          CONCAT(LEFT(u.no_hp, 4), '****', RIGHT(u.no_hp, 2)) AS pelapor,
+          (6371 * acos(cos(radians(?)) * cos(radians(l.latitude)) * cos(radians(l.longitude) - radians(?)) + sin(radians(?)) * sin(radians(l.latitude)))) AS jarak_km
+        FROM laporan l
+        LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+        LEFT JOIN users u ON l.id_user = u.id_user
+        HAVING jarak_km < 15
+        ORDER BY jarak_km ASC
+      `;
+      params = [lat, lng, lat];
+    } else {
+      // Jika user menolak akses lokasi
+      query = `
+        SELECT 
+          l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.status_laporan, l.created_at,
+          k.nama_kategori, 
+          -- PRIVACY PROTECTED: Menyamarkan nomor HP pelapor
+          CONCAT(LEFT(u.no_hp, 4), '****', RIGHT(u.no_hp, 2)) AS pelapor
+        FROM laporan l
+        LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+        LEFT JOIN users u ON l.id_user = u.id_user
+        ORDER BY l.created_at DESC
+      `;
+    }
     
+    const [laporan] = await db.execute(query, params);
     res.status(200).json(laporan);
   } catch (err) {
-    console.error("Database Error (GET Laporan):", err);
-    res.status(500).json({ message: "Terjadi kesalahan pada server" });
+    console.error("Database Error:", err);
+    res.status(500).json({ message: "Terjadi kesalahan server" });
   }
 };
