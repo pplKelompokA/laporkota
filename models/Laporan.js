@@ -49,4 +49,18 @@ const create = async ({ id_laporan, id_user, id_kategori, judul_laporan, lokasi_
   return result.rows[0];
 };
 
-module.exports = { findAll, findById, create };
+const findStats = async () => {
+  const result = await db.query(`
+    SELECT
+      COUNT(*) FILTER (WHERE DATE(tanggal_laporan) = CURRENT_DATE) AS hari_ini,
+      COUNT(*) FILTER (WHERE status_laporan = 'menunggu')           AS menunggu,
+      COUNT(*) FILTER (WHERE status_laporan = 'diproses')           AS diproses,
+      COUNT(*) FILTER (WHERE status_laporan = 'selesai')            AS selesai,
+      COUNT(*) FILTER (WHERE status_laporan = 'ditolak')            AS ditolak,
+      COUNT(*)                                                       AS total
+    FROM laporan
+  `);
+  return result.rows[0];
+};
+
+module.exports = { findAll, findById, create, findStats };

@@ -1,5 +1,15 @@
 const Laporan = require("../models/Laporan");
 
+const getStats = async (req, res) => {
+  try {
+    const stats = await Laporan.findStats();
+    res.json(stats);
+  } catch (error) {
+    console.error("Error getStats:", error.message);
+    res.status(500).json({ message: "Gagal mengambil statistik laporan" });
+  }
+};
+
 const getAllLaporan = async (req, res) => {
   try {
     const laporan = await Laporan.findAll();
@@ -50,4 +60,4 @@ const createLaporan = async (req, res) => {
   }
 };
 
-module.exports = { getAllLaporan, getLaporanById, createLaporan };
+module.exports = { getStats, getAllLaporan, getLaporanById, createLaporan };

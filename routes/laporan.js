@@ -1,6 +1,9 @@
 const express = require("express");
 const router = express.Router();
-const { getAllLaporan, getLaporanById, createLaporan } = require("../controllers/laporanController");
+const { getStats, getAllLaporan, getLaporanById, createLaporan } = require("../controllers/laporanController");
+
+// GET /api/laporan/stats - statistik laporan (harus sebelum /:id)
+router.get("/stats", getStats);
 
 // GET /api/laporan - ambil semua laporan
 router.get("/", getAllLaporan);
