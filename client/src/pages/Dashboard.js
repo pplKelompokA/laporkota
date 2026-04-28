@@ -219,7 +219,7 @@ export default function Dashboard() {
         // Update stats instantly
         setStatsData((prev) => ({
           ...prev,
-          belum_diambil: (parseInt(prev.belum_diambil) - 1).toString(),
+          belum_diambil: Math.max(0, parseInt(prev.belum_diambil) - 1).toString(),
           dikerjakan: (parseInt(prev.dikerjakan) + 1).toString(),
         }));
       } else {
