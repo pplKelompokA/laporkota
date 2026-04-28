@@ -38,14 +38,18 @@ const findById = async (id) => {
   return result.rows[0];
 };
 
-const create = async ({ id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan, tanggal_laporan }) => {
+const create = async ({ id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude }) => {
+  const id_laporan = 'RPT-' + Date.now();
+  const tanggal_laporan = new Date();
+  const status_laporan = 'menunggu';
+
   const result = await db.query(`
     INSERT INTO laporan 
       (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan, tanggal_laporan)
     VALUES 
       ($1, $2, $3, $4, $5, $6, $7, $8, $9)
     RETURNING *
-  `, [id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan, tanggal_laporan]);
+  `, [id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude || null, longitude || null, status_laporan, tanggal_laporan]);
   return result.rows[0];
 };
 
