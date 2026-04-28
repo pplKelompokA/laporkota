@@ -133,6 +133,7 @@ export default function Dashboard() {
     belum_diambil: "0",
   });
   const [toast, setToast] = useState({ show: false, message: "", type: "" });
+  const [successModal, setSuccessModal] = useState({ show: false, petugasName: "" });
 
   const showToast = (message, type = "success") => {
     setToast({ show: true, message, type });
@@ -210,7 +211,7 @@ export default function Dashboard() {
       const data = await response.json();
 
       if (data.success) {
-        showToast(data.message, "success");
+        setSuccessModal({ show: true, petugasName: "Rafayel Salihin" });
         setReportsData((prev) =>
           prev.map((report) =>
             report.id === id ? { ...report, status: "proses", petugas: "Rafayel Salihin" } : report
@@ -453,6 +454,28 @@ export default function Dashboard() {
           </div>
           <span>{toast.message}</span>
           <div className="toast-notif-bar" />
+        </div>
+      )}
+
+      {/* Success Modal */}
+      {successModal.show && (
+        <div className="modal-overlay" onClick={() => setSuccessModal({ show: false, petugasName: "" })}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-icon-wrap">
+              <CheckCircle size={48} />
+            </div>
+            <h2 className="modal-title">Tugas Berhasil Diambil!</h2>
+            <p className="modal-desc">
+              Laporan ini sekarang ditangani oleh<br />
+              <strong>{successModal.petugasName}</strong>
+            </p>
+            <button
+              className="modal-ok-btn"
+              onClick={() => setSuccessModal({ show: false, petugasName: "" })}
+            >
+              OK
+            </button>
+          </div>
         </div>
       )}
     </div>
