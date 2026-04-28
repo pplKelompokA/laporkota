@@ -58,7 +58,7 @@ const UserDashboard = () => {
 
       <div className="dashboard-section">
         <div className="section-header">
-          <h2 className="section-title">Daftar Laporan</h2>
+          <h2 className="section-title">Daftar Laporan Terbaru</h2>
 
           <div className="filter-wrapper" ref={filterRef}>
             <button
