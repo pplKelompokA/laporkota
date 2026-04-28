@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { SlidersHorizontal, ChevronDown, Calendar } from 'lucide-react';
 import LaporanCard from '../components/LaporanCard';
 import './UserDashboard.css';
@@ -127,6 +128,10 @@ const UserDashboard = () => {
           {laporanList.map((laporan) => (
             <LaporanCard key={laporan.id_laporan} laporan={laporan} />
           ))}
+        </div>
+
+        <div className="view-more-wrapper">
+          <Link to="/laporan" className="view-more-btn">Lihat Semua Laporan →</Link>
         </div>
       </div>
     </div>
