@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import Dashboard from "./pages/Dashboard";
-import Login from "./pages/Login";
+import PetugasDashboard from "./pages/petugas/PetugasDashboard";
+import LoginAdminPetugas from "./pages/auth/LoginAdminPetugas";
 
 function App() {
   const [user, setUser] = useState(() => {
@@ -18,10 +18,10 @@ function App() {
   };
 
   if (!user) {
-    return <Login onLogin={handleLogin} />;
+    return <LoginAdminPetugas onLogin={handleLogin} />;
   }
 
-  return <Dashboard user={user} onLogout={handleLogout} />;
+  return <PetugasDashboard user={user} onLogout={handleLogout} />;
 }
 
 export default App;

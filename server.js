@@ -12,8 +12,10 @@ app.use(express.json());
 // Routes
 const laporanRoutes = require("./routes/laporan");
 const authRoutes = require("./routes/auth");
+const petugasRoutes = require("./routes/petugas");
 app.use("/api/laporan", laporanRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/petugas", petugasRoutes);
 
 // Serve React
 app.use(express.static(path.join(__dirname, "client/build")));
