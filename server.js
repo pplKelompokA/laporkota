@@ -11,7 +11,9 @@ app.use(express.json());
 
 // Routes
 const laporanRoutes = require("./routes/laporan");
+const authRoutes = require("./routes/auth");
 app.use("/api/laporan", laporanRoutes);
+app.use("/api/auth", authRoutes);
 
 // Serve React
 app.use(express.static(path.join(__dirname, "client/build")));

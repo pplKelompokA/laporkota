@@ -7,9 +7,11 @@ ON CONFLICT (id_role) DO NOTHING;
 
 -- 2. Users
 INSERT INTO users (id_user, id_role, nama, email, password, no_hp, alamat, status_akun) VALUES
-  ('USR-001', 'ROLE-01', 'Budi Santoso', 'budi@mail.com', 'hashedpassword123', '08123456789', 'Jl. Mawar No.1, Jakarta', 'aktif'),
-  ('USR-002', 'ROLE-01', 'Siti Rahayu', 'siti@mail.com', 'hashedpassword456', '08987654321', 'Jl. Melati No.5, Bandung', 'aktif'),
-  ('USR-PET-001', 'ROLE-02', 'Rafayel Salihin', 'rafayel@mail.com', '123456', '082222222222', 'Jakarta', 'aktif')
+  ('USR-001', 'ROLE-01', 'Budi Warga', 'budi@mail.com', 'hashedpassword123', '08123456789', 'Jl. Mawar No.1, Jakarta', 'aktif'),
+  ('USR-002', 'ROLE-01', 'Siti Warga', 'siti@mail.com', 'hashedpassword456', '08987654321', 'Jl. Melati No.5, Bandung', 'aktif'),
+  ('USR-PET-001', 'ROLE-02', 'Rafayel Salihin', 'rafayel@petugas.com', 'petugas123', '082222222222', 'Jakarta', 'aktif'),
+  ('USR-PET-002', 'ROLE-02', 'Budi Santoso', 'budi@petugas.com', 'petugas456', '083333333333', 'Bandung', 'aktif'),
+  ('USR-PET-003', 'ROLE-02', 'Siti Rahayu', 'siti@petugas.com', 'petugas789', '084444444444', 'Surabaya', 'aktif')
 ON CONFLICT (id_user) DO NOTHING;
 
 -- 3. Kategori

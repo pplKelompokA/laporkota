@@ -119,7 +119,9 @@ const filterTabs = ["Semua", "Pending", "Proses", "Selesai", "Ditolak"];
 
 const statusLabel = { pending: "Pending", proses: "Diproses", selesai: "Selesai", ditolak: "Ditolak" };
 
-export default function Dashboard() {
+export default function Dashboard({ user, onLogout }) {
+  const petugasName = user?.nama || "Petugas";
+  const petugasInitials = petugasName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
   const [reportsData, setReportsData] = useState(reports);
   const [activeMenu, setActiveMenu] = useState("dashboard");
   const [activeFilter, setActiveFilter] = useState("Semua");
@@ -203,7 +205,7 @@ export default function Dashboard() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          id_user: "USR-PET-001", // ID Petugas yang ada di database baru
+          id_user: user?.id_user || "USR-PET-001",
         }),
       });
 
@@ -213,7 +215,7 @@ export default function Dashboard() {
         showToast("Tugas berhasil diambil!", "success");
         setReportsData((prev) =>
           prev.map((report) =>
-            report.id === id ? { ...report, status: "proses", petugas: "Rafayel Salihin" } : report
+            report.id === id ? { ...report, status: "proses", petugas: petugasName } : report
           )
         );
         // Update stats instantly
@@ -266,7 +268,7 @@ export default function Dashboard() {
 
           <div className="menu-divider" />
 
-          <button className="menu-item logout">
+          <button className="menu-item logout" onClick={onLogout}>
             <LogOut size={18} />
             <span>Logout</span>
           </button>
@@ -274,9 +276,9 @@ export default function Dashboard() {
 
         <div className="sidebar-footer">
           <div className="sidebar-user">
-            <div className="sidebar-avatar">RS</div>
+            <div className="sidebar-avatar">{petugasInitials}</div>
             <div className="sidebar-user-info">
-              <div className="sidebar-user-name">Rafayel Salihin</div>
+              <div className="sidebar-user-name">{petugasName}</div>
               <div className="sidebar-user-role">Petugas</div>
             </div>
           </div>
@@ -309,8 +311,8 @@ export default function Dashboard() {
                 <span className="notif-dot" />
               </button>
               <div className="user-chip">
-                <div className="user-avatar-sm">RS</div>
-                <span className="user-name">Rafayel</span>
+                <div className="user-avatar-sm">{petugasInitials}</div>
+                <span className="user-name">{petugasName.split(" ")[0]}</span>
               </div>
             </div>
           </div>
