@@ -1085,7 +1085,7 @@ body {
 ======================== */
 .toast-notif {
   position: fixed;
-  bottom: 28px;
+  top: 24px;
   right: 28px;
   display: flex;
   align-items: center;
@@ -1103,7 +1103,7 @@ body {
 @keyframes toast-slide-in {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(-16px);
   }
   to {
     opacity: 1;
