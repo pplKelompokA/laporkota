@@ -1,24 +1,42 @@
-import logo from './logo.svg';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import './App.css';
+import Sidebar from './components/Sidebar';
+import TopBar from './components/TopBar';
+import UserDashboard from './pages/UserDashboard';
+import LaporanPage from './pages/LaporanPage';
+
+const pageTitles = {
+  '/': 'Dashboard',
+  '/laporan': 'Laporan',
+};
+
+function AppContent() {
+  const location = useLocation();
+  const pageTitle = pageTitles[location.pathname] || 'Dashboard';
+  const showSearch = !['/laporan', '/'].includes(location.pathname);
+
+  return (
+    <div className="layout-container">
+      <Sidebar />
+      <div className="main-content">
+        <TopBar pageTitle={pageTitle} showSearch={showSearch} />
+        <div className="page-content">
+          <Routes>
+            <Route path="/" element={<UserDashboard />} />
+            <Route path="/laporan" element={<LaporanPage />} />
+          </Routes>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <AppContent />
+    </Router>
   );
 }
 
