@@ -2,7 +2,7 @@ import React from "react";
 import "../../styles/components/SummaryCards.css";
 
 const SummaryCards = ({ data }) => {
-    if (!data) return null;
+    if (!data || !data.summary) return null;
 
     const cards = [
         {
@@ -13,25 +13,18 @@ const SummaryCards = ({ data }) => {
             description: "Semua laporan yang masuk"
         },
         {
-            title: "Menunggu Verifikasi",
+            title: "Menunggu",
             value: data.summary.pending,
             icon: "⏳",
             color: "warning",
-            description: "Laporan belum diverifikasi"
+            description: "Laporan menunggu verifikasi"
         },
         {
-            title: "Terverifikasi",
-            value: data.summary.verified,
-            icon: "✅",
-            color: "success",
-            description: "Laporan yang sudah verifikasi"
-        },
-        {
-            title: "Sedang Diproses",
+            title: "Diproses",
             value: data.summary.processed,
             icon: "⚙️",
             color: "info",
-            description: "Laporan dalam proses"
+            description: "Laporan sedang diproses"
         },
         {
             title: "Selesai",
@@ -48,6 +41,10 @@ const SummaryCards = ({ data }) => {
             description: "Laporan ditolak"
         }
     ];
+
+    const completionRate = data.summary.total > 0
+        ? Math.round((data.summary.completed / data.summary.total) * 100)
+        : 0;
 
     return (
         <div className="summary-cards-container">
@@ -67,22 +64,12 @@ const SummaryCards = ({ data }) => {
             {/* Quick Stats */}
             <div className="quick-stats">
                 <div className="stat-item">
-                    <span className="stat-label">Rata-rata Waktu Respons:</span>
-                    <span className="stat-value">
-                        {Math.round(data.avgResponseTime || 0)} jam
-                    </span>
+                    <span className="stat-label">Completion Rate:</span>
+                    <span className="stat-value">{completionRate}%</span>
                 </div>
                 <div className="stat-item">
                     <span className="stat-label">Laporan Selesai:</span>
-                    <span className="stat-value">
-                        {data.completedReports}/{data.summary.total}
-                    </span>
-                </div>
-                <div className="stat-item">
-                    <span className="stat-label">Completion Rate:</span>
-                    <span className="stat-value">
-                        {Math.round((data.completedReports / (data.summary.total || 1)) * 100)}%
-                    </span>
+                    <span className="stat-value">{data.summary.completed}/{data.summary.total}</span>
                 </div>
             </div>
         </div>

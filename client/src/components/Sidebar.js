@@ -6,10 +6,9 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     const [activeMenu, setActiveMenu] = useState("dashboard");
 
     const menuItems = [
-        { id: "dashboard", label: "Dashboard", path: "/dashboard" },
-        { id: "admin-dashboard", label: "Statistik", path: "/admin-dashboard" },
-        { id: "laporan", label: "Laporan", path: "#laporan" },
-    ];
+        { id: "dashboard", label: "Dashboard", path: "/dashboard", icon: "📊" },
+        { id: "admin-dashboard", label: "Statistik", path: "/admin-dashboard", icon: "📈" },
+      ];
 
     const handleMenuClick = (id) => {
         setActiveMenu(id);
@@ -35,6 +34,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                                     to={item.path}
                                     className={`nav-item ${activeMenu === item.id ? "active" : ""}`}
                                     onClick={() => handleMenuClick(item.id)}
+                                    data-testid={item.testid}
                                 >
                                     <span className="nav-icon">{item.icon}</span>
                                     <span className="nav-label">{item.label}</span>
@@ -47,6 +47,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                                     href={item.path}
                                     className={`nav-item ${activeMenu === item.id ? "active" : ""}`}
                                     onClick={() => handleMenuClick(item.id)}
+                                    data-testid={item.testid}
                                 >
                                     <span className="nav-icon">{item.icon}</span>
                                     <span className="nav-label">{item.label}</span>

@@ -36,10 +36,11 @@ app.get("/api/health", (req, res) => {
     res.json({ status: "Server is running", timestamp: new Date() });
 });
 
-<<<<<<< HEAD
+// 404 Handler
 app.use((req, res) => {
   res.status(404).json({ message: "Not Found" });
-=======
+});
+
 // Socket.io for real-time updates
 io.on("connection", (socket) => {
     console.log("🔗 New client connected:", socket.id);
@@ -71,22 +72,12 @@ app.use((err, req, res, next) => {
         message: err.message || "Internal Server Error",
         error: process.env.NODE_ENV === "development" ? err : {}
     });
->>>>>>> 035fc99 (PROJ-77 Sebagai admin, saya ingin melihat dashboard statistik sehingga dapat melakukan monitoring.)
 });
 
 const PORT = process.env.PORT || 5000;
 
-<<<<<<< HEAD
-app.listen(PORT, () => {
-    console.log(`Server jalan di http://localhost:${PORT}`);
-});
-
-const dashboardRoutes = require("./routes/dashboard");
-app.use("/api/dashboard", dashboardRoutes);
-=======
 server.listen(PORT, () => {
     console.log(`🚀 Server berjalan di http://localhost:${PORT}`);
     console.log(`🔌 WebSocket ready`);
     console.log(`Environment: ${process.env.NODE_ENV}`);
 });
->>>>>>> 035fc99 (PROJ-77 Sebagai admin, saya ingin melihat dashboard statistik sehingga dapat melakukan monitoring.)

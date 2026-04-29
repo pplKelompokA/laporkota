@@ -1,148 +1,143 @@
-import React from "react";
-import { Pie, Line, Bar } from "react-chartjs-2";
+import React, { useMemo } from "react";
+import { Bar, Pie, Line } from "react-chartjs-2";
 import {
-    Chart as ChartJS,
-    CategoryScale,
-    LinearScale,
-    PointElement,
-    LineElement,
-    BarElement,
-    ArcElement,
-    Title,
-    Tooltip,
-    Legend
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  ArcElement,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
 } from "chart.js";
 import "../../styles/components/ChartSection.css";
 
 ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    PointElement,
-    LineElement,
-    BarElement,
-    ArcElement,
-    Title,
-    Tooltip,
-    Legend
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  ArcElement,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
 );
 
 const ChartSection = ({ statistics, trends }) => {
-    // Status distribution data (Pie chart)
-    const statusChartData = {
-        labels: Object.keys(statistics.byStatus || {}),
-        datasets: [
-            {
-                label: "Laporan per Status",
-                data: Object.values(statistics.byStatus || {}),
-                backgroundColor: [
-                    "#FF6384",
-                    "#36A2EB",
-                    "#FFCE56",
-                    "#4BC0C0",
-                    "#9966FF",
-                    "#FF9F40"
-                ],
-                borderColor: [
-                    "#FF6384",
-                    "#36A2EB",
-                    "#FFCE56",
-                    "#4BC0C0",
-                    "#9966FF",
-                    "#FF9F40"
-                ],
-                borderWidth: 2
-            }
-        ]
+  const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+
+  // Chart data untuk Pie (Status)
+  const statusChart = useMemo(() => {
+    if (!statistics || !statistics.byStatus) return { labels: [], datasets: [] };
+    const labels = Object.keys(statistics.byStatus || {});
+    const data = Object.values(statistics.byStatus || {});
+    const colors = {
+      'Menunggu': '#3b82f6',
+      'Diproses': '#f59e0b',
+      'Selesai': '#10b981',
+      'Ditolak': '#ef4444'
     };
 
-    // Category distribution data (Bar chart)
-    const categoryChartData = {
-        labels: Object.keys(statistics.byCategory || {}),
-        datasets: [
-            {
-                label: "Laporan per Kategori",
-                data: Object.values(statistics.byCategory || {}),
-                backgroundColor: "#36A2EB",
-                borderColor: "#36A2EB",
-                borderWidth: 1
-            }
-        ]
+    return {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: labels.map(l => colors[l] || '#94a3b8'),
+        borderColor: '#fff',
+        borderWidth: 2,
+      }],
     };
+  }, [statistics]);
 
-    // Trends data (Line chart)
-    const trendsChartData = {
-        labels: (trends || []).map(t => t.period),
-        datasets: [
-            {
-                label: "Total Laporan",
-                data: (trends || []).map(t => t.total),
-                borderColor: "#FF6384",
-                backgroundColor: "rgba(255, 99, 132, 0.1)",
-                tension: 0.4,
-                fill: true
-            },
-            {
-                label: "Menunggu",
-                data: (trends || []).map(t => t.pending),
-                borderColor: "#FFCE56",
-                backgroundColor: "rgba(255, 206, 86, 0.1)",
-                tension: 0.4,
-                fill: true
-            },
-            {
-                label: "Selesai",
-                data: (trends || []).map(t => t.completed),
-                borderColor: "#4BC0C0",
-                backgroundColor: "rgba(75, 192, 192, 0.1)",
-                tension: 0.4,
-                fill: true
-            }
-        ]
+  // Chart data untuk Bar (Kategori)
+  const categoryChart = useMemo(() => {
+    if (!statistics || !statistics.byCategory) return { labels: [], datasets: [] };
+    const labels = Object.keys(statistics.byCategory || {});
+    const data = Object.values(statistics.byCategory || {});
+
+    return {
+      labels,
+      datasets: [{
+        label: 'Jumlah Laporan',
+        data,
+        backgroundColor: ['#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316', '#14b8a6'],
+        borderColor: '#e2e8f0',
+        borderWidth: 1,
+      }],
     };
+  }, [statistics]);
 
-    const chartOptions = {
-        responsive: true,
-        maintainAspectRatio: true,
-        plugins: {
-            legend: {
-                position: "bottom"
-            }
-        }
+  // Chart data untuk Line (Tren)
+  const trendChart = useMemo(() => {
+    if (!trends || trends.length === 0) return { labels: [], datasets: [] };
+
+    return {
+      labels: trends.map(t => t.label || t.period),
+      datasets: [{
+        label: 'Total Laporan',
+        data: trends.map(t => t.total),
+        borderColor: '#10b981',
+        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 5,
+        pointBackgroundColor: '#10b981',
+      }],
     };
+  }, [trends]);
 
-    return (
-        <div className="chart-section">
-            <h2>📈 Visualisasi Data</h2>
+  if (!statistics || !trends) return null;
 
-            <div className="charts-container">
-                {/* Status Distribution - Pie Chart */}
-                <div className="chart-card">
-                    <h3>Distribusi Laporan Berdasarkan Status</h3>
-                    <div className="chart-wrapper">
-                        <Pie data={statusChartData} options={chartOptions} />
-                    </div>
-                </div>
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: {
+        position: 'bottom',
+      },
+    },
+  };
 
-                {/* Category Distribution - Bar Chart */}
-                <div className="chart-card">
-                    <h3>Perbandingan Laporan Berdasarkan Kategori</h3>
-                    <div className="chart-wrapper">
-                        <Bar data={categoryChartData} options={chartOptions} />
-                    </div>
-                </div>
+  return (
+    <div className="chart-section">
+      <div className="chart-grid">
+        {/* Pie Chart - Status Distribution */}
+        <div className="chart-container">
+          <h4>📊 Distribusi Laporan Berdasarkan Status</h4>
+          {Object.keys(statistics.byStatus || {}).length > 0 ? (
+            <div style={{ maxWidth: 300, margin: '0 auto' }}>
+              <Pie data={statusChart} options={chartOptions} />
             </div>
-
-            {/* Trends - Line Chart (Full Width) */}
-            {trends && trends.length > 0 && (
-                <div className="chart-card full-width">
-                    <h3>Tren Laporan Berdasarkan Waktu</h3>
-                    <div className="chart-wrapper tall">
-                        <Line data={trendsChartData} options={chartOptions} />
-                    </div>
-                </div>
-            )}
+          ) : (
+            <p style={{ textAlign: 'center', color: '#94a3b8', padding: 40 }}>Tidak ada data</p>
+          )}
         </div>
-    );
+
+        {/* Bar Chart - Category Comparison */}
+        <div className="chart-container">
+          <h4>📁 Perbandingan Laporan Berdasarkan Kategori</h4>
+          {Object.keys(statistics.byCategory || {}).length > 0 ? (
+            <Bar data={categoryChart} options={chartOptions} />
+          ) : (
+            <p style={{ textAlign: 'center', color: '#94a3b8', padding: 40 }}>Tidak ada data</p>
+          )}
+        </div>
+      </div>
+
+      {/* Line Chart - Time Trend */}
+      <div className="chart-container chart-full">
+        <h4>📈 Tren Laporan Berdasarkan Waktu</h4>
+        {trends && trends.length > 0 ? (
+          <Line data={trendChart} options={chartOptions} />
+        ) : (
+          <p style={{ textAlign: 'center', color: '#94a3b8', padding: 40 }}>Tidak ada data</p>
+        )}
+      </div>
+    </div>
+  );
 };
 
 export default ChartSection;

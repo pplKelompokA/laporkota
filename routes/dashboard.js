@@ -1,10 +1,3 @@
-<<<<<<< HEAD
-function Dashboard() {
-  return <h1>Dashboard</h1>;
-}
-
-export default Dashboard;
-=======
 const express = require("express");
 const router = express.Router();
 const DashboardController = require("../controllers/DashboardController");
@@ -40,4 +33,3 @@ router.get("/recent-reports", DashboardController.getRecentReports);
 router.get("/overview", DashboardController.getDashboardOverview);
 
 module.exports = router;
->>>>>>> 035fc99 (PROJ-77 Sebagai admin, saya ingin melihat dashboard statistik sehingga dapat melakukan monitoring.)

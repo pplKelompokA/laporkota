@@ -1,23 +1,12 @@
-<<<<<<< HEAD
-import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Dashboard from "./pages/Dashboard";
-
-function App() {
-  return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-      </Routes>
-    </Router>
-  );
-=======
 import React, { useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import Sidebar from "./components/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import KategoriManagement from "./pages/KategoriManagement";
+import FormLaporan from "./pages/FormLaporan";
 import "./App.css";
 
 function App() {
@@ -29,6 +18,18 @@ function App() {
 
     return (
         <Router>
+            <ToastContainer
+                position="top-right"
+                autoClose={3000}
+                hideProgressBar={false}
+                newestOnTop={true}
+                closeOnClick
+                rtl={false}
+                pauseOnFocusLoss
+                draggable
+                pauseOnHover
+                theme="light"
+            />
             <div className="app-container">
                 <Sidebar isOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
                 <div className="app-main">
@@ -46,14 +47,14 @@ function App() {
                             <Route path="/" element={<Dashboard />} />
                             <Route path="/dashboard" element={<Dashboard />} />
                             <Route path="/admin-dashboard" element={<AdminDashboard />} />
-                            {/* Route tambahan bisa ditambahkan di sini */}
+                            <Route path="/kategori" element={<KategoriManagement />} />
+                            <Route path="/laporan/buat" element={<FormLaporan />} />
                         </Routes>
                     </main>
                 </div>
             </div>
         </Router>
     );
->>>>>>> 035fc99 (PROJ-77 Sebagai admin, saya ingin melihat dashboard statistik sehingga dapat melakukan monitoring.)
 }
 
 export default App;
