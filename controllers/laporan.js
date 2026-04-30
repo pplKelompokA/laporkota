@@ -23,12 +23,15 @@ const tambahLaporan = async (req, res) => {
         // 3. EMIT REAL-TIME via Socket.io
         for (const notif of created) {
             io.to(`user_${notif.id_user}`).emit('new_notification', {
-                id_notifikasi: notif.id_notifikasi,
-                judul: 'Laporan Baru Masuk',
+                id_notifikasi: notif.id_notifikasi || null,
+                judul_notifikasi: 'Laporan Baru Masuk',
                 pesan: `Laporan "${judul_laporan}" menunggu verifikasi.`,
-                jenis: 'laporan_baru',
+                jenis_notifikasi: 'laporan_baru',
+                status_baca: false,
+                created_at: new Date().toISOString(),
             });
         }
+        
 
         res.json({ success: true, message: "Laporan berhasil dikirim!" });
     } catch (error) {

@@ -3,11 +3,13 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const NotificationContext = createContext(null);
 
-const API_URL    = import.meta.env.VITE_API_URL    || 'http://localhost:5000';
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+const API_URL    = process.env.REACT_APP_API_URL    || 'http://localhost:5000';
+const SOCKET_URL = process.env.REACT_APP_SOCKET_URL || 'http://localhost:5000';
 
 export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState([]);
@@ -58,6 +60,15 @@ export function NotificationProvider({ children }) {
     socket.on('new_notification', (notif) => {
       setNotifications((prev) => [notif, ...prev]);
       setUnreadCount((prev) => prev + 1);
+      toast.info(`Notifikasi baru: ${notif.judul_notifikasi}`, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+      });
     });
 
     socket.on('disconnect', (reason) => {

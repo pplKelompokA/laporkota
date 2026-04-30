@@ -66,7 +66,7 @@ module.exports.userSocketMap = userSocketMap;
 
 // ── Routes ─────────────────────────────────────────────────
 const laporanRoutes = require("./routes/laporan");
-const notificationRoutes = require('./routes/notificationRoutes');
+const notificationRoutes = require('./routes/notifikasi');
 
 app.use("/api/laporan", laporanRoutes);
 app.use('/api/notifications', notificationRoutes);

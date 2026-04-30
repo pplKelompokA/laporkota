@@ -1,15 +1,14 @@
-const db = require('../config/db'); // Pastikan path ke koneksi database kamu benar
+const db = require('../config/db');
+const { randomUUID } = require('crypto');
 
 const Notification = {
-  /**
-   * Mengambil notifikasi untuk user tertentu
-   */
+  // Ambil notifikasi untuk user tertentu (terbaru dulu)
   getByUser: (id_user, limit = 30) => {
     return new Promise((resolve, reject) => {
       const query = `
-        SELECT * FROM notifikasi 
-        WHERE id_user = ? 
-        ORDER BY created_at DESC 
+        SELECT * FROM notifications
+        WHERE id_user = ?
+        ORDER BY created_at DESC
         LIMIT ?
       `;
       db.query(query, [id_user, limit], (err, results) => {
@@ -19,25 +18,21 @@ const Notification = {
     });
   },
 
-  /**
-   * Menghitung jumlah notifikasi yang belum dibaca (status_baca = 0)
-   */
+  // Hitung unread (status_baca = FALSE)
   getUnreadCount: (id_user) => {
     return new Promise((resolve, reject) => {
-      const query = 'SELECT COUNT(*) as count FROM notifikasi WHERE id_user = ? AND status_baca = 0';
+      const query = 'SELECT COUNT(*) as count FROM notifications WHERE id_user = ? AND status_baca = FALSE';
       db.query(query, [id_user], (err, results) => {
         if (err) return reject(err);
-        resolve(results[0].count);
+        resolve(results[0]?.count || 0);
       });
     });
   },
 
-  /**
-   * Tandai satu notifikasi sebagai dibaca
-   */
+  // Tandai satu notifikasi sebagai dibaca
   markAsRead: (id_notifikasi, id_user) => {
     return new Promise((resolve, reject) => {
-      const query = 'UPDATE notifikasi SET status_baca = 1 WHERE id_notifikasi = ? AND id_user = ?';
+      const query = 'UPDATE notifications SET status_baca = TRUE WHERE id_notifikasi = ? AND id_user = ?';
       db.query(query, [id_notifikasi, id_user], (err, results) => {
         if (err) return reject(err);
         resolve(results.affectedRows > 0);
@@ -45,12 +40,10 @@ const Notification = {
     });
   },
 
-  /**
-   * Tandai semua notifikasi user sebagai dibaca
-   */
+  // Tandai semua notifikasi user sebagai dibaca
   markAllAsRead: (id_user) => {
     return new Promise((resolve, reject) => {
-      const query = 'UPDATE notifikasi SET status_baca = 1 WHERE id_user = ?';
+      const query = 'UPDATE notifications SET status_baca = TRUE WHERE id_user = ?';
       db.query(query, [id_user], (err, results) => {
         if (err) return reject(err);
         resolve(results.affectedRows);
@@ -59,44 +52,46 @@ const Notification = {
   },
 
   /**
-   * Membuat notifikasi untuk semua user dengan role admin & petugas
-   * Digunakan saat ada laporan baru masuk
+   * Membuat notifikasi untuk semua user dengan role 'admin' & 'petugas'
+   * Meng-generate id_notifikasi (UUID) dan melakukan bulk-insert ke tabel notifications.
+   * Mengembalikan array { id_notifikasi, id_user } untuk keperluan emit via Socket.io.
    */
-  createForRoles: (judul, pesan, jenis, id_laporan) => {
+  createForRoles: (judul, pesan, jenis = 'laporan_baru', id_laporan = null) => {
     return new Promise((resolve, reject) => {
-      // 1. Cari semua ID user yang rolenya 'admin' atau 'petugas'
-      const findUsersQuery = "SELECT id_user FROM users WHERE role IN ('admin', 'petugas')";
-      
+      const findUsersQuery = "SELECT id_user FROM users WHERE id_role IN ('admin','petugas')";
       db.query(findUsersQuery, (err, users) => {
         if (err) return reject(err);
-        if (users.length === 0) return resolve([]);
+        if (!users || users.length === 0) return resolve([]);
 
-        // 2. Siapkan data untuk insert banyak (bulk insert)
-        const values = users.map(u => [
-          u.id_user, 
-          judul, 
-          pesan, 
-          jenis, 
-          id_laporan, 
-          0 // status_baca default 0
-        ]);
+        const now = new Date();
+        const values = users.map(u => {
+          const id_notifikasi = randomUUID();
+          return [
+            id_notifikasi,
+            u.id_user,
+            id_laporan,
+            judul,
+            pesan,
+            jenis,
+            false, // status_baca BOOLEAN
+            now
+          ];
+        });
 
         const insertQuery = `
-          INSERT INTO notifikasi 
-          (id_user, judul_notifikasi, pesan, jenis_notifikasi, id_laporan, status_baca) 
+          INSERT INTO notifications
+            (id_notifikasi, id_user, id_laporan, judul_notifikasi, pesan, jenis_notifikasi, status_baca, created_at)
           VALUES ?
         `;
 
-        db.query(insertQuery, [values], (err, result) => {
+        db.query(insertQuery, [values], (err /*, result */) => {
           if (err) return reject(err);
-          
-          // Kembalikan data notifikasi yang baru dibuat untuk keperluan Socket.io emit
-          // Kita map manual agar controller tahu id_user mana saja yang harus dikirimi pesan
-          const createdNotifs = users.map((u, index) => ({
-            id_notifikasi: result.insertId + index,
-            id_user: u.id_user
+
+          const createdNotifs = values.map(v => ({
+            id_notifikasi: v[0],
+            id_user: v[1]
           }));
-          
+
           resolve(createdNotifs);
         });
       });
