@@ -12,6 +12,7 @@
     "react-dom": "^19.2.5",
     "react-router-dom": "^7.14.2",
     "react-scripts": "5.0.1",
+    "react-toastify": "^11.1.0",
     "web-vitals": "^2.1.4"
   },
   "scripts": {
@@ -36,7 +37,13 @@
       "last 1 chrome version",
       "last 1 firefox version",
       "last 1 safari version"
+<<<<<<< Harits_Branch
+    ],
+    "proxy": "http://localhost:5000"
+  }
+=======
     ]
   },
   "proxy": "http://localhost:5000"
+>>>>>>> main
 }
