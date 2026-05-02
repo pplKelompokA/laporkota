@@ -6,91 +6,94 @@ import './UserDashboard.css';
 
 const UserDashboard = () => {
   const [laporanList, setLaporanList] = useState([]);
-  const [stats, setStats] = useState({ hari_ini: 0, menunggu: 0, diproses: 0, selesai: 0, ditolak: 0, total: 0 });
+  const [stats, setStats] = useState({ total: 0, hari_ini: 0, menunggu: 0, diproses: 0, selesai: 0, ditolak: 0 });
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const res = await fetch('/api/laporan/stats');
+        const res = await fetch('http://localhost:5000/api/laporan/stats');
         const data = await res.json();
         setStats(data);
       } catch (err) {
         console.error('Gagal fetch stats:', err.message);
       }
     };
-    fetchStats();
-  }, []);
 
-  useEffect(() => {
     const fetchLaporan = async () => {
       try {
-        const res = await fetch('/api/laporan');
+        const res = await fetch('http://localhost:5000/api/laporan');
         const data = await res.json();
-        // Ambil 3 laporan terbaru saja
+        // Ambil 3 laporan terbaru
         setLaporanList(data.slice(0, 3));
       } catch (err) {
         console.error('Gagal fetch laporan:', err.message);
       }
     };
+
+    fetchStats();
     fetchLaporan();
   }, []);
 
-
   return (
-    <div className="dashboard-container">
-      {/* Stat Cards */}
-      <div className="stat-cards">
-        <div className="stat-card stat-today">
-          <div className="stat-icon-wrap"><FileText size={22} /></div>
-          <div className="stat-info">
-            <span className="stat-number">{stats.hari_ini}</span>
-            <span className="stat-label">Laporan Hari Ini</span>
+    <div className="dashboard-wrapper-v2">
+      <h1 className="dashboard-title-v2">Dashboard</h1>
+      
+      <div className="stats-grid-v2">
+        <div className="stat-card-v2 card-hari-ini">
+          <div className="stat-icon-v2"><FileText size={24} /></div>
+          <div className="stat-content-v2">
+            <span className="stat-value-v2">{stats.hari_ini || 0}</span>
+            <span className="stat-label-v2">LAPORAN HARI INI</span>
           </div>
         </div>
-        <div className="stat-card stat-menunggu">
-          <div className="stat-icon-wrap"><Clock size={22} /></div>
-          <div className="stat-info">
-            <span className="stat-number">{stats.menunggu}</span>
-            <span className="stat-label">Menunggu</span>
+        <div className="stat-card-v2 card-menunggu">
+          <div className="stat-icon-v2"><Clock size={24} /></div>
+          <div className="stat-content-v2">
+            <span className="stat-value-v2">{stats.menunggu || 0}</span>
+            <span className="stat-label-v2">MENUNGGU</span>
           </div>
         </div>
-        <div className="stat-card stat-diproses">
-          <div className="stat-icon-wrap"><Loader size={22} /></div>
-          <div className="stat-info">
-            <span className="stat-number">{stats.diproses}</span>
-            <span className="stat-label">Diproses</span>
+        <div className="stat-card-v2 card-diproses">
+          <div className="stat-icon-v2"><Loader size={24} /></div>
+          <div className="stat-content-v2">
+            <span className="stat-value-v2">{stats.diproses || 0}</span>
+            <span className="stat-label-v2">DIPROSES</span>
           </div>
         </div>
-        <div className="stat-card stat-selesai">
-          <div className="stat-icon-wrap"><CheckCircle size={22} /></div>
-          <div className="stat-info">
-            <span className="stat-number">{stats.selesai}</span>
-            <span className="stat-label">Selesai</span>
+        <div className="stat-card-v2 card-selesai">
+          <div className="stat-icon-v2"><CheckCircle size={24} /></div>
+          <div className="stat-content-v2">
+            <span className="stat-value-v2">{stats.selesai || 0}</span>
+            <span className="stat-label-v2">SELESAI</span>
           </div>
         </div>
-        <div className="stat-card stat-ditolak">
-          <div className="stat-icon-wrap"><XCircle size={22} /></div>
-          <div className="stat-info">
-            <span className="stat-number">{stats.ditolak}</span>
-            <span className="stat-label">Ditolak</span>
+        <div className="stat-card-v2 card-ditolak">
+          <div className="stat-icon-v2"><XCircle size={24} /></div>
+          <div className="stat-content-v2">
+            <span className="stat-value-v2">{stats.ditolak || 0}</span>
+            <span className="stat-label-v2">DITOLAK</span>
           </div>
         </div>
       </div>
 
-      <div className="dashboard-section">
-        <div className="section-header">
-          <h2 className="section-title">Daftar Laporan Terbaru</h2>
+      <div className="latest-reports-section-v2">
+        <h2 className="section-title-v2">Daftar Laporan Terbaru</h2>
+        
+        <div className="reports-column-v2">
+          {laporanList.length > 0 ? (
+            laporanList.map((laporan) => (
+              <LaporanCard key={laporan.id_laporan} laporan={laporan} />
+            ))
+          ) : (
+            <p className="no-data-text">Belum ada laporan terbaru.</p>
+          )}
         </div>
 
-        <div className="reports-list">
-          {laporanList.map((laporan) => (
-            <LaporanCard key={laporan.id_laporan} laporan={laporan} />
-          ))}
-        </div>
-
-        <div className="view-more-wrapper">
-          <Link to="/laporan" className="view-more-btn">Lihat Semua Laporan →</Link>
-        </div>
+        {laporanList.length > 0 && (
+          <div className="view-all-wrapper-v2">
+            <Link to="/laporan" className="btn-view-all-v2">Lihat Semua Laporan →</Link>
+          </div>
+        )}
       </div>
     </div>
   );
