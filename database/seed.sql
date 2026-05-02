@@ -1,30 +1,27 @@
 -- 1. Roles
-INSERT INTO roles (id_role, nama_role) VALUES
+INSERT IGNORE INTO roles (id_role, nama_role) VALUES
   ('ROLE-01', 'masyarakat'),
   ('ROLE-02', 'petugas'),
-  ('ROLE-03', 'admin')
-ON CONFLICT (id_role) DO NOTHING;
+  ('ROLE-03', 'admin');
 
 -- 2. Users
-INSERT INTO users (id_user, id_role, nama, email, password, no_hp, alamat, status_akun) VALUES
+INSERT IGNORE INTO users (id_user, id_role, nama, email, password, no_hp, alamat, status_akun) VALUES
   ('USR-001', 'ROLE-01', 'Budi Warga', 'budi@mail.com', 'hashedpassword123', '08123456789', 'Jl. Mawar No.1, Jakarta', 'aktif'),
   ('USR-002', 'ROLE-01', 'Siti Warga', 'siti@mail.com', 'hashedpassword456', '08987654321', 'Jl. Melati No.5, Bandung', 'aktif'),
   ('USR-PET-001', 'ROLE-02', 'Rafayel Salihin', 'rafayel@petugas.com', 'petugas123', '082222222222', 'Jakarta', 'aktif'),
   ('USR-PET-002', 'ROLE-02', 'Budi Santoso', 'budi@petugas.com', 'petugas456', '083333333333', 'Bandung', 'aktif'),
-  ('USR-PET-003', 'ROLE-02', 'Siti Rahayu', 'siti@petugas.com', 'petugas789', '084444444444', 'Surabaya', 'aktif')
-ON CONFLICT (id_user) DO NOTHING;
+  ('USR-PET-003', 'ROLE-02', 'Siti Rahayu', 'siti@petugas.com', 'petugas789', '084444444444', 'Surabaya', 'aktif');
 
 -- 3. Kategori
-INSERT INTO kategori (id_kategori, nama_kategori, deskripsi_kategori, status_kategori) VALUES
+INSERT IGNORE INTO kategori (id_kategori, nama_kategori, deskripsi_kategori, status_kategori) VALUES
   ('KAT-01', 'Infrastruktur', 'Masalah jalan, jembatan, trotoar', 'aktif'),
   ('KAT-02', 'Penerangan', 'Masalah lampu jalan dan penerangan umum', 'aktif'),
   ('KAT-03', 'Kebersihan', 'Masalah sampah dan kebersihan lingkungan', 'aktif'),
   ('KAT-04', 'Drainase', 'Masalah saluran air dan banjir', 'aktif'),
-  ('KAT-05', 'Fasilitas Umum', 'Masalah taman, halte, dan fasilitas publik', 'aktif')
-ON CONFLICT (id_kategori) DO NOTHING;
+  ('KAT-05', 'Fasilitas Umum', 'Masalah taman, halte, dan fasilitas publik', 'aktif');
 
 -- 4. Laporan
-INSERT INTO laporan (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, status_laporan) VALUES
+INSERT IGNORE INTO laporan (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, status_laporan) VALUES
   ('LAP-001', 'USR-001', 'KAT-01', 'Jalan Berlubang di Jl. Sudirman', 'Jl. Sudirman No. 45, Jakarta Pusat', 'pending'),
   ('LAP-002', 'USR-002', 'KAT-02', 'Lampu Jalan Mati di Perumahan Griya Asri', 'Perumahan Griya Asri, Blok B-C', 'pending'),
   ('LAP-003', 'USR-001', 'KAT-03', 'Sampah Menumpuk di TPS Pasar Minggu', 'Pasar Minggu, Jakarta Selatan', 'selesai'),
@@ -44,5 +41,4 @@ INSERT INTO laporan (id_laporan, id_user, id_kategori, judul_laporan, lokasi_ala
   ('LAP-017', 'USR-002', 'KAT-01', 'Aspal Mengelupas Lebar', 'Jl. Gatot Subroto', 'pending'),
   ('LAP-018', 'USR-001', 'KAT-02', 'Kabel Listrik Menjuntai ke Jalan', 'Jl. Sabang', 'pending'),
   ('LAP-019', 'USR-002', 'KAT-03', 'Sampah Menumpuk di Bantaran Kali', 'Kali Ciliwung', 'pending'),
-  ('LAP-020', 'USR-001', 'KAT-04', 'Genangan Air Cukup Dalam', 'Kawasan Monas', 'pending')
-ON CONFLICT (id_laporan) DO NOTHING;
+  ('LAP-020', 'USR-001', 'KAT-04', 'Genangan Air Cukup Dalam', 'Kawasan Monas', 'pending');

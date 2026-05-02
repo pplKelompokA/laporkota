@@ -7,19 +7,19 @@ const login = async (req, res) => {
   }
 
   try {
-    const result = await db.query(
+    const [rows] = await db.query(
       `SELECT u.id_user, u.nama, u.email, u.password, r.nama_role
        FROM users u
        JOIN roles r ON u.id_role = r.id_role
-       WHERE u.email = $1 AND u.status_akun = 'aktif'`,
+       WHERE u.email = ? AND u.status_akun = 'aktif'`,
       [email]
     );
 
-    if (result.rows.length === 0) {
+    if (rows.length === 0) {
       return res.status(401).json({ success: false, message: "Email tidak ditemukan." });
     }
 
-    const user = result.rows[0];
+    const user = rows[0];
 
     if (user.password !== password) {
       return res.status(401).json({ success: false, message: "Password salah." });
