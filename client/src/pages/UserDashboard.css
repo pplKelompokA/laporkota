@@ -1,0 +1,290 @@
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* ── Stat Cards ── */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 14px;
+  padding: 20px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 2px 8px rgba(49, 94, 115, 0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(49, 94, 115, 0.1);
+}
+
+.stat-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-number {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-dark);
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 3px;
+}
+
+/* Card color variants */
+.stat-today  .stat-icon-wrap { background: #e8f4fb; color: var(--primary-blue-dark); }
+.stat-menunggu .stat-icon-wrap { background: #fff8e6; color: #d97706; }
+.stat-diproses .stat-icon-wrap { background: #eef2ff; color: #4f46e5; }
+.stat-selesai  .stat-icon-wrap { background: #ecfdf5; color: #059669; }
+.stat-ditolak  .stat-icon-wrap { background: #fef2f2; color: #dc2626; }
+
+.stat-today  .stat-number { color: var(--primary-blue-dark); }
+.stat-menunggu .stat-number { color: #d97706; }
+.stat-diproses .stat-number { color: #4f46e5; }
+.stat-selesai  .stat-number { color: #059669; }
+.stat-ditolak  .stat-number { color: #dc2626; }
+
+
+/* ── Section Header ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  color: var(--primary-blue-dark);
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.reports-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Filter Wrapper ── */
+.filter-wrapper {
+  position: relative;
+}
+
+/* ── Filter Button ── */
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: white;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.filter-btn:hover {
+  border-color: var(--primary-blue);
+  color: var(--primary-blue-dark);
+  background: #f0f7fb;
+  box-shadow: 0 2px 8px rgba(108, 160, 182, 0.15);
+}
+
+.filter-btn.active {
+  border-color: var(--primary-blue);
+  color: var(--primary-blue-dark);
+  background: #f0f7fb;
+}
+
+.filter-chevron {
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+
+.filter-chevron.open {
+  transform: rotate(180deg);
+  color: var(--primary-blue-dark);
+}
+
+/* ── Filter Dropdown ── */
+.filter-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 210px;
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  padding: 8px;
+  z-index: 200;
+  animation: filterFadeIn 0.15s ease-out;
+}
+
+@keyframes filterFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.filter-option {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dark);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-option:hover {
+  background-color: #f5f6fa;
+  color: var(--primary-blue-dark);
+}
+
+.filter-option.selected {
+  background-color: #eaf4f8;
+  color: var(--primary-blue-dark);
+  font-weight: 600;
+}
+
+/* ── Custom Date Picker ── */
+.custom-date-picker {
+  margin-top: 4px;
+  padding: 12px 8px 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.date-range-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.date-field label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.date-field input[type="date"] {
+  padding: 6px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-dark);
+  font-family: inherit;
+  background: #f5f6fa;
+  cursor: pointer;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.date-field input[type="date"]:focus {
+  border-color: var(--primary-blue);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(108, 160, 182, 0.15);
+}
+
+/* ── Apply Button ── */
+.apply-date-btn {
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary-blue-dark);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.apply-date-btn:hover {
+  background-color: var(--primary-blue);
+}
+
+.apply-date-btn:active {
+  transform: scale(0.98);
+}
+
+/* ── View More Button ── */
+.view-more-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.view-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 24px;
+  background: var(--primary-blue-dark);
+  color: white;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.view-more-btn:hover {
+  background: var(--primary-blue);
+  transform: translateY(-1px);
+}

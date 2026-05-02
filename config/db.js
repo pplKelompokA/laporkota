@@ -1,17 +1,22 @@
-import mysql from "mysql2/promise";
-import dotenv from "dotenv";
+const { Pool } = require("pg");
+require("dotenv").config();
 
-dotenv.config();
-
-const db = mysql.createPool({
+const db = new Pool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
+    database: process.env.DB_NAME,
+    port: parseInt(process.env.DB_PORT) || 5432,
 });
 
-db.getConnection()
-    .then(() => console.log("MySQL Connected ✅"))
-    .catch((err) => console.error("Database gagal connect:", err));
+db.connect((err, client, release) => {
+    if (err) {
+        console.error("Database gagal connect:", err.stack);
+    } else {
+        console.log("PostgreSQL Connected ✅");
+        release();
+    }
+});
 
-export default db;
+
+module.exports = db;
