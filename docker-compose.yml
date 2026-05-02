@@ -2,17 +2,16 @@ version: '3.8'
 
 services:
   db:
-    image: postgres:15
+    image: mysql:8.0
     container_name: laporkota_db
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password123
-      POSTGRES_DB: laporkota
+      MYSQL_ROOT_PASSWORD: password123
+      MYSQL_DATABASE: laporkota
     ports:
-      - "5432:5432"
+      - "3307:3306"
     volumes:
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
-      - postgres_data:/var/lib/postgresql/data
+      - mysql_data:/var/lib/mysql
     restart: always
 
   adminer:
@@ -23,4 +22,4 @@ services:
       - 8080:8080
 
 volumes:
-  postgres_data:
+  mysql_data:
