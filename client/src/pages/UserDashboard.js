@@ -11,7 +11,7 @@ const UserDashboard = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const res = await fetch('/api/laporan/stats');
+        const res = await fetch('http://localhost:5000/api/laporan/stats');
         const data = await res.json();
         setStats(data);
       } catch (err) {
@@ -24,7 +24,7 @@ const UserDashboard = () => {
   useEffect(() => {
     const fetchLaporan = async () => {
       try {
-        const res = await fetch('/api/laporan');
+        const res = await fetch('http://localhost:5000/api/laporan');
         const data = await res.json();
         // Ambil 3 laporan terbaru saja
         setLaporanList(data.slice(0, 3));

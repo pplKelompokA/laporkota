@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom'; // <-- 1. Tambahkan import Link ini
 import LaporanCard from '../components/LaporanCard';
 import FilterDropdown from '../components/FilterDropdown';
 import { Search, SlidersHorizontal, Calendar } from 'lucide-react';
@@ -32,7 +33,7 @@ const LaporanPage = () => {
   useEffect(() => {
     const fetchLaporan = async () => {
       try {
-        const res = await fetch('/api/laporan');
+        const res = await fetch('http://localhost:5000/api/laporan');
         if (!res.ok) throw new Error('Gagal mengambil data');
         const data = await res.json();
         setLaporanList(data);
@@ -44,7 +45,6 @@ const LaporanPage = () => {
     };
     fetchLaporan();
   }, []);
-
 
   const kategoriOptions = ['semua', ...new Set(laporanList.map((l) => l.nama_kategori))];
 
@@ -108,7 +108,6 @@ const LaporanPage = () => {
 
       {!loading && !error && (
         <>
-          {/* Search Bar */}
           <div className="filter-bar">
             <div className="filter-search">
               <Search size={16} className="filter-search-icon" />
@@ -121,7 +120,6 @@ const LaporanPage = () => {
               />
             </div>
 
-            {/* Dropdown Filters */}
             <div className="filter-dropdowns">
               <FilterDropdown
                 value={filterStatus}
@@ -143,7 +141,6 @@ const LaporanPage = () => {
                 icon={Calendar}
               />
 
-              {/* Custom Date Picker */}
               {filterTanggal === 'custom' && (
                 <div className="filter-group">
                   <input
@@ -155,7 +152,6 @@ const LaporanPage = () => {
                 </div>
               )}
 
-              {/* Tombol Reset */}
               {isFiltered && (
                 <button className="reset-btn" onClick={handleReset}>
                   ✕ Reset Filter
@@ -167,7 +163,14 @@ const LaporanPage = () => {
           <div className="laporan-list">
             {filteredLaporan.length > 0 ? (
               filteredLaporan.map((laporan) => (
-                <LaporanCard key={laporan.id_laporan} laporan={laporan} />
+                /* 2. Bungkus LaporanCard dengan Link ke halaman detail */
+                <Link 
+                  to={`/laporan/${laporan.id_laporan}`} 
+                  key={laporan.id_laporan} 
+                  style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+                >
+                  <LaporanCard laporan={laporan} />
+                </Link>
               ))
             ) : (
               <div className="empty-state">
@@ -182,4 +185,3 @@ const LaporanPage = () => {
 };
 
 export default LaporanPage;
-

@@ -1,7 +1,8 @@
 const db = require("../config/db");
 
 const findAll = async () => {
-  const result = await db.query(`
+  // Di mysql2, hasil query dikembalikan dalam bentuk array [rows, fields]
+  const [rows] = await db.query(`
     SELECT 
       l.id_laporan,
       l.judul_laporan,
@@ -16,11 +17,12 @@ const findAll = async () => {
     GROUP BY l.id_laporan, k.nama_kategori
     ORDER BY l.tanggal_laporan DESC
   `);
-  return result.rows;
+  return rows;
 };
 
 const findById = async (id) => {
-  const result = await db.query(`
+  // Ubah $1 menjadi ? untuk MySQL
+  const [rows] = await db.query(`
     SELECT 
       l.id_laporan,
       l.judul_laporan,
@@ -32,10 +34,10 @@ const findById = async (id) => {
     FROM laporan l
     LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
     LEFT JOIN dukungan_laporan d ON l.id_laporan = d.id_laporan
-    WHERE l.id_laporan = $1
+    WHERE l.id_laporan = ?
     GROUP BY l.id_laporan, k.nama_kategori
   `, [id]);
-  return result.rows[0];
+  return rows[0];
 };
 
 const create = async ({ id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude }) => {
@@ -43,28 +45,34 @@ const create = async ({ id_user, id_kategori, judul_laporan, lokasi_alamat, lati
   const tanggal_laporan = new Date();
   const status_laporan = 'menunggu';
 
-  const result = await db.query(`
+  // Ubah $1, $2, dst menjadi ? dan hapus RETURNING *
+  await db.query(`
     INSERT INTO laporan 
       (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan, tanggal_laporan)
     VALUES 
-      ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-    RETURNING *
+      (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `, [id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude || null, longitude || null, status_laporan, tanggal_laporan]);
-  return result.rows[0];
+  
+  // Kembalikan objek data yang baru saja dibuat
+  return { 
+    id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan, tanggal_laporan 
+  };
 };
 
 const findStats = async () => {
-  const result = await db.query(`
+  // Ubah FILTER (WHERE ...) menjadi COUNT(CASE WHEN ... THEN 1 END)
+  // Ubah CURRENT_DATE menjadi CURDATE() untuk fungsi MySQL
+  const [rows] = await db.query(`
     SELECT
-      COUNT(*) FILTER (WHERE DATE(tanggal_laporan) = CURRENT_DATE) AS hari_ini,
-      COUNT(*) FILTER (WHERE status_laporan = 'menunggu')           AS menunggu,
-      COUNT(*) FILTER (WHERE status_laporan = 'diproses')           AS diproses,
-      COUNT(*) FILTER (WHERE status_laporan = 'selesai')            AS selesai,
-      COUNT(*) FILTER (WHERE status_laporan = 'ditolak')            AS ditolak,
-      COUNT(*)                                                       AS total
+      COUNT(CASE WHEN DATE(tanggal_laporan) = CURDATE() THEN 1 END) AS hari_ini,
+      COUNT(CASE WHEN status_laporan = 'menunggu' THEN 1 END) AS menunggu,
+      COUNT(CASE WHEN status_laporan = 'diproses' THEN 1 END) AS diproses,
+      COUNT(CASE WHEN status_laporan = 'selesai' THEN 1 END) AS selesai,
+      COUNT(CASE WHEN status_laporan = 'ditolak' THEN 1 END) AS ditolak,
+      COUNT(*) AS total
     FROM laporan
   `);
-  return result.rows[0];
+  return rows[0];
 };
 
 module.exports = { findAll, findById, create, findStats };
