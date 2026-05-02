@@ -29,3 +29,15 @@ VALUES
   ('RPT-004', 'USR-002', 'KAT-04', 'Saluran air mampet menyebabkan banjir', 'Jl. Mangga Dua No.3, Jakarta', -6.1333, 106.8167, 'ditolak',  '2026-05-01 16:45:00'),
   ('RPT-005', 'USR-001', 'KAT-05', 'Kursi taman rusak dan berbahaya',    'Jl. Monas No.1, Jakarta',         -6.1754, 106.8272, 'menunggu', '2026-05-02 07:20:00');
 
+--
+INSERT INTO laporan (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan, tanggal_laporan) 
+VALUES 
+('RPT-004', 'USR-001', 'KAT-001', 'Pohon Tumbang Menutupi Jalan Raya', 'Jl. Sudirman, Tangerang', -6.178306, 106.631889, 'menunggu', '2026-05-03 08:15:00'),
+('RPT-005', 'USR-001', 'KAT-002', 'Halte Bus Poris Plawad Rusak', 'Terminal Poris Plawad, Tangerang', -6.173800, 106.654300, 'diproses', '2026-05-03 10:30:00'),
+('RPT-006', 'USR-001', 'KAT-003', 'Tumpukan Sampah Menutup Akses Pasar', 'Kawasan Pasar Lama, Tangerang', -6.170600, 106.631700, 'selesai', '2026-05-03 12:45:00');
+
+INSERT INTO foto_laporan (id_foto, id_laporan, id_user, file_path, jenis_foto) 
+VALUES 
+('FTO-004', 'RPT-004', 'USR-001', 'http://localhost:5000/uploads/1777688181824-136548250.jpg', 'bukti_awal'),
+('FTO-005', 'RPT-005', 'USR-001', 'http://localhost:5000/uploads/1777688321554-597987.jpg', 'bukti_awal'),
+('FTO-006', 'RPT-006', 'USR-001', 'http://localhost:5000/uploads/1777688688146-988589931.png', 'bukti_awal');
