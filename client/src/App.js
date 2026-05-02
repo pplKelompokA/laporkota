@@ -9,9 +9,12 @@ import { NotificationProvider } from './context/NotificationContext';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 
-// Halaman (Langsung di dalam folder pages)
+// Halaman
 import UserDashboard from './pages/UserDashboard';
 import LaporanPage from './pages/LaporanPage';
+
+// CATATAN: Saya mengikuti path import yang Anda tulis (pages/warga/). 
+// Jika file ini sebenarnya ada langsung di dalam folder pages/, silakan hapus "warga/"-nya.
 import DetailLaporanPage from './pages/warga/DetailLaporanPage';
 
 const pageTitles = {
@@ -36,6 +39,7 @@ function AppContent() {
           <Routes>
             <Route path="/" element={<UserDashboard />} />
             <Route path="/laporan" element={<LaporanPage />} />
+            {/* Route untuk halaman detail laporan */}
             <Route path="/laporan/:id" element={<DetailLaporanPage />} /> 
           </Routes>
         </div>
