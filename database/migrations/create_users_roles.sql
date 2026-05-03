@@ -48,7 +48,7 @@ VALUES (
   'USR-ADMIN-001',
   'ROLE-03',
   'Admin01',
-  'admin@laporkota.id',
+  'admin01@laporkota.id',
   '$2b$10$X9z5v1Q3rLmKp7YnWdHsOuN8eVgTJkC4iBxFqAoMsPlDhRwZuEy0.',
   'aktif'
 );

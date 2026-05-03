@@ -1,7 +1,7 @@
 // models/User.js
 // Model user untuk autentikasi — query ke tabel users & roles
 
-const db = require('../config/database');
+const db = require('../config/db');
 
 const User = {
   /**

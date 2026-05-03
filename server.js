@@ -75,7 +75,7 @@ app.use('/api/notifications', notificationRoutes);
 // ── Serve Static Files ─────────────────────────────────────
 app.use(express.static(path.join(__dirname, "client/build")));
 
-app.get('*', (req, res) => {
+app.get(/^.*$/, (req, res) => {
     res.sendFile(path.join(__dirname, "client/build", "index.html"), (err) => {
         if (err) {
             res.status(500).send("Server Backend jalan, tapi folder build React belum ada. Jika sedang development, pastikan membuka port 3000 (Vite/React Server) bukan port 5000.");

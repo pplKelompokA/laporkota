@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import './App.css';
 
 // ── Context Providers ─────────────────────────────────────
@@ -77,7 +77,14 @@ export default function App() {
 
             {/* ── Halaman Warga / Halaman yang butuh Layout ─ */}
             {/* Note: Jika UserDashboard dan LaporanPage butuh proteksi, bungkus dengan ProtectedRoute di sini */}
-            <Route path="/*" element={<MainLayout />} />
+            <Route 
+              path="/*" 
+              element={
+                <ProtectedRoute>
+                  <MainLayout />
+                </ProtectedRoute>
+              } 
+            />
           </Routes>
         </NotificationProvider>
       </AuthProvider>

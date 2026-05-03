@@ -1,141 +1,104 @@
-// controllers/authController.js
-// Handler untuk endpoint autentikasi: login, logout, getMe
-
 const bcrypt = require('bcrypt');
 const jwt    = require('jsonwebtoken');
 const User   = require('../models/User');
 const { blacklistToken } = require('../middleware/Auth');
 
-// ── Helper: buat JWT ──────────────────────────────────────────
+// Helper: buat JWT (gunakan id_user jika ada, fallback ke _id)
 const signToken = (user) => {
+  const id_user = user.id_user || user._id || user.id;
+  const role = user.role || user.id_role || null;
   return jwt.sign(
-    {
-      id_user: user.id_user,
-      email:   user.email,
-      role:    user.role,
-    },
+    { id_user, role },
     process.env.JWT_SECRET,
-    {
-      expiresIn: process.env.JWT_EXPIRES_IN || '8h', // sesi 8 jam
-    }
+    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
   );
 };
 
-// ── Helper: format data user untuk response (tanpa password) ──
+// Helper: format user untuk response (toleran ke nama field berbeda)
 const safeUser = (user) => ({
-  id_user:    user.id_user,
-  nama:       user.nama,
-  email:      user.email,
-  role:       user.role,
-  status_akun: user.status_akun,
+  id_user:    user.id_user || user._id || user.id,
+  nama:       user.nama || user.name || null,
+  email:      user.email || null,
+  role:       user.role || user.id_role || null,
+  status_akun: user.status_akun || user.status || null,
 });
 
-// ─────────────────────────────────────────────────────────────
-// POST /api/auth/login
-// Body: { email, password }
-// Akses: publik (khusus admin & petugas yang punya akun)
-// ─────────────────────────────────────────────────────────────
+// Unified login handler
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    console.log('LOGIN REQ BODY:', req.body);
+    const email = (req.body.email || '').trim().toLowerCase();
+    const password = req.body.password || '';
 
-    // ── 1. Validasi input ──────────────────────────────────
     if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email dan password wajib diisi.',
-      });
+      return res.status(400).json({ success: false, message: 'Email dan password wajib diisi.' });
     }
 
-    // ── 2. Cari user berdasarkan email ─────────────────────
-    const user = await User.findByEmail(email.trim().toLowerCase());
+    // Try model helper findByEmail if exists, otherwise fallback to findOne
+    let user = null;
+    if (typeof User.findByEmail === 'function') {
+      user = await User.findByEmail(email);
+    } else {
+      user = await User.findOne({ email });
+    }
+
+    console.log('DB USER pw length:', user.password && user.password.length);
+
     if (!user) {
-      // Pesan sengaja dibuat generik agar tidak bocorkan info
-      return res.status(401).json({
-        success: false,
-        message: 'Email atau password salah.',
-      });
+      return res.status(401).json({ success: false, message: 'Email atau password salah.' });
     }
 
-    // ── 3. Cek role — portal ini hanya untuk admin & petugas
-    if (!['admin', 'petugas'].includes(user.role)) {
-      return res.status(403).json({
-        success: false,
-        message: 'Akses ditolak. Portal ini hanya untuk Admin dan Petugas.',
-      });
+    // Normalize role field (if your DB uses id_role, adapt mapping here if needed)
+    const role = user.role || user.id_role || null;
+
+    // Optionally enforce only admin/petugas access — comment out if not desired
+    if (!['admin', 'petugas'].includes(role)) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak. Portal ini hanya untuk Admin dan Petugas.' });
     }
 
-    // ── 4. Cek status akun ─────────────────────────────────
-    if (user.status_akun !== 'aktif') {
-      return res.status(403).json({
-        success: false,
-        message: 'Akun Anda dinonaktifkan. Hubungi administrator.',
-      });
+    if (user.status_akun && user.status_akun !== 'aktif') {
+      return res.status(403).json({ success: false, message: 'Akun Anda dinonaktifkan. Hubungi administrator.' });
     }
 
-    // ── 5. Verifikasi password dengan bcrypt ───────────────
     const isMatch = await bcrypt.compare(password, user.password);
+    console.log('BCRYPT MATCH:', isMatch);
+
     if (!isMatch) {
-      return res.status(401).json({
-        success: false,
-        message: 'Email atau password salah.',
-      });
+      return res.status(401).json({ success: false, message: 'Email atau password salah.' });
     }
 
-    // ── 6. Buat JWT ────────────────────────────────────────
     const token = signToken(user);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: `Selamat datang, ${user.nama}!`,
+      message: `Selamat datang, ${user.nama || user.name || 'User'}!`,
       data: {
         token,
         user: safeUser(user),
       },
     });
-
-  } catch (error) {
-    console.error('[authController.login]', error);
-    res.status(500).json({ success: false, message: 'Kesalahan server.' });
+  } catch (err) {
+    console.error('[authController.login]', err);
+    return res.status(500).json({ success: false, message: 'Kesalahan server.' });
   }
 };
 
-// ─────────────────────────────────────────────────────────────
-// POST /api/auth/logout
-// Header: Authorization: Bearer <token>
-// Akses: admin, petugas (harus sudah login)
-// ─────────────────────────────────────────────────────────────
 const logout = async (req, res) => {
   try {
-    // req.token diset oleh middleware verifyToken
     blacklistToken(req.token);
-
-    res.status(200).json({
-      success: true,
-      message: 'Berhasil logout.',
-    });
-  } catch (error) {
-    console.error('[authController.logout]', error);
-    res.status(500).json({ success: false, message: 'Kesalahan server.' });
+    return res.status(200).json({ success: true, message: 'Berhasil logout.' });
+  } catch (err) {
+    console.error('[authController.logout]', err);
+    return res.status(500).json({ success: false, message: 'Kesalahan server.' });
   }
 };
 
-// ─────────────────────────────────────────────────────────────
-// GET /api/auth/me
-// Header: Authorization: Bearer <token>
-// Akses: admin, petugas (harus sudah login)
-// Kegunaan: frontend cek siapa user yang sedang login
-// ─────────────────────────────────────────────────────────────
 const getMe = async (req, res) => {
   try {
-    // req.user sudah diisi oleh middleware verifyToken
-    res.status(200).json({
-      success: true,
-      data: safeUser(req.user),
-    });
-  } catch (error) {
-    console.error('[authController.getMe]', error);
-    res.status(500).json({ success: false, message: 'Kesalahan server.' });
+    return res.status(200).json({ success: true, data: safeUser(req.user) });
+  } catch (err) {
+    console.error('[authController.getMe]', err);
+    return res.status(500).json({ success: false, message: 'Kesalahan server.' });
   }
 };
 

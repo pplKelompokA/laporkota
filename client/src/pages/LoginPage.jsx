@@ -1,17 +1,11 @@
 // client/src/pages/LoginPage.jsx
 // Halaman login portal Admin & Petugas — desain split layout sesuai mockup
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { loginUser } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
 
-// ── Demo accounts (ditampilkan di panel kanan bawah) ──────────
-const DEMO_ACCOUNTS = [
-  { email: 'admin@laporkota.com',    password: 'admin123',   role: 'Admin'   },
-  { email: 'petugas1@laporkota.com', password: 'petugas123', role: 'Petugas' },
-  { email: 'petugas2@laporkota.com', password: 'petugas123', role: 'Petugas' },
-];
 
 // ── Icon components ───────────────────────────────────────────
 const ShieldIcon = () => (
@@ -62,15 +56,29 @@ export default function LoginPage() {
   const [password,    setPassword]    = useState('');
   const [showPass,    setShowPass]    = useState(false);
   const [loading,     setLoading]     = useState(false);
-  const [error,       setError]       = useState('');       // error message
-  const [emailError,  setEmailError]  = useState(false);   // highlight input merah
+  const [error,       setError]       = useState('');
+  const [emailError,  setEmailError]  = useState(false);   
+
+  // 🟢 PASTE DI SINI: State riwayat dan useRef
+  const [loginHistory, setLoginHistory] = useState([]);
+  const passwordInputRef = useRef(null);
+
+  // 🟢 PASTE DI SINI: useEffect
+  useEffect(() => {
+    const savedHistory = JSON.parse(localStorage.getItem('lk_login_history')) || [];
+    setLoginHistory(savedHistory);
+  }, []);
 
   // Isi form otomatis dengan akun demo
-  const fillDemo = (account) => {
+  const fillFromHistory = (account) => {
     setEmail(account.email);
-    setPassword(account.password);
+    setPassword(''); // Kosongkan password demi keamanan
     setError('');
     setEmailError(false);
+    // Otomatis fokus ke kolom password
+    if (passwordInputRef.current) {
+      passwordInputRef.current.focus();
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -94,6 +102,21 @@ export default function LoginPage() {
       const authData = await loginUser(email.trim().toLowerCase(), password);
       login(authData);
 
+      // 🔴 TAMBAHKAN INI: Simpan ke riwayat login
+      const newHistoryItem = { 
+        email: authData.user.email, 
+        role: authData.user.role 
+      };
+      
+      // Filter agar tidak ada email duplikat, lalu gabungkan dengan yang baru
+      const updatedHistory = [
+        newHistoryItem,
+        ...loginHistory.filter(acc => acc.email !== newHistoryItem.email)
+      ].slice(0, 3); // Ambil 3 riwayat terakhir saja
+      
+      localStorage.setItem('lk_login_history', JSON.stringify(updatedHistory));
+      setLoginHistory(updatedHistory);
+
       // Redirect berdasarkan role
       if (authData.user.role === 'admin') {
         navigate('/admin/dashboard');
@@ -101,7 +124,18 @@ export default function LoginPage() {
         navigate('/petugas/dashboard');
       }
     } catch (err) {
-      setError(err.message);
+      // Cek apakah error berasal dari balasan Backend (biasanya menggunakan Axios)
+      if (err.response && err.response.data && err.response.data.message) {
+        setError(err.response.data.message); // Akan memunculkan "Email atau password salah."
+      } 
+      // Jika error dari authService lemparan manual
+      else if (err.message && err.message !== "Network Error") {
+        setError(err.message);
+      } 
+      // Jika server benar-benar mati/koneksi putus
+      else {
+        setError("Kesalahan server. Pastikan backend menyala.");
+      }
       setEmailError(true);
     } finally {
       setLoading(false);
@@ -562,7 +596,7 @@ export default function LoginPage() {
                     id="email"
                     type="email"
                     className={`lk-input${emailError ? ' error' : ''}`}
-                    placeholder="contoh@laporkota.com"
+                    placeholder="contoh@laporkota.id"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
@@ -581,6 +615,7 @@ export default function LoginPage() {
                 <div className="lk-input-wrap">
                   <input
                     id="password"
+                    ref={passwordInputRef}
                     type={showPass ? 'text' : 'password'}
                     className="lk-input has-suffix"
                     placeholder="Masukkan password"
@@ -609,31 +644,31 @@ export default function LoginPage() {
               </button>
             </form>
 
-            {/* Demo accounts */}
-            <div className="lk-demo">
-              <p className="lk-demo-title">Akun Demo</p>
-              <div className="lk-demo-list">
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <div
-                    key={acc.email}
-                    className="lk-demo-item"
-                    onClick={() => fillDemo(acc)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => e.key === 'Enter' && fillDemo(acc)}
-                    title="Klik untuk isi otomatis"
-                  >
-                    <div className="lk-demo-info">
-                      <span className="lk-demo-email">{acc.email}</span>
-                      <span className="lk-demo-pw">Password: {acc.password}</span>
+            {/* Riwayat Login */}
+            {loginHistory.length > 0 && (
+              <div className="lk-demo">
+                <p className="lk-demo-title">Riwayat Login</p>
+                <div className="lk-demo-list">
+                  {loginHistory.map((acc) => (
+                    <div
+                      key={acc.email}
+                      className="lk-demo-item"
+                      onClick={() => fillFromHistory(acc)}
+                      role="button"
+                      tabIndex={0}
+                    >
+                      <div className="lk-demo-info">
+                        <span className="lk-demo-email">{acc.email}</span>
+                        <span className="lk-demo-pw">Klik untuk masukkan password</span>
+                      </div>
+                      <span className={`lk-demo-role ${acc.role.toLowerCase()}`}>
+                        {acc.role}
+                      </span>
                     </div>
-                    <span className={`lk-demo-role ${acc.role.toLowerCase()}`}>
-                      {acc.role}
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
           </div>
         </div>

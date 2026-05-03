@@ -1,7 +1,7 @@
 // client/src/services/authService.js
 // Semua API call yang berhubungan dengan autentikasi
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 /**
  * Login admin / petugas
