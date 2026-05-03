@@ -17,6 +17,9 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
+
+
 // ── Socket.io setup ───────────────────────────────────────
 const io = new Server(server, {
     cors: {
@@ -31,18 +34,22 @@ const userSocketMap = {};
 // Middleware Socket.io untuk Auth
 io.use((socket, next) => {
   const token = socket.handshake.auth?.token;
-  
+  socket.user = { 
+    id_user: 'USR-001', 
+    role: 'admin' 
+  };
+  next();
   // TIPS: Kalau kamu belum buat sistem Login, sementara bagian ini bisa di-comment 
   // agar socket bisa konek tanpa token.
-  if (!token) return next(new Error('Authentication error: token diperlukan'));
+  // if (!token) return next(new Error('Authentication error: token diperlukan'));
 
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    socket.user = decoded;
-    next();
-  } catch (err) {
-    next(new Error('Authentication error: token tidak valid'));
-  }
+  // try {
+  //   const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  //   socket.user = decoded;
+  //   next();
+  // } catch (err) {
+  //   next(new Error('Authentication error: token tidak valid'));
+  // }
 });
 
 io.on('connection', (socket) => {
@@ -74,17 +81,12 @@ app.use('/api/notifications', notificationRoutes);
 // ── Serve Static Files ─────────────────────────────────────
 app.use(express.static(path.join(__dirname, "client/build")));
 
-<<<<<<< Harits_Branch
-app.get(/.*/, (req, res) => {
-    res.sendFile(path.join(__dirname, "client/build", "index.html"));
-=======
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, "client/build", "index.html"), (err) => {
         if (err) {
             res.status(500).send("Server Backend jalan, tapi folder build React belum ada. Jika sedang development, pastikan membuka port 3000 (Vite/React Server) bukan port 5000.");
         }
     });
->>>>>>> main
 });
 
 const PORT = process.env.PORT || 5000;

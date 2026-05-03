@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, } from 'react';
+import { Link } from 'react-router-dom';
 import LaporanCard from '../components/LaporanCard';
 import FilterDropdown from '../components/FilterDropdown';
 import LocationBanner from '../components/LocationBanner';
 import useUserLocation from '../hooks/useUserLocation';
 import { haversineDistance } from '../utils/geo';
-import { Search, SlidersHorizontal, Calendar, Clock, Navigation } from 'lucide-react';
+import { Search, SlidersHorizontal, Calendar, Clock, Navigation, XCircle } from 'lucide-react';
 import './LaporanPage.css';
 
 const STATUS_OPTIONS = [
@@ -44,20 +45,40 @@ const LaporanPage = () => {
     if (locationStatus === 'granted') setShowBanner(false);
   }, [locationStatus]);
 
-  useEffect(() => {
-    const fetchLaporan = async () => {
+useEffect(() => {
+    let isMounted = true; // Mencegah memory leak saat pindah halaman
+
+    const fetchLaporan = async (isInitial = true) => {
       try {
-        const res = await fetch('/api/laporan');
+        // Hanya tampilkan tulisan "Memuat..." saat pertama kali buka halaman
+        if (isInitial) setLoading(true); 
+        
+        // Pastikan URL-nya mengarah ke port backend (5000)
+        const res = await fetch('http://localhost:5000/api/laporan');
         if (!res.ok) throw new Error('Gagal mengambil data');
+        
         const data = await res.json();
-        setLaporanList(data);
+        if (isMounted) setLaporanList(data);
       } catch (err) {
-        setError(err.message);
+        if (isMounted) setError(err.message);
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     };
-    fetchLaporan();
+
+    // 1. Eksekusi pertama kali secara normal
+    fetchLaporan(true);
+
+    // 2. Buat interval untuk mengecek data baru setiap 5 detik (Realtime)
+    const intervalId = setInterval(() => {
+      fetchLaporan(false); // isInitial = false agar layar tidak kedap-kedip loading
+    }, 5000);
+
+    // 3. Matikan interval jika user pindah ke halaman lain
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+    };
   }, []);
 
   const kategoriOptions = ['semua', ...new Set(laporanList.map((l) => l.nama_kategori))];
@@ -68,6 +89,9 @@ const LaporanPage = () => {
     setFilterKategori('semua');
     setFilterTanggal('semua');
     setCustomDate('');
+
+    setSortBy('tanggal');
+    setShowBanner(false);
   };
 
   // Handle klik tombol sort jarak
@@ -206,13 +230,11 @@ const LaporanPage = () => {
           </div>
 
           {/* Sort Bar */}
-          <div className="sort-bar">
+          <div className="sort-bar" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <span className="sort-label">Urutkan:</span>
             <button
               className={`sort-btn${sortBy === 'tanggal' ? ' active' : ''}`}
               onClick={handleSortTanggal}
-              data-testid="sort-btn-tanggal"
-              aria-pressed={sortBy === 'tanggal'}
             >
               <Clock size={13} />
               Terbaru
@@ -220,15 +242,28 @@ const LaporanPage = () => {
             <button
               className={`sort-btn${sortBy === 'jarak' ? ' active' : ''}`}
               onClick={handleSortJarak}
-              data-testid="sort-btn-jarak"
-              aria-pressed={sortBy === 'jarak'}
             >
               <Navigation size={13} />
               Terdekat
-              {sortBy === 'jarak' && locationStatus === 'granted' && (
-                <span style={{ fontSize: '10px', opacity: 0.8 }}>✓</span>
-              )}
             </button>
+
+            {/* Tanda untuk membatalkan pelacakan jarak */}
+            {sortBy === 'jarak' && (
+              <button 
+                onClick={() => {
+                  handleSortTanggal(); // Kembalikan ke sort terbaru
+                  if (isFiltered) handleReset(); // Sekalian reset filter jika ada
+                }}
+                style={{ 
+                  background: '#ffebee', color: '#e74c3c', border: '1px solid #ffcdd2', 
+                  borderRadius: '20px', padding: '6px 12px', fontSize: '12px', 
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', 
+                  fontWeight: '600', marginLeft: 'auto' 
+                }}
+              >
+                <XCircle size={14} /> Matikan Lokasi & Filter
+              </button>
+            )}
           </div>
 
           {/* Location Banner */}
@@ -251,11 +286,17 @@ const LaporanPage = () => {
                   ? haversineDistance(coords.lat, coords.lon, parseFloat(laporan.latitude), parseFloat(laporan.longitude))
                   : null;
                 return (
-                  <LaporanCard
-                    key={laporan.id_laporan}
-                    laporan={laporan}
-                    distance={distance}
-                  />
+                  /* BUNGKUS DENGAN LINK DI SINI */
+                  <Link 
+                    to={`/laporan/${laporan.id_laporan}`} 
+                    key={laporan.id_laporan} 
+                    style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+                  >
+                    <LaporanCard
+                      laporan={laporan}
+                      distance={distance}
+                    />
+                  </Link>
                 );
               })
             ) : (
