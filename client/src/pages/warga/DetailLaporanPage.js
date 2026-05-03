@@ -33,6 +33,13 @@ const DetailLaporanPage = () => {
     fetchDetail();
   }, [id]);
 
+  const handleBukaRute = () => {
+    if (detail?.latitude && detail?.longitude) {
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${detail.latitude},${detail.longitude}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   if (loading) {
     return (
       <div className="empty-state">
@@ -95,10 +102,10 @@ const DetailLaporanPage = () => {
               <span>{detail.lokasi_alamat}</span>
             </span>
 
-            {/* UI Tombol Rute (Tanpa fungsi onClick) dengan desain semi-formal yang elegan */}
             {detail.latitude && detail.longitude && (
               <button
                 type="button"
+                onClick={handleBukaRute}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
