@@ -1,11 +1,13 @@
 const db = require("../config/db");
 
 const findAll = async () => {
-  const result = await db.query(`
+  const [rows] = await db.query(`
     SELECT 
       l.id_laporan,
       l.judul_laporan,
       l.lokasi_alamat,
+      l.latitude,
+      l.longitude,
       l.status_laporan,
       l.tanggal_laporan,
       k.nama_kategori,
@@ -13,18 +15,20 @@ const findAll = async () => {
     FROM laporan l
     LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
     LEFT JOIN dukungan_laporan d ON l.id_laporan = d.id_laporan
-    GROUP BY l.id_laporan, k.nama_kategori
+    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori
     ORDER BY l.tanggal_laporan DESC
   `);
-  return result.rows;
+  return rows;
 };
 
 const findById = async (id) => {
-  const result = await db.query(`
+  const [rows] = await db.query(`
     SELECT 
       l.id_laporan,
       l.judul_laporan,
       l.lokasi_alamat,
+      l.latitude,
+      l.longitude,
       l.status_laporan,
       l.tanggal_laporan,
       k.nama_kategori,
@@ -32,10 +36,10 @@ const findById = async (id) => {
     FROM laporan l
     LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
     LEFT JOIN dukungan_laporan d ON l.id_laporan = d.id_laporan
-    WHERE l.id_laporan = $1
-    GROUP BY l.id_laporan, k.nama_kategori
+    WHERE l.id_laporan = ?
+    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori
   `, [id]);
-  return result.rows[0];
+  return rows[0];
 };
 
 const create = async ({ id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude }) => {
@@ -43,28 +47,29 @@ const create = async ({ id_user, id_kategori, judul_laporan, lokasi_alamat, lati
   const tanggal_laporan = new Date();
   const status_laporan = 'menunggu';
 
-  const result = await db.query(`
+  await db.query(`
     INSERT INTO laporan 
       (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan, tanggal_laporan)
     VALUES 
-      ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-    RETURNING *
+      (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `, [id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude || null, longitude || null, status_laporan, tanggal_laporan]);
-  return result.rows[0];
+
+  const [rows] = await db.query(`SELECT * FROM laporan WHERE id_laporan = ?`, [id_laporan]);
+  return rows[0];
 };
 
 const findStats = async () => {
-  const result = await db.query(`
+  const [rows] = await db.query(`
     SELECT
-      COUNT(*) FILTER (WHERE DATE(tanggal_laporan) = CURRENT_DATE) AS hari_ini,
-      COUNT(*) FILTER (WHERE status_laporan = 'menunggu')           AS menunggu,
-      COUNT(*) FILTER (WHERE status_laporan = 'diproses')           AS diproses,
-      COUNT(*) FILTER (WHERE status_laporan = 'selesai')            AS selesai,
-      COUNT(*) FILTER (WHERE status_laporan = 'ditolak')            AS ditolak,
-      COUNT(*)                                                       AS total
+      SUM(CASE WHEN DATE(tanggal_laporan) = CURDATE() THEN 1 ELSE 0 END) AS hari_ini,
+      SUM(CASE WHEN status_laporan = 'menunggu'  THEN 1 ELSE 0 END)      AS menunggu,
+      SUM(CASE WHEN status_laporan = 'diproses'  THEN 1 ELSE 0 END)      AS diproses,
+      SUM(CASE WHEN status_laporan = 'selesai'   THEN 1 ELSE 0 END)      AS selesai,
+      SUM(CASE WHEN status_laporan = 'ditolak'   THEN 1 ELSE 0 END)      AS ditolak,
+      COUNT(*)                                                             AS total
     FROM laporan
   `);
-  return result.rows[0];
+  return rows[0];
 };
 
 module.exports = { findAll, findById, create, findStats };

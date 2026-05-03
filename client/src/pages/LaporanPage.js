@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import LaporanCard from '../components/LaporanCard';
 import FilterDropdown from '../components/FilterDropdown';
-import { Search, SlidersHorizontal, Calendar } from 'lucide-react';
+import LocationBanner from '../components/LocationBanner';
+import useUserLocation from '../hooks/useUserLocation';
+import { haversineDistance } from '../utils/geo';
+import { Search, SlidersHorizontal, Calendar, Clock, Navigation } from 'lucide-react';
 import './LaporanPage.css';
 
 const STATUS_OPTIONS = [
@@ -20,14 +23,26 @@ const TANGGAL_OPTIONS = [
 ];
 
 const LaporanPage = () => {
-  const [laporanList, setLaporanList] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [keyword, setKeyword] = useState('');
-  const [filterStatus, setFilterStatus] = useState('semua');
+  const [laporanList, setLaporanList]     = useState([]);
+  const [loading, setLoading]             = useState(true);
+  const [error, setError]                 = useState(null);
+  const [keyword, setKeyword]             = useState('');
+  const [filterStatus, setFilterStatus]   = useState('semua');
   const [filterKategori, setFilterKategori] = useState('semua');
   const [filterTanggal, setFilterTanggal] = useState('semua');
-  const [customDate, setCustomDate] = useState('');
+  const [customDate, setCustomDate]       = useState('');
+
+  // Sort state
+  const [sortBy, setSortBy]               = useState('tanggal'); // 'tanggal' | 'jarak'
+  const [showBanner, setShowBanner]       = useState(false);
+
+  // Location hook
+  const { status: locationStatus, coords, requestLocation } = useUserLocation();
+
+  // Auto-hide banner setelah lokasi granted
+  useEffect(() => {
+    if (locationStatus === 'granted') setShowBanner(false);
+  }, [locationStatus]);
 
   useEffect(() => {
     const fetchLaporan = async () => {
@@ -45,7 +60,6 @@ const LaporanPage = () => {
     fetchLaporan();
   }, []);
 
-
   const kategoriOptions = ['semua', ...new Set(laporanList.map((l) => l.nama_kategori))];
 
   const handleReset = () => {
@@ -56,12 +70,27 @@ const LaporanPage = () => {
     setCustomDate('');
   };
 
+  // Handle klik tombol sort jarak
+  const handleSortJarak = () => {
+    setSortBy('jarak');
+    if (locationStatus !== 'granted') {
+      setShowBanner(true);
+    }
+  };
+
+  // Handle klik tombol sort tanggal
+  const handleSortTanggal = () => {
+    setSortBy('tanggal');
+    setShowBanner(false);
+  };
+
   const isFiltered =
     keyword !== '' ||
     filterStatus !== 'semua' ||
     filterKategori !== 'semua' ||
     filterTanggal !== 'semua';
 
+  // ── Filter ────────────────────────────────────────────
   const filteredLaporan = laporanList.filter((laporan) => {
     const matchKeyword =
       keyword === '' ||
@@ -96,19 +125,34 @@ const LaporanPage = () => {
     return matchKeyword && matchStatus && matchKategori && matchTanggal;
   });
 
+  // ── Sort ──────────────────────────────────────────────
+  const sortedLaporan = [...filteredLaporan].sort((a, b) => {
+    if (sortBy === 'jarak' && coords) {
+      const distA = (a.latitude != null && a.longitude != null)
+        ? haversineDistance(coords.lat, coords.lon, parseFloat(a.latitude), parseFloat(a.longitude))
+        : Infinity;
+      const distB = (b.latitude != null && b.longitude != null)
+        ? haversineDistance(coords.lat, coords.lon, parseFloat(b.latitude), parseFloat(b.longitude))
+        : Infinity;
+      return distA - distB;
+    }
+    // Default: sort by tanggal DESC
+    return new Date(b.tanggal_laporan) - new Date(a.tanggal_laporan);
+  });
+
   return (
     <div className="laporan-page">
       <div className="laporan-page-header">
         <h1 className="page-title">Daftar Laporan</h1>
-        <span className="laporan-count">{filteredLaporan.length} laporan ditemukan</span>
+        <span className="laporan-count">{sortedLaporan.length} laporan ditemukan</span>
       </div>
 
       {loading && <div className="empty-state"><p>Memuat data laporan...</p></div>}
-      {error && <div className="empty-state"><p>⚠️ {error}</p></div>}
+      {error   && <div className="empty-state"><p>⚠️ {error}</p></div>}
 
       {!loading && !error && (
         <>
-          {/* Search Bar */}
+          {/* Filter Bar */}
           <div className="filter-bar">
             <div className="filter-search">
               <Search size={16} className="filter-search-icon" />
@@ -121,7 +165,6 @@ const LaporanPage = () => {
               />
             </div>
 
-            {/* Dropdown Filters */}
             <div className="filter-dropdowns">
               <FilterDropdown
                 value={filterStatus}
@@ -143,7 +186,6 @@ const LaporanPage = () => {
                 icon={Calendar}
               />
 
-              {/* Custom Date Picker */}
               {filterTanggal === 'custom' && (
                 <div className="filter-group">
                   <input
@@ -155,7 +197,6 @@ const LaporanPage = () => {
                 </div>
               )}
 
-              {/* Tombol Reset */}
               {isFiltered && (
                 <button className="reset-btn" onClick={handleReset}>
                   ✕ Reset Filter
@@ -164,11 +205,59 @@ const LaporanPage = () => {
             </div>
           </div>
 
+          {/* Sort Bar */}
+          <div className="sort-bar">
+            <span className="sort-label">Urutkan:</span>
+            <button
+              className={`sort-btn${sortBy === 'tanggal' ? ' active' : ''}`}
+              onClick={handleSortTanggal}
+              data-testid="sort-btn-tanggal"
+              aria-pressed={sortBy === 'tanggal'}
+            >
+              <Clock size={13} />
+              Terbaru
+            </button>
+            <button
+              className={`sort-btn${sortBy === 'jarak' ? ' active' : ''}`}
+              onClick={handleSortJarak}
+              data-testid="sort-btn-jarak"
+              aria-pressed={sortBy === 'jarak'}
+            >
+              <Navigation size={13} />
+              Terdekat
+              {sortBy === 'jarak' && locationStatus === 'granted' && (
+                <span style={{ fontSize: '10px', opacity: 0.8 }}>✓</span>
+              )}
+            </button>
+          </div>
+
+          {/* Location Banner */}
+          {showBanner && (locationStatus === 'idle' || locationStatus === 'requesting' || locationStatus === 'denied' || locationStatus === 'unavailable') && (
+            <LocationBanner
+              status={locationStatus}
+              onAllow={requestLocation}
+              onDismiss={() => {
+                setShowBanner(false);
+                setSortBy('tanggal');
+              }}
+            />
+          )}
+
+          {/* Laporan List */}
           <div className="laporan-list">
-            {filteredLaporan.length > 0 ? (
-              filteredLaporan.map((laporan) => (
-                <LaporanCard key={laporan.id_laporan} laporan={laporan} />
-              ))
+            {sortedLaporan.length > 0 ? (
+              sortedLaporan.map((laporan) => {
+                const distance = (coords && laporan.latitude != null && laporan.longitude != null)
+                  ? haversineDistance(coords.lat, coords.lon, parseFloat(laporan.latitude), parseFloat(laporan.longitude))
+                  : null;
+                return (
+                  <LaporanCard
+                    key={laporan.id_laporan}
+                    laporan={laporan}
+                    distance={distance}
+                  />
+                );
+              })
             ) : (
               <div className="empty-state">
                 <p>Tidak ada laporan yang sesuai dengan pencarian.</p>
@@ -182,4 +271,3 @@ const LaporanPage = () => {
 };
 
 export default LaporanPage;
-

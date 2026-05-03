@@ -1,11 +1,11 @@
 -- ROLES
-CREATE TABLE roles (
+CREATE TABLE IF NOT EXISTS roles (
   id_role VARCHAR(50) PRIMARY KEY,
   nama_role VARCHAR(50)
 );
 
 -- USERS
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id_user VARCHAR(50) PRIMARY KEY,
   id_role VARCHAR(50),
   nama VARCHAR(100),
@@ -15,22 +15,22 @@ CREATE TABLE users (
   alamat VARCHAR(255),
   status_akun VARCHAR(20),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (id_role) REFERENCES roles(id_role)
 );
 
 -- KATEGORI
-CREATE TABLE kategori (
+CREATE TABLE IF NOT EXISTS kategori (
   id_kategori VARCHAR(50) PRIMARY KEY,
   nama_kategori VARCHAR(100),
   deskripsi_kategori VARCHAR(255),
   status_kategori VARCHAR(20),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 -- LAPORAN (CORE)
-CREATE TABLE laporan (
+CREATE TABLE IF NOT EXISTS laporan (
   id_laporan VARCHAR(50) PRIMARY KEY,
   id_user VARCHAR(50),
   id_kategori VARCHAR(50),
@@ -43,13 +43,13 @@ CREATE TABLE laporan (
   tanggal_verifikasi TIMESTAMP NULL,
   tanggal_selesai TIMESTAMP NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (id_user) REFERENCES users(id_user),
   FOREIGN KEY (id_kategori) REFERENCES kategori(id_kategori)
 );
 
 -- FOTO LAPORAN
-CREATE TABLE foto_laporan (
+CREATE TABLE IF NOT EXISTS foto_laporan (
   id_foto VARCHAR(50) PRIMARY KEY,
   id_laporan VARCHAR(50),
   id_user VARCHAR(50),
@@ -61,19 +61,19 @@ CREATE TABLE foto_laporan (
 );
 
 -- KOMENTAR
-CREATE TABLE komentar (
+CREATE TABLE IF NOT EXISTS komentar (
   id_komentar VARCHAR(50) PRIMARY KEY,
   id_laporan VARCHAR(50),
   id_user VARCHAR(50),
   isi_komentar VARCHAR(255),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (id_laporan) REFERENCES laporan(id_laporan),
   FOREIGN KEY (id_user) REFERENCES users(id_user)
 );
 
 -- NOTIFIKASI
-CREATE TABLE notifikasi (
+CREATE TABLE IF NOT EXISTS notifikasi (
   id_notifikasi VARCHAR(50) PRIMARY KEY,
   id_user VARCHAR(50),
   id_laporan VARCHAR(50),
@@ -87,7 +87,7 @@ CREATE TABLE notifikasi (
 );
 
 -- VERIFIKASI LAPORAN
-CREATE TABLE verifikasi_laporan (
+CREATE TABLE IF NOT EXISTS verifikasi_laporan (
   id_verifikasi VARCHAR(50) PRIMARY KEY,
   id_laporan VARCHAR(50),
   id_user VARCHAR(50),
@@ -99,7 +99,7 @@ CREATE TABLE verifikasi_laporan (
 );
 
 -- PENUGASAN
-CREATE TABLE penugasan (
+CREATE TABLE IF NOT EXISTS penugasan (
   id_penugasan VARCHAR(50) PRIMARY KEY,
   id_laporan VARCHAR(50),
   id_user VARCHAR(50),
@@ -111,7 +111,7 @@ CREATE TABLE penugasan (
 );
 
 -- DUKUNGAN LAPORAN (LIKE / SUPPORT)
-CREATE TABLE dukungan_laporan (
+CREATE TABLE IF NOT EXISTS dukungan_laporan (
   id_dukungan VARCHAR(50) PRIMARY KEY,
   id_laporan VARCHAR(50),
   id_user VARCHAR(50),
@@ -121,7 +121,7 @@ CREATE TABLE dukungan_laporan (
 );
 
 -- STATUS HISTORY
-CREATE TABLE status_history (
+CREATE TABLE IF NOT EXISTS status_history (
   id_history VARCHAR(50) PRIMARY KEY,
   id_laporan VARCHAR(50),
   id_user VARCHAR(50),
@@ -133,7 +133,7 @@ CREATE TABLE status_history (
 );
 
 -- EXPORT LOG
-CREATE TABLE export_log (
+CREATE TABLE IF NOT EXISTS export_log (
   id_export VARCHAR(50) PRIMARY KEY,
   id_user VARCHAR(50),
   format_export VARCHAR(20),

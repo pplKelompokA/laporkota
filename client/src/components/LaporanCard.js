@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, ThumbsUp, Calendar, Tag } from 'lucide-react';
+import { MapPin, ThumbsUp, Calendar, Tag, Navigation } from 'lucide-react';
 import './LaporanCard.css';
 
 const statusConfig = {
@@ -9,7 +9,7 @@ const statusConfig = {
   ditolak:  { label: 'Ditolak',   className: 'status-ditolak'  },
 };
 
-const LaporanCard = ({ laporan }) => {
+const LaporanCard = ({ laporan, distance }) => {
   const {
     judul_laporan,
     lokasi_alamat,
@@ -47,6 +47,11 @@ const LaporanCard = ({ laporan }) => {
         <span className="laporan-lokasi">
           <MapPin size={14} /> {lokasi_alamat}
         </span>
+        {distance !== null && distance !== undefined && (
+          <span className="laporan-jarak">
+            <Navigation size={12} /> ~{distance < 1 ? `${Math.round(distance * 1000)} m` : `${distance.toFixed(1)} km`} dari lokasi kamu
+          </span>
+        )}
         <span className="laporan-tanggal">
           <Calendar size={14} /> {formatDate(tanggal_laporan)}
         </span>

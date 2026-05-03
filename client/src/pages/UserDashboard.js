@@ -1,17 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Clock, Loader, CheckCircle, XCircle } from 'lucide-react';
+import { FileText, Clock, Loader, CheckCircle, XCircle, Navigation } from 'lucide-react';
 import LaporanCard from '../components/LaporanCard';
+import LocationBanner from '../components/LocationBanner';
+import useUserLocation from '../hooks/useUserLocation';
+import { haversineDistance } from '../utils/geo';
 import './UserDashboard.css';
 
 const UserDashboard = () => {
   const [laporanList, setLaporanList] = useState([]);
   const [stats, setStats] = useState({ hari_ini: 0, menunggu: 0, diproses: 0, selesai: 0, ditolak: 0, total: 0 });
 
+  // Sort & location state
+  const [sortBy, setSortBy]         = useState('tanggal'); // 'tanggal' | 'jarak'
+  const [showBanner, setShowBanner] = useState(false);
+  const { status: locationStatus, coords, requestLocation } = useUserLocation();
+
+  // Auto-hide banner setelah lokasi granted
+  useEffect(() => {
+    if (locationStatus === 'granted') setShowBanner(false);
+  }, [locationStatus]);
+
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const res = await fetch('/api/laporan/stats');
+        const res  = await fetch('/api/laporan/stats');
         const data = await res.json();
         setStats(data);
       } catch (err) {
@@ -24,10 +37,10 @@ const UserDashboard = () => {
   useEffect(() => {
     const fetchLaporan = async () => {
       try {
-        const res = await fetch('/api/laporan');
+        const res  = await fetch('/api/laporan');
         const data = await res.json();
-        // Ambil 3 laporan terbaru saja
-        setLaporanList(data.slice(0, 3));
+        // Ambil semua, nanti di-sort & slice di render
+        setLaporanList(data);
       } catch (err) {
         console.error('Gagal fetch laporan:', err.message);
       }
@@ -35,6 +48,30 @@ const UserDashboard = () => {
     fetchLaporan();
   }, []);
 
+  // Handle tombol sort
+  const handleSortJarak = () => {
+    setSortBy('jarak');
+    if (locationStatus !== 'granted') setShowBanner(true);
+  };
+
+  const handleSortTanggal = () => {
+    setSortBy('tanggal');
+    setShowBanner(false);
+  };
+
+  // Sort laporan
+  const sortedLaporan = [...laporanList].sort((a, b) => {
+    if (sortBy === 'jarak' && coords) {
+      const distA = (a.latitude != null && a.longitude != null)
+        ? haversineDistance(coords.lat, coords.lon, parseFloat(a.latitude), parseFloat(a.longitude))
+        : Infinity;
+      const distB = (b.latitude != null && b.longitude != null)
+        ? haversineDistance(coords.lat, coords.lon, parseFloat(b.latitude), parseFloat(b.longitude))
+        : Infinity;
+      return distA - distB;
+    }
+    return new Date(b.tanggal_laporan) - new Date(a.tanggal_laporan);
+  }).slice(0, 3); // tampilkan 3 teratas
 
   return (
     <div className="dashboard-container">
@@ -79,13 +116,63 @@ const UserDashboard = () => {
 
       <div className="dashboard-section">
         <div className="section-header">
-          <h2 className="section-title">Daftar Laporan Terbaru</h2>
+          <h2 className="section-title">
+            {sortBy === 'jarak' && locationStatus === 'granted'
+              ? '3 Laporan Terdekat'
+              : 'Daftar Laporan Terbaru'}
+          </h2>
+
+          {/* Sort Toggle */}
+          <div className="dashboard-sort-bar">
+            <button
+              className={`sort-btn${sortBy === 'tanggal' ? ' active' : ''}`}
+              onClick={handleSortTanggal}
+              data-testid="sort-btn-tanggal"
+              aria-pressed={sortBy === 'tanggal'}
+            >
+              <Clock size={13} />
+              Terbaru
+            </button>
+            <button
+              className={`sort-btn${sortBy === 'jarak' ? ' active' : ''}`}
+              onClick={handleSortJarak}
+              data-testid="sort-btn-jarak"
+              aria-pressed={sortBy === 'jarak'}
+            >
+              <Navigation size={13} />
+              Terdekat
+              {sortBy === 'jarak' && locationStatus === 'granted' && (
+                <span style={{ fontSize: '10px', opacity: 0.8 }}>✓</span>
+              )}
+            </button>
+          </div>
         </div>
 
+        {/* Location Banner */}
+        {showBanner && (locationStatus === 'idle' || locationStatus === 'requesting' || locationStatus === 'denied' || locationStatus === 'unavailable') && (
+          <LocationBanner
+            status={locationStatus}
+            onAllow={requestLocation}
+            onDismiss={() => {
+              setShowBanner(false);
+              setSortBy('tanggal');
+            }}
+          />
+        )}
+
         <div className="reports-list">
-          {laporanList.map((laporan) => (
-            <LaporanCard key={laporan.id_laporan} laporan={laporan} />
-          ))}
+          {sortedLaporan.map((laporan) => {
+            const distance = (coords && laporan.latitude != null && laporan.longitude != null)
+              ? haversineDistance(coords.lat, coords.lon, parseFloat(laporan.latitude), parseFloat(laporan.longitude))
+              : null;
+            return (
+              <LaporanCard
+                key={laporan.id_laporan}
+                laporan={laporan}
+                distance={distance}
+              />
+            );
+          })}
         </div>
 
         <div className="view-more-wrapper">
