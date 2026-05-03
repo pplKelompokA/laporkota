@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { MapPin, Calendar, Tag, ThumbsUp, ArrowLeft, ImageOff } from 'lucide-react';
+import { MapPin, Calendar, Tag, ThumbsUp, ArrowLeft, ImageOff, Navigation } from 'lucide-react';
 import '../../components/LaporanCard.css'; 
 
 const DetailLaporanPage = () => {
@@ -88,16 +88,53 @@ const DetailLaporanPage = () => {
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', color: '#888888', marginBottom: '24px' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <MapPin size={16} /> {detail.lokasi_alamat}
-          </span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', color: '#888888', marginBottom: '24px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
+              <MapPin size={16} style={{ flexShrink: 0 }} /> 
+              <span>{detail.lokasi_alamat}</span>
+            </span>
+
+            {/* UI Tombol Rute (Tanpa fungsi onClick) dengan desain semi-formal yang elegan */}
+            {detail.latitude && detail.longitude && (
+              <button
+                type="button"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '8px 16px',
+                  backgroundColor: '#6ca0b6',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  boxShadow: '0 2px 4px rgba(108, 160, 182, 0.2)',
+                  transition: 'all 0.2s ease-in-out',
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.backgroundColor = '#588b9f';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                  e.currentTarget.style.boxShadow = '0 4px 8px rgba(108, 160, 182, 0.3)';
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.backgroundColor = '#6ca0b6';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 2px 4px rgba(108, 160, 182, 0.2)';
+                }}
+              >
+                <Navigation size={16} /> Rute ke Lokasi
+              </button>
+            )}
+          </div>
+
           <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Calendar size={16} /> Dilaporkan pada {tanggal}
           </span>
         </div>
 
-        {/* Cek apakah properti foto ada di dalam database/API */}
         {detail.foto ? (
           <div style={{ width: '100%', marginBottom: '24px', borderRadius: '8px', overflow: 'hidden', border: '1px solid #eaedf1' }}>
             <img src={detail.foto} alt="Bukti Laporan" style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '400px', objectFit: 'cover' }} />
