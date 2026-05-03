@@ -4,7 +4,7 @@
 const bcrypt = require('bcrypt');
 const jwt    = require('jsonwebtoken');
 const User   = require('../models/User');
-const { blacklistToken } = require('../middleware/auth');
+const { blacklistToken } = require('../middleware/Auth');
 
 // ── Helper: buat JWT ──────────────────────────────────────────
 const signToken = (user) => {

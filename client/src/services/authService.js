@@ -1,0 +1,60 @@
+// client/src/services/authService.js
+// Semua API call yang berhubungan dengan autentikasi
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+/**
+ * Login admin / petugas
+ * @param {string} email
+ * @param {string} password
+ * @returns {{ token: string, user: object }}
+ */
+export const loginUser = async (email, password) => {
+  const res = await fetch(`${API_URL}/api/auth/login`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ email, password }),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    // Lempar pesan error dari backend langsung
+    throw new Error(data.message || 'Login gagal. Coba lagi.');
+  }
+
+  return data.data; // { token, user }
+};
+
+/**
+ * Logout — invalidasi token di server
+ */
+export const logoutUser = async () => {
+  const token = localStorage.getItem('token');
+  if (!token) return;
+
+  await fetch(`${API_URL}/api/auth/logout`, {
+    method:  'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+};
+
+/**
+ * Ambil data user yang sedang login (validasi token masih aktif)
+ * @returns {object} user
+ */
+export const getMe = async () => {
+  const token = localStorage.getItem('token');
+  if (!token) throw new Error('Tidak ada token.');
+
+  const res  = await fetch(`${API_URL}/api/auth/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+
+  if (!res.ok) throw new Error(data.message);
+  return data.data;
+};
