@@ -127,10 +127,10 @@ export default function PetugasDashboard({ user, onLogout }) {
   };
 
   const displayStats = [
-    { label: "Total Laporan", value: statsData.total_tugas, change: "+12%", up: true, icon: <ClipboardList size={20} />, color: "blue" },
-    { label: "Selesai", value: statsData.selesai, change: "+8%", up: true, icon: <CheckCircle size={20} />, color: "green" },
-    { label: "Dalam Proses", value: statsData.dikerjakan, change: "+3%", up: true, icon: <Clock size={20} />, color: "yellow" },
-    { label: "Belum Diambil", value: statsData.belum_diambil, change: "-", up: false, icon: <XCircle size={20} />, color: "red" },
+    { label: "Total Laporan", value: statsData.total_tugas, icon: <ClipboardList size={20} />, color: "blue" },
+    { label: "Selesai", value: statsData.selesai, icon: <CheckCircle size={20} />, color: "green" },
+    { label: "Dalam Proses", value: statsData.dikerjakan, icon: <Clock size={20} />, color: "yellow" },
+    { label: "Belum Diambil", value: statsData.belum_diambil, icon: <XCircle size={20} />, color: "red" },
   ];
 
   useEffect(() => {
@@ -344,10 +344,6 @@ export default function PetugasDashboard({ user, onLogout }) {
               <div className="stat-card" key={i}>
                 <div className="stat-header">
                   <div className={`stat-icon ${stat.color}`}>{stat.icon}</div>
-                  <span className={`stat-change ${stat.up ? "up" : "down"}`}>
-                    {stat.up ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
-                    {stat.change}
-                  </span>
                 </div>
                 <div className="stat-value">{stat.value}</div>
                 <div className="stat-label">{stat.label}</div>

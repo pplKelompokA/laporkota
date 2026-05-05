@@ -443,12 +443,14 @@ body {
   color: var(--text-primary);
   letter-spacing: -1px;
   line-height: 1;
+  text-align: center;
 }
 
 .stat-label {
   font-size: 13px;
   color: var(--text-muted);
   font-weight: 500;
+  text-align: center;
 }
 
 /* ========================
@@ -1038,8 +1040,13 @@ body {
 }
 
 @keyframes modal-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .modal-box {
@@ -1055,8 +1062,15 @@ body {
 }
 
 @keyframes modal-pop {
-  from { transform: scale(0.85); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .modal-icon-wrap {
@@ -1135,6 +1149,7 @@ body {
     opacity: 0;
     transform: translateY(-16px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1192,8 +1207,13 @@ body {
 }
 
 @keyframes toast-bar {
-  from { width: 100%; }
-  to { width: 0%; }
+  from {
+    width: 100%;
+  }
+
+  to {
+    width: 0%;
+  }
 }
 
 /* ========================
