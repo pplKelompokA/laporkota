@@ -58,7 +58,36 @@ const ambilTugas = async (req, res) => {
   }
 };
 
+const updateStatusLaporan = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status_baru } = req.body;
+
+    const validStatus = ["pending", "in_progress", "selesai", "ditolak"];
+    if (!status_baru || !validStatus.includes(status_baru)) {
+      return res.status(400).json({
+        success: false,
+        message: `Status tidak valid. Gunakan salah satu: ${validStatus.join(", ")}`,
+      });
+    }
+
+    await laporanModel.updateStatusLaporan(id, status_baru);
+
+    res.status(200).json({
+      success: true,
+      message: `Status laporan berhasil diubah menjadi ${status_baru}`,
+    });
+  } catch (error) {
+    console.error("Error updateStatusLaporan:", error);
+    res.status(500).json({
+      success: false,
+      message: "Terjadi kesalahan pada server",
+    });
+  }
+};
+
 module.exports = {
   getAllLaporan,
   ambilTugas,
-};
+  updateStatusLaporan,
+};
