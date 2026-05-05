@@ -218,18 +218,34 @@ export default function PetugasDashboard({ user, onLogout }) {
 
   const handleSelesaikanTugas = async (id, e) => {
     e.stopPropagation();
-    // Update lokal dulu (API akan disambungkan di subtask berikutnya)
-    setReportsData((prev) =>
-      prev.map((report) =>
-        report.id === id ? { ...report, status: "selesai" } : report
-      )
-    );
-    setStatsData((prev) => ({
-      ...prev,
-      dikerjakan: Math.max(0, parseInt(prev.dikerjakan) - 1).toString(),
-      selesai: (parseInt(prev.selesai) + 1).toString(),
-    }));
-    showToast("Status laporan berhasil diubah ke Selesai!", "success");
+    try {
+      const response = await fetch(`http://localhost:5000/api/laporan/${id}/status`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status_baru: "selesai" }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setReportsData((prev) =>
+          prev.map((report) =>
+            report.id === id ? { ...report, status: "selesai" } : report
+          )
+        );
+        setStatsData((prev) => ({
+          ...prev,
+          dikerjakan: Math.max(0, parseInt(prev.dikerjakan) - 1).toString(),
+          selesai: (parseInt(prev.selesai) + 1).toString(),
+        }));
+        showToast("Status laporan berhasil diubah ke Selesai!", "success");
+      } else {
+        showToast(data.message, "error");
+      }
+    } catch (error) {
+      console.error("Error selesaikan tugas:", error);
+      showToast("Terjadi kesalahan koneksi server.", "error");
+    }
   };
 
   const filteredReports = reportsData.filter((r) => {
