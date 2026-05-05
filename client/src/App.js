@@ -9,6 +9,10 @@ import ManajemenLaporan from "./pages/ManajemenLaporan";
 import KategoriManagement from "./pages/KategoriManagement";
 import FormLaporan from "./pages/FormLaporan";
 import "./App.css";
+import ManajemenPetugas from "./pages/ManajemenPetugas";
+
+// di bagian routes:
+<Route path="/manajemen-petugas" element={<ManajemenPetugas />} />
 
 function App() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
