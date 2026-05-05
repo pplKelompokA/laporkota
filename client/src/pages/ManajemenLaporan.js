@@ -1,218 +1,150 @@
 import React, { useState, useEffect } from "react";
+import { laporanAPI } from "../services/laporanService";
 import "../styles/ManajemenLaporan.css";
 
 const ManajemenLaporan = () => {
     const [laporan, setLaporan] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [actionLoading, setActionLoading] = useState(null);
 
-    // Filter state
     const [filters, setFilters] = useState({
         search: "",
-        status: "semua",
+        status: "Menunggu",
         kategori: "semua"
     });
 
-    const [statusOptions, setStatusOptions] = useState([]);
     const [kategoriOptions, setKategoriOptions] = useState([]);
 
-    // Fetch data laporan
     const fetchLaporan = async () => {
         try {
             setLoading(true);
             setError(null);
+            const params = {};
+            if (filters.search) params.search = filters.search;
+            if (filters.status !== "semua") params.status = filters.status;
+            if (filters.kategori !== "semua") params.kategori = filters.kategori;
 
-            const params = new URLSearchParams();
-            if (filters.search) params.append("search", filters.search);
-            if (filters.status) params.append("status", filters.status);
-            if (filters.kategori) params.append("kategori", filters.kategori);
-
-            const response = await fetch(`http://localhost:5001/api/laporan?${params}`);
-
-            if (!response.ok) {
-                throw new Error("Gagal mengambil data laporan");
-            }
-
-            const data = await response.json();
-            setLaporan(data.data || []);
+            const data = await laporanAPI.getAll(params);
+            setLaporan(Array.isArray(data) ? data : data.data || []);
         } catch (err) {
-            setError(err.message);
-            console.error("Error:", err);
+            setError(err.message || "Gagal mengambil data");
         } finally {
             setLoading(false);
         }
     };
 
-    // Fetch options
     const fetchOptions = async () => {
         try {
-            const [statusRes, kategoriRes] = await Promise.all([
-                fetch("http://localhost:5001/api/laporan/options/status"),
-                fetch("http://localhost:5001/api/laporan/options/kategori")
-            ]);
-
-            const statusData = await statusRes.json();
-            const kategoriData = await kategoriRes.json();
-
-            setStatusOptions(statusData.data || []);
-            setKategoriOptions(kategoriData.data || []);
+            const res = await fetch("http://localhost:5000/laporan/options/kategori");
+            const data = await res.json();
+            setKategoriOptions(data.data || []);
         } catch (err) {
             console.error("Error fetching options:", err);
         }
     };
 
-    // Initial load
-    useEffect(() => {
-        fetchOptions();
-    }, []);
+    useEffect(() => { fetchOptions(); }, []);
+    useEffect(() => { fetchLaporan(); }, [filters]);
 
-    // Load data ketika filter berubah
-    useEffect(() => {
-        fetchLaporan();
-    }, [filters]);
-
-    // Handle filter change
-    const handleFilterChange = (e) => {
-        const { name, value } = e.target;
-        setFilters(prev => ({
-            ...prev,
-            [name]: value
-        }));
-    };
-
-    // Handle reset filter
-    const handleResetFilter = () => {
-        setFilters({
-            search: "",
-            status: "semua",
-            kategori: "semua"
-        });
-    };
-
-    // Format date
-    const formatDate = (dateString) => {
-        const options = { year: 'numeric', month: 'short', day: 'numeric' };
-        return new Date(dateString).toLocaleDateString('id-ID', options);
-    };
-
-    // Get status badge color
-    const getStatusColor = (status) => {
-        switch (status) {
-            case 'Pending':
-                return 'badge-warning';
-            case 'Valid':
-                return 'badge-success';
-            case 'Invalid':
-                return 'badge-danger';
-            default:
-                return 'badge-secondary';
+    const handleVerifikasi = async (idLaporan, statusBaru) => {
+        setActionLoading(idLaporan);
+        try {
+            await laporanAPI.updateStatus(idLaporan, statusBaru);
+            await fetchLaporan();
+        } catch (err) {
+            alert("Gagal mengubah status: " + (err.message || "Terjadi kesalahan"));
+        } finally {
+            setActionLoading(null);
         }
     };
 
-    // Get kategori color
-    const getKategoriColor = (kategori) => {
-        const colors = {
-            'Infrastruktur': 'badge-info',
-            'Fasilitas Umum': 'badge-primary',
-            'Lingkungan': 'badge-success'
-        };
-        return colors[kategori] || 'badge-secondary';
+    const handleFilterChange = (e) => {
+        const { name, value } = e.target;
+        setFilters(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleResetFilter = () => {
+        setFilters({ search: "", status: "Menunggu", kategori: "semua" });
+    };
+
+    const formatDate = (dateString) => {
+        return new Date(dateString).toLocaleDateString("id-ID", {
+            year: "numeric", month: "short", day: "numeric"
+        });
+    };
+
+    const getStatusClass = (status) => {
+        switch (status) {
+            case "Menunggu": return "badge-warning";
+            case "Valid":    return "badge-success";
+            case "Invalid":  return "badge-danger";
+            case "Diproses": return "badge-info";
+            case "Selesai":  return "badge-purple";
+            default:         return "badge-secondary";
+        }
     };
 
     return (
         <div className="manajemen-laporan">
-            {/* Header */}
             <div className="laporan-header">
-                <div className="header-content">
-                    <h1>Manajemen Laporan</h1>
-                    <p>Kelola dan filter semua laporan dari masyarakat</p>
-                </div>
+                <h1>Panel Manajemen Laporan</h1>
+                <p>Verifikasi antrean laporan yang masuk dengan menandai Valid atau Invalid.</p>
             </div>
 
-            {/* Filter Section */}
             <div className="filter-section">
                 <div className="filter-container">
                     <div className="filter-group">
-                        <label htmlFor="search">🔍 Cari Judul:</label>
+                        <label>🔍 Cari Judul</label>
                         <input
                             type="text"
-                            id="search"
                             name="search"
                             value={filters.search}
                             onChange={handleFilterChange}
                             placeholder="Masukkan judul laporan..."
-                            className="filter-input search-input"
+                            className="filter-input"
                         />
                     </div>
-
                     <div className="filter-group">
-                        <label htmlFor="status">📊 Status:</label>
-                        <select
-                            id="status"
-                            name="status"
-                            value={filters.status}
-                            onChange={handleFilterChange}
-                            className="filter-select"
-                        >
+                        <label>📊 Status</label>
+                        <select name="status" value={filters.status} onChange={handleFilterChange} className="filter-select">
                             <option value="semua">Semua Status</option>
-                            {statusOptions.map(status => (
-                                <option key={status} value={status}>{status}</option>
-                            ))}
+                            <option value="Menunggu">Menunggu</option>
+                            <option value="Valid">Valid</option>
+                            <option value="Invalid">Invalid</option>
+                            <option value="Diproses">Diproses</option>
+                            <option value="Selesai">Selesai</option>
                         </select>
                     </div>
-
                     <div className="filter-group">
-                        <label htmlFor="kategori">📁 Kategori:</label>
-                        <select
-                            id="kategori"
-                            name="kategori"
-                            value={filters.kategori}
-                            onChange={handleFilterChange}
-                            className="filter-select"
-                        >
+                        <label>📁 Kategori</label>
+                        <select name="kategori" value={filters.kategori} onChange={handleFilterChange} className="filter-select">
                             <option value="semua">Semua Kategori</option>
                             {kategoriOptions.map(kat => (
                                 <option key={kat} value={kat}>{kat}</option>
                             ))}
                         </select>
                     </div>
-
                     <div className="filter-actions">
-                        <button
-                            onClick={handleResetFilter}
-                            className="btn btn-secondary"
-                        >
-                            🔄 Reset Filter
-                        </button>
+                        <button onClick={handleResetFilter} className="btn-reset">🔄 Reset</button>
                     </div>
                 </div>
             </div>
 
-            {/* Result Summary */}
             <div className="result-summary">
                 <p>Menampilkan <strong>{laporan.length}</strong> laporan</p>
             </div>
 
-            {/* Table Section */}
             <div className="table-section">
                 {loading ? (
-                    <div className="loading-state">
-                        <p>⏳ Memuat data...</p>
-                    </div>
+                    <div className="loading-state"><p>⏳ Memuat data...</p></div>
                 ) : error ? (
                     <div className="error-state">
-                        <p>❌ Error: {error}</p>
-                        <button
-                            onClick={fetchLaporan}
-                            className="btn btn-primary"
-                        >
-                            Coba Lagi
-                        </button>
+                        <p>❌ {error}</p>
+                        <button onClick={fetchLaporan} className="btn-retry">Coba Lagi</button>
                     </div>
                 ) : laporan.length === 0 ? (
-                    <div className="empty-state">
-                        <p>📭 Tidak ada laporan yang sesuai dengan filter</p>
-                    </div>
+                    <div className="empty-state"><p>📭 Tidak ada laporan yang sesuai filter.</p></div>
                 ) : (
                     <div className="table-wrapper">
                         <table className="laporan-table">
@@ -223,29 +155,42 @@ const ManajemenLaporan = () => {
                                     <th>Kategori</th>
                                     <th>Status</th>
                                     <th>Tanggal</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {laporan.map(lap => (
-                                    <tr key={lap.id} className="table-row">
-                                        <td data-label="ID">
-                                            <span className="table-id">#{lap.id}</span>
-                                        </td>
-                                        <td data-label="Judul">
-                                            <span className="table-title">{lap.judul}</span>
-                                        </td>
-                                        <td data-label="Kategori">
-                                            <span className={`badge ${getKategoriColor(lap.kategori)}`}>
-                                                {lap.kategori}
-                                            </span>
-                                        </td>
+                                    <tr key={lap.id_laporan} className="table-row">
+                                        <td data-label="ID"><span className="table-id">#{lap.id_laporan}</span></td>
+                                        <td data-label="Judul"><span className="table-title">{lap.judul}</span></td>
+                                        <td data-label="Kategori"><span className="badge badge-secondary">{lap.kategori}</span></td>
                                         <td data-label="Status">
-                                            <span className={`badge ${getStatusColor(lap.status)}`}>
-                                                {lap.status}
+                                            <span className={`badge ${getStatusClass(lap.status_laporan)}`}>
+                                                {lap.status_laporan}
                                             </span>
                                         </td>
-                                        <td data-label="Tanggal">
-                                            <span className="table-date">{formatDate(lap.tanggal)}</span>
+                                        <td data-label="Tanggal"><span className="table-date">{formatDate(lap.tanggal)}</span></td>
+                                        <td data-label="Aksi">
+                                            {lap.status_laporan === "Menunggu" ? (
+                                                <div className="aksi-buttons">
+                                                    <button
+                                                        className="btn-valid"
+                                                        onClick={() => handleVerifikasi(lap.id_laporan, "Valid")}
+                                                        disabled={actionLoading === lap.id_laporan}
+                                                    >
+                                                        {actionLoading === lap.id_laporan ? "..." : "✓ Valid"}
+                                                    </button>
+                                                    <button
+                                                        className="btn-invalid"
+                                                        onClick={() => handleVerifikasi(lap.id_laporan, "Invalid")}
+                                                        disabled={actionLoading === lap.id_laporan}
+                                                    >
+                                                        {actionLoading === lap.id_laporan ? "..." : "✗ Invalid"}
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <span className="status-final">—</span>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}

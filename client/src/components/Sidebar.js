@@ -1,20 +1,18 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
 import "../styles/Sidebar.css";
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
-    const [activeMenu, setActiveMenu] = useState("dashboard");
+    const location = useLocation();
 
     const menuItems = [
         { id: "dashboard", label: "Dashboard", path: "/dashboard", icon: "📊" },
+        { id: "manajemen-laporan", label: "Manajemen", path: "/manajemen-laporan", icon: "📋" },
         { id: "admin-dashboard", label: "Statistik", path: "/admin-dashboard", icon: "📈" },
-      ];
+    ];
 
-    const handleMenuClick = (id) => {
-        setActiveMenu(id);
-        if (window.innerWidth < 768) {
-            toggleSidebar();
-        }
+    const handleMenuClick = () => {
+        if (window.innerWidth < 768) toggleSidebar();
     };
 
     return (
@@ -26,42 +24,23 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 </div>
 
                 <nav className="sidebar-nav">
-                    {menuItems.map((item) => {
-                        if (item.path.startsWith("/")) {
-                            return (
-                                <Link
-                                    key={item.id}
-                                    to={item.path}
-                                    className={`nav-item ${activeMenu === item.id ? "active" : ""}`}
-                                    onClick={() => handleMenuClick(item.id)}
-                                    data-testid={item.testid}
-                                >
-                                    <span className="nav-icon">{item.icon}</span>
-                                    <span className="nav-label">{item.label}</span>
-                                </Link>
-                            );
-                        } else {
-                            return (
-                                <a
-                                    key={item.id}
-                                    href={item.path}
-                                    className={`nav-item ${activeMenu === item.id ? "active" : ""}`}
-                                    onClick={() => handleMenuClick(item.id)}
-                                    data-testid={item.testid}
-                                >
-                                    <span className="nav-icon">{item.icon}</span>
-                                    <span className="nav-label">{item.label}</span>
-                                </a>
-                            );
-                        }
-                    })}
+                    {menuItems.map((item) => (
+                        <Link
+                            key={item.id}
+                            to={item.path}
+                            className={`nav-item ${location.pathname === item.path ? "active" : ""}`}
+                            onClick={handleMenuClick}
+                        >
+                            <span className="nav-icon">{item.icon}</span>
+                            <span className="nav-label">{item.label}</span>
+                        </Link>
+                    ))}
                 </nav>
 
                 <div className="sidebar-footer">
                     <p>© 2024 LaporKota</p>
                 </div>
             </div>
-
             {isOpen && <div className="sidebar-overlay" onClick={toggleSidebar}></div>}
         </>
     );

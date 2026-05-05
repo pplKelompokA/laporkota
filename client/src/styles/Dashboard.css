@@ -474,3 +474,51 @@
     background: #f8fafc;
     border-radius: 14px;
 }
+
+.dashboard-shortcut {
+    margin-bottom: 2rem;
+}
+
+.shortcut-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.5rem;
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-left: 4px solid #3b82f6;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.shortcut-card:hover {
+    background: #f0f7ff;
+    border-left-color: #2563eb;
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(59,130,246,0.15);
+}
+
+.shortcut-icon { font-size: 1.5rem; flex-shrink: 0; }
+
+.shortcut-text h3 {
+    margin: 0 0 0.2rem 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.shortcut-text p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #64748b;
+}
+
+.shortcut-arrow {
+    margin-left: auto;
+    font-size: 1.3rem;
+    color: #3b82f6;
+    font-weight: bold;
+    flex-shrink: 0;
+}
