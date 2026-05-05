@@ -1,110 +1,114 @@
-import React, { useState } from "react";
-import { formatDate, getStatusColor, getStatusText } from "../utils/helpers";
-import "../styles/ReportTable.css";
+import React from "react";
 
-const ReportTable = ({ data, loading, onStatusUpdate, onViewDetail }) => {
-    const [sortKey, setSortKey] = useState("tanggal_laporan");
-    const [sortOrder, setSortOrder] = useState("desc");
-
-    const handleSort = (key) => {
-        if (sortKey === key) {
-            setSortOrder(sortOrder === "asc" ? "desc" : "asc");
-        } else {
-            setSortKey(key);
-            setSortOrder("asc");
-        }
+const ReportTable = ({ data = [], loading, onStatusUpdate, onViewDetail }) => {
+    const getJudul = (item) => {
+        return item.judul || item.judul_laporan || item.title || "-";
     };
 
-    const sortedData = [...(data || [])].sort((a, b) => {
-        const aVal = a[sortKey];
-        const bVal = b[sortKey];
+    const getKategori = (item) => {
+        return item.kategori || item.nama_kategori || item.category || "-";
+    };
 
-        if (typeof aVal === "string") {
-            return sortOrder === "asc" ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+    const getTanggal = (item) => {
+        const tanggal =
+            item.tanggal ||
+            item.tanggal_laporan ||
+            item.created_at ||
+            item.createdAt;
+
+        if (!tanggal) return "-";
+
+        return new Date(tanggal).toLocaleDateString("id-ID", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        });
+    };
+
+    const getStatus = (item) => {
+        return item.status_laporan || item.status || "-";
+    };
+
+    const getStatusClass = (status) => {
+        const s = status.toLowerCase();
+
+        if (s.includes("menunggu") || s.includes("pending")) {
+            return "status-badge status-menunggu";
         }
 
-        return sortOrder === "asc" ? aVal - bVal : bVal - aVal;
-    });
+        if (s.includes("diproses") || s.includes("proses")) {
+            return "status-badge status-diproses";
+        }
+
+        if (s.includes("selesai") || s.includes("valid")) {
+            return "status-badge status-selesai";
+        }
+
+        if (s.includes("ditolak") || s.includes("invalid")) {
+            return "status-badge status-ditolak";
+        }
+
+        return "status-badge";
+    };
 
     if (loading) {
-        return (
-            <div className="table-loading">
-                <div className="spinner"></div>
-                <p>Memuat data...</p>
-            </div>
-        );
+        return <div className="table-message">Memuat data laporan...</div>;
     }
 
     return (
-        <div className="report-table-container">
+        <div className="report-table-wrapper">
             <table className="report-table">
                 <thead>
                     <tr>
-                        <th onClick={() => handleSort("id_laporan")}>
-                            ID <span className="sort-icon">⇅</span>
-                        </th>
-                        <th onClick={() => handleSort("judul_laporan")}>
-                            Judul <span className="sort-icon">⇅</span>
-                        </th>
-                        <th onClick={() => handleSort("kategori_nama")}>
-                            Kategori <span className="sort-icon">⇅</span>
-                        </th>
-                        <th onClick={() => handleSort("status_laporan")}>
-                            Status <span className="sort-icon">⇅</span>
-                        </th>
-                        <th onClick={() => handleSort("tanggal_laporan")}>
-                            Tanggal <span className="sort-icon">⇅</span>
-                        </th>
+                        <th>ID</th>
+                        <th>Judul</th>
+                        <th>Kategori</th>
+                        <th>Status</th>
+                        <th>Tanggal</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
+
                 <tbody>
-                    {sortedData.length > 0 ? (
-                        sortedData.map((report) => (
-                            <tr key={report.id_laporan}>
-                                <td className="id-cell">{report.id_laporan}</td>
-                                <td className="title-cell">
-                                    <div className="title-content">
-                                        <p className="title">{report.judul_laporan}</p>
-                                        <p className="location">{report.lokasi_alamat}</p>
-                                    </div>
-                                </td>
-                                <td>{report.nama_kategori}</td>
-                                <td>
-                                    <span
-                                        className="status-badge"
-                                        style={{
-                                            backgroundColor: getStatusColor(report.status_laporan),
-                                            color: "#fff"
-                                        }}
-                                    >
-                                        {getStatusText(report.status_laporan)}
-                                    </span>
-                                </td>
-                                <td className="date-cell">
-                                    {formatDate(report.tanggal_laporan)}
-                                </td>
-                                <td className="action-cell">
-                                    <button
-                                        className="btn btn-small btn-info"
-                                        onClick={() => onViewDetail(report.id_laporan)}
-                                    >
-                                        Detail
-                                    </button>
-                                    {report.status_laporan !== "selesai" && (
-                                        <button
-                                            className="btn btn-small btn-warning"
-                                            onClick={() => onStatusUpdate(report.id_laporan)}
-                                        >
-                                            Update
-                                        </button>
-                                    )}
-                                </td>
-                            </tr>
-                        ))
+                    {data.length > 0 ? (
+                        data.map((item) => {
+                            const id = item.id_laporan || item.id;
+                            const status = getStatus(item);
+
+                            return (
+                                <tr key={id}>
+                                    <td>{id}</td>
+                                    <td>{getJudul(item)}</td>
+                                    <td>{getKategori(item)}</td>
+                                    <td>
+                                        <span className={getStatusClass(status)}>
+                                            {status}
+                                        </span>
+                                    </td>
+                                    <td>{getTanggal(item)}</td>
+                                    <td>
+                                        <div className="table-actions">
+                                            <button
+                                                className="btn-detail"
+                                                onClick={() => onViewDetail(id)}
+                                            >
+                                                Detail
+                                            </button>
+
+                                            <button
+                                                className="btn-update"
+                                                onClick={() => onStatusUpdate(id)}
+                                            >
+                                                Verifikasi
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            );
+                        })
                     ) : (
                         <tr>
-                            <td colSpan="6" className="empty-state">
+                            <td colSpan="6" className="empty-table">
                                 Tidak ada data laporan
                             </td>
                         </tr>

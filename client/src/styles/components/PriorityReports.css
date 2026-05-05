@@ -90,7 +90,8 @@
 }
 
 .status-badge.badge-warning {
-    background: #f39c12;
+    background: #ffc107;
+    color: #333;
 }
 
 .status-badge.badge-info {

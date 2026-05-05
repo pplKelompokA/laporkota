@@ -5,6 +5,7 @@ import "react-toastify/dist/ReactToastify.css";
 import Sidebar from "./components/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import ManajemenLaporan from "./pages/ManajemenLaporan";
 import KategoriManagement from "./pages/KategoriManagement";
 import FormLaporan from "./pages/FormLaporan";
 import "./App.css";
@@ -47,6 +48,7 @@ function App() {
                             <Route path="/" element={<Dashboard />} />
                             <Route path="/dashboard" element={<Dashboard />} />
                             <Route path="/admin-dashboard" element={<AdminDashboard />} />
+                            <Route path="/manajemen-laporan" element={<ManajemenLaporan />} />
                             <Route path="/kategori" element={<KategoriManagement />} />
                             <Route path="/laporan/buat" element={<FormLaporan />} />
                         </Routes>

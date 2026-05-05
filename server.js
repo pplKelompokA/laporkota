@@ -1,83 +1,96 @@
 const express = require("express");
+const mysql = require("mysql2");
 const cors = require("cors");
-const path = require("path");
-const http = require("http");
-const socketIO = require("socket.io");
-require("dotenv").config();
 
 const app = express();
-const server = http.createServer(app);
-const io = socketIO(server, {
-    cors: {
-        origin: "*",
-        methods: ["GET", "POST"]
-    }
-});
 
-// Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 
-// Database Connection
-const db = require("./config/db");
-
-// Routes
-const laporanRoutes = require("./routes/laporan");
-const kategoriRoutes = require("./routes/kategori");
-const dashboardRoutes = require("./routes/dashboard");
-
-app.use("/api/laporan", laporanRoutes);
-app.use("/api/kategori", kategoriRoutes);
-app.use("/api/dashboard", dashboardRoutes);
-
-// Health Check
-app.get("/api/health", (req, res) => {
-    res.json({ status: "Server is running", timestamp: new Date() });
+const db = mysql.createConnection({
+  host: "localhost",
+  user: "root",
+  password: "",
+  database: "laporkota",
 });
 
-// 404 Handler
-app.use((req, res) => {
-  res.status(404).json({ message: "Not Found" });
+db.connect((err) => {
+  if (err) {
+    console.log("Database gagal connect:", err);
+    return;
+  }
+  console.log("Database berhasil connect");
 });
 
-// Socket.io for real-time updates
-io.on("connection", (socket) => {
-    console.log("🔗 New client connected:", socket.id);
+app.get("/laporan", (req, res) => {
+  const { search = "", status = "", kategori = "" } = req.query;
 
-    // Subscribe to dashboard updates
-    socket.on("subscribe:dashboard", () => {
-        socket.join("dashboard");
-        console.log(`📊 Client ${socket.id} subscribed to dashboard`);
-    });
+  let sql = `
+    SELECT 
+      id AS id_laporan,
+      judul,
+      kategori,
+      status AS status_laporan,
+      tanggal
+    FROM laporan
+    WHERE 1=1
+  `;
 
-    // Subscribe to specific report
-    socket.on("subscribe:report", (reportId) => {
-        socket.join(`report:${reportId}`);
-        console.log(`📄 Client ${socket.id} subscribed to report ${reportId}`);
-    });
+  const values = [];
 
-    socket.on("disconnect", () => {
-        console.log("❌ Client disconnected:", socket.id);
-    });
+  if (search) {
+    sql += " AND judul LIKE ?";
+    values.push(`%${search}%`);
+  }
+
+  if (status) {
+    sql += " AND status = ?";
+    values.push(status);
+  }
+
+  if (kategori) {
+    sql += " AND kategori = ?";
+    values.push(kategori);
+  }
+
+  sql += " ORDER BY tanggal DESC";
+
+  db.query(sql, values, (err, results) => {
+    if (err) {
+      console.log(err);
+      return res.status(500).json({ message: "Gagal mengambil data laporan" });
+    }
+
+    res.json(results);
+  });
 });
 
-// Make io available to routes
-app.set("io", io);
+app.patch("/laporan/:id/status", (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
 
-// Error Handling Middleware
-app.use((err, req, res, next) => {
-    console.error(err.stack);
-    res.status(err.status || 500).json({
-        message: err.message || "Internal Server Error",
-        error: process.env.NODE_ENV === "development" ? err : {}
+  const allowedStatus = ["Menunggu", "Valid", "Invalid", "Diproses", "Selesai", "Ditolak"];
+
+  if (!allowedStatus.includes(status)) {
+    return res.status(400).json({ message: "Status tidak valid" });
+  }
+
+  const sql = "UPDATE laporan SET status = ? WHERE id = ?";
+
+  db.query(sql, [status, id], (err, result) => {
+    if (err) {
+      console.log(err);
+      return res.status(500).json({ message: "Gagal update status laporan" });
+    }
+
+    res.json({
+      message: "Status laporan berhasil diperbarui",
+      id,
+      status,
     });
+  });
 });
 
-const PORT = process.env.PORT || 5000;
-
-server.listen(PORT, () => {
-    console.log(`🚀 Server berjalan di http://localhost:${PORT}`);
-    console.log(`🔌 WebSocket ready`);
-    console.log(`Environment: ${process.env.NODE_ENV}`);
+app.listen(5000, () => {
+  console.log("Server jalan di http://localhost:5000");
 });

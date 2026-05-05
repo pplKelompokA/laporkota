@@ -1,35 +1,103 @@
-const express = require("express");
-const router = express.Router();
-const DashboardController = require("../controllers/DashboardController");
+import { useEffect, useState } from "react";
 
-// GET statistics (comprehensive)
-router.get("/statistics", DashboardController.getStatistics);
+function Dashboard() {
+  const [laporan, setLaporan] = useState([]);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [kategori, setKategori] = useState("");
 
-// GET priority reports (sorted by votes)
-router.get("/priority-reports", DashboardController.getPriorityReports);
+  const getLaporan = async () => {
+    const params = new URLSearchParams();
 
-// GET recent activities
-router.get("/activities", DashboardController.getActivities);
+    if (search) params.append("search", search);
+    if (status) params.append("status", status);
+    if (kategori) params.append("kategori", kategori);
 
-// GET trends data (daily/weekly/monthly)
-router.get("/trends", DashboardController.getTrends);
+    const res = await fetch(`http://localhost:5000/laporan?${params.toString()}`);
+    const data = await res.json();
+    setLaporan(data);
+  };
 
-// GET alerts for urgent reports
-router.get("/alerts", DashboardController.getAlerts);
+  useEffect(() => {
+    getLaporan();
+  }, []);
 
-// GET chart data
-router.get("/chart-data", DashboardController.getChartData);
+  const handleReset = async () => {
+    setSearch("");
+    setStatus("");
+    setKategori("");
 
-// GET filtered reports
-router.get("/filtered-reports", DashboardController.getFilteredReports);
+    const res = await fetch("http://localhost:5000/laporan");
+    const data = await res.json();
+    setLaporan(data);
+  };
 
-// GET export data (Excel/PDF)
-router.get("/export", DashboardController.exportData);
+  return (
+    <div className="dashboard-content">
+      <div className="filter-box">
+        <input
+          type="text"
+          placeholder="Cari laporan..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
 
-// GET recent reports
-router.get("/recent-reports", DashboardController.getRecentReports);
+        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">Semua Status</option>
+          <option value="Pending">Pending</option>
+          <option value="Valid">Valid</option>
+          <option value="Invalid">Invalid</option>
+        </select>
 
-// GET dashboard overview
-router.get("/overview", DashboardController.getDashboardOverview);
+        <select value={kategori} onChange={(e) => setKategori(e.target.value)}>
+          <option value="">Semua Kategori</option>
+          <option value="Infrastruktur">Infrastruktur</option>
+          <option value="Fasilitas Umum">Fasilitas Umum</option>
+          <option value="Lingkungan">Lingkungan</option>
+          <option value="Keamanan">Keamanan</option>
+        </select>
 
-module.exports = router;
+        <button onClick={getLaporan}>Terapkan Filter</button>
+        <button onClick={handleReset}>Reset Filter</button>
+      </div>
+
+      <h2>Laporan Terbaru</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Judul</th>
+            <th>Kategori</th>
+            <th>Status</th>
+            <th>Tanggal</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {laporan.length > 0 ? (
+            laporan.map((item) => (
+              <tr key={item.id}>
+                <td>{item.id}</td>
+                <td>{item.judul}</td>
+                <td>{item.kategori}</td>
+                <td>{item.status}</td>
+                <td>{item.tanggal}</td>
+                <td>
+                  <button>Detail</button>
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="6">Tidak ada data laporan</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default Dashboard;
