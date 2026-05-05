@@ -53,14 +53,30 @@ const insertPenugasan = async (data) => {
 };
 
 const updateStatusLaporan = async (idLaporan, statusLaporan) => {
-  const query = `
-    UPDATE laporan
-    SET status_laporan = ?, updated_at = NOW()
-    WHERE id_laporan = ?
-  `;
+  const connection = await db.getConnection();
+  try {
+    await connection.beginTransaction();
 
-  const [result] = await db.query(query, [statusLaporan, idLaporan]);
-  return result;
+    // 1. Update status di tabel laporan
+    await connection.query(
+      `UPDATE laporan SET status_laporan = ?, updated_at = NOW() WHERE id_laporan = ?`,
+      [statusLaporan, idLaporan]
+    );
+
+    // 2. Update status di tabel penugasan (jika ada)
+    await connection.query(
+      `UPDATE penugasan SET status_penugasan = ? WHERE id_laporan = ?`,
+      [statusLaporan, idLaporan]
+    );
+
+    await connection.commit();
+    return true;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 };
 
 const getDashboardStats = async () => {
