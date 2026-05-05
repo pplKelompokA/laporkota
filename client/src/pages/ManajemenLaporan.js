@@ -48,6 +48,12 @@ const ManajemenLaporan = () => {
     useEffect(() => { fetchLaporan(); }, [filters]);
 
     const handleVerifikasi = async (idLaporan, statusBaru) => {
+        // Tambahan: konfirmasi sebelum aksi
+        const konfirmasi = window.confirm(
+            `Tandai laporan ini sebagai "${statusBaru}"?`
+        );
+        if (!konfirmasi) return;
+
         setActionLoading(idLaporan);
         try {
             await laporanAPI.updateStatus(idLaporan, statusBaru);
