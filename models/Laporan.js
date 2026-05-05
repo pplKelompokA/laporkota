@@ -6,28 +6,23 @@ const LaporanModel = {
         let query = "SELECT * FROM laporan WHERE 1=1";
         const params = [];
 
-        // Filter berdasarkan search (judul)
         if (filters.search) {
             query += " AND judul LIKE ?";
             params.push(`%${filters.search}%`);
         }
 
-        // Filter berdasarkan status
         if (filters.status && filters.status !== 'semua') {
             query += " AND status = ?";
             params.push(filters.status);
         }
 
-        // Filter berdasarkan kategori
         if (filters.kategori && filters.kategori !== 'semua') {
             query += " AND kategori = ?";
             params.push(filters.kategori);
         }
 
-        // Urutkan berdasarkan tanggal terbaru
         query += " ORDER BY tanggal DESC";
 
-        // Pagination
         if (filters.limit) {
             query += " LIMIT ? OFFSET ?";
             params.push(filters.limit, filters.offset || 0);
@@ -75,6 +70,24 @@ const LaporanModel = {
         }
 
         db.query(query, params, callback);
+    },
+
+    // Assign petugas ke laporan
+    assignPetugas: (idLaporan, idPetugas, callback) => {
+        db.query(
+            "UPDATE laporan SET id_petugas = ?, status = 'Diproses' WHERE id = ?",
+            [idPetugas, idLaporan],
+            callback
+        );
+    },
+
+    // Unassign petugas dari laporan
+    unassignPetugas: (idLaporan, callback) => {
+        db.query(
+            "UPDATE laporan SET id_petugas = NULL WHERE id = ?",
+            [idLaporan],
+            callback
+        );
     }
 };
 

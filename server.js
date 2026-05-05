@@ -16,6 +16,9 @@ const db = mysql.createConnection({
 const petugasRoutes = require("./routes/petugasRoutes");
 app.use("/petugas", petugasRoutes);
 
+const assignRoutes = require("./routes/assignRoutes");
+app.use("/laporan", assignRoutes);
+
 db.connect((err) => {
     if (err) { console.log("Database gagal connect:", err); return; }
     console.log("Database berhasil connect");
