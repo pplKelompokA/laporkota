@@ -21,31 +21,42 @@ const UserDashboard = () => {
     if (locationStatus === 'granted') setShowBanner(false);
   }, [locationStatus]);
 
+  // ── 1. Fetch Data Realtime (Polling setiap 5 detik) ──
   useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const res  = await fetch('/api/laporan/stats');
-        const data = await res.json();
-        setStats(data);
-      } catch (err) {
-        console.error('Gagal fetch stats:', err.message);
-      }
-    };
-    fetchStats();
-  }, []);
+    let isMounted = true;
 
-  useEffect(() => {
-    const fetchLaporan = async () => {
+    const fetchData = async () => {
       try {
-        const res  = await fetch('/api/laporan');
-        const data = await res.json();
-        // Ambil semua, nanti di-sort & slice di render
-        setLaporanList(data);
+        // Ambil Data Stats
+        const statRes = await fetch('http://localhost:5000/api/laporan/stats');
+        if (statRes.ok) {
+          const statData = await statRes.json();
+          if (isMounted) setStats(statData);
+        }
+
+        // Ambil Data Laporan (untuk List 3 Teratas)
+        const lapRes = await fetch('http://localhost:5000/api/laporan');
+        if (lapRes.ok) {
+          const lapData = await lapRes.json();
+          if (isMounted) setLaporanList(lapData);
+        }
       } catch (err) {
-        console.error('Gagal fetch laporan:', err.message);
+        console.error('Gagal fetch realtime di dashboard:', err.message);
       }
     };
-    fetchLaporan();
+
+    // Eksekusi pertama kali
+    fetchData();
+
+    // Buat interval realtime
+    const intervalId = setInterval(() => {
+      fetchData();
+    }, 5000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+    };
   }, []);
 
   // Handle tombol sort
@@ -123,12 +134,10 @@ const UserDashboard = () => {
           </h2>
 
           {/* Sort Toggle */}
-          <div className="dashboard-sort-bar">
+          <div className="dashboard-sort-bar" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <button
               className={`sort-btn${sortBy === 'tanggal' ? ' active' : ''}`}
               onClick={handleSortTanggal}
-              data-testid="sort-btn-tanggal"
-              aria-pressed={sortBy === 'tanggal'}
             >
               <Clock size={13} />
               Terbaru
@@ -136,15 +145,25 @@ const UserDashboard = () => {
             <button
               className={`sort-btn${sortBy === 'jarak' ? ' active' : ''}`}
               onClick={handleSortJarak}
-              data-testid="sort-btn-jarak"
-              aria-pressed={sortBy === 'jarak'}
             >
               <Navigation size={13} />
               Terdekat
-              {sortBy === 'jarak' && locationStatus === 'granted' && (
-                <span style={{ fontSize: '10px', opacity: 0.8 }}>✓</span>
-              )}
             </button>
+
+            {/* Tanda untuk membatalkan pelacakan jarak */}
+            {sortBy === 'jarak' && (
+              <button 
+                onClick={handleSortTanggal}
+                style={{ 
+                  background: '#ffebee', color: '#e74c3c', border: '1px solid #ffcdd2', 
+                  borderRadius: '20px', padding: '6px 12px', fontSize: '12px', 
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', 
+                  fontWeight: '600', marginLeft: 'auto' 
+                }}
+              >
+                <XCircle size={14} /> Matikan Lokasi
+              </button>
+            )}
           </div>
         </div>
 
@@ -166,11 +185,17 @@ const UserDashboard = () => {
               ? haversineDistance(coords.lat, coords.lon, parseFloat(laporan.latitude), parseFloat(laporan.longitude))
               : null;
             return (
-              <LaporanCard
-                key={laporan.id_laporan}
-                laporan={laporan}
-                distance={distance}
-              />
+              /* ── 2. Link ke Halaman Detail ── */
+              <Link 
+                to={`/laporan/${laporan.id_laporan}`} 
+                key={laporan.id_laporan} 
+                style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+              >
+                <LaporanCard
+                  laporan={laporan}
+                  distance={distance}
+                />
+              </Link>
             );
           })}
         </div>

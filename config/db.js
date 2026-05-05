@@ -21,4 +21,5 @@ db.getConnection()
         console.error("Database gagal connect:", err.message);
     });
 
+
 module.exports = db;
