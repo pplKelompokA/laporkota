@@ -1,18 +1,30 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, ChevronDown, User, Settings, LogOut, MapPin } from 'lucide-react';
+import { Search, ChevronDown, User, Settings, LogOut, Mail } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import './TopBar.css';
 
-// Dummy user data
-const dummyUser = {
-  name: 'Budi Santoso',
-  role: 'Warga',
-  initials: 'BS',
-  wa: '08123456789',
+// Ambil inisial dari nama (misal "Budi Santoso" → "BS")
+const getInitials = (nama = '') => {
+  return nama
+    .split(' ')
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('');
 };
 
 const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
+  const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+
+  // Baca user dari localStorage (disimpan saat login)
+  const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+  const currentUser = {
+    nama:     storedUser.nama     || 'Pengguna',
+    role:     storedUser.role     || 'Warga',
+    email:    storedUser.email    || '',
+    initials: getInitials(storedUser.nama || 'P'),
+  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -24,6 +36,12 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    navigate('/login');
+  };
 
   return (
     <div className="topbar">
@@ -57,11 +75,11 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
             aria-label="Menu profil"
           >
             <div className="avatar-circle">
-              <span className="avatar-initials">{dummyUser.initials}</span>
+              <span className="avatar-initials">{currentUser.initials}</span>
             </div>
             <div className="profile-info">
-              <span className="profile-name">{dummyUser.name}</span>
-              <span className="profile-role">{dummyUser.role}</span>
+              <span className="profile-name">{currentUser.nama}</span>
+              <span className="profile-role">{currentUser.role}</span>
             </div>
             <ChevronDown
               size={16}
@@ -75,12 +93,12 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
               {/* User Info Header */}
               <div className="dropdown-user-info">
                 <div className="dropdown-avatar">
-                  <span>{dummyUser.initials}</span>
+                  <span>{currentUser.initials}</span>
                 </div>
                 <div>
-                  <p className="dropdown-name">{dummyUser.name}</p>
+                  <p className="dropdown-name">{currentUser.nama}</p>
                   <p className="dropdown-wa">
-                    <MapPin size={11} /> {dummyUser.wa}
+                    <Mail size={11} /> {currentUser.email || '-'}
                   </p>
                 </div>
               </div>
@@ -99,7 +117,7 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
 
               <div className="dropdown-divider" />
 
-              <button className="dropdown-item danger" id="dropdown-logout">
+              <button className="dropdown-item danger" id="dropdown-logout" onClick={handleLogout}>
                 <LogOut size={15} />
                 <span>Keluar</span>
               </button>
