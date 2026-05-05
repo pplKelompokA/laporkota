@@ -12,6 +12,7 @@ import {
   Users,
   ClipboardList,
   CheckCircle,
+  CheckCircle2,
   Clock,
   XCircle,
   TrendingUp,
@@ -215,6 +216,22 @@ export default function PetugasDashboard({ user, onLogout }) {
     }
   };
 
+  const handleSelesaikanTugas = async (id, e) => {
+    e.stopPropagation();
+    // Update lokal dulu (API akan disambungkan di subtask berikutnya)
+    setReportsData((prev) =>
+      prev.map((report) =>
+        report.id === id ? { ...report, status: "selesai" } : report
+      )
+    );
+    setStatsData((prev) => ({
+      ...prev,
+      dikerjakan: Math.max(0, parseInt(prev.dikerjakan) - 1).toString(),
+      selesai: (parseInt(prev.selesai) + 1).toString(),
+    }));
+    showToast("Status laporan berhasil diubah ke Selesai!", "success");
+  };
+
   const filteredReports = reportsData.filter((r) => {
     const matchStatus = activeFilter === "Semua" || r.status === activeFilter.toLowerCase();
     const matchSearch =
@@ -414,6 +431,11 @@ export default function PetugasDashboard({ user, onLogout }) {
                         {report.status === "pending" && (
                           <button className="take-task-btn" onClick={(e) => handleAmbilTugas(report.id, e)}>
                             <Briefcase size={13} /> Ambil Tugas
+                          </button>
+                        )}
+                        {report.status === "proses" && report.petugas === petugasName && (
+                          <button className="selesai-btn" onClick={(e) => handleSelesaikanTugas(report.id, e)}>
+                            <CheckCircle2 size={13} /> Selesaikan
                           </button>
                         )}
                         <button className="detail-btn">
