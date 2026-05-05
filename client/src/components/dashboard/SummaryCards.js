@@ -17,14 +17,21 @@ const SummaryCards = ({ data }) => {
             value: data.summary.pending,
             icon: "⏳",
             color: "warning",
-            description: "Laporan menunggu verifikasi"
+            description: "Menunggu verifikasi"
         },
         {
-            title: "Diproses",
-            value: data.summary.processed,
-            icon: "⚙️",
-            color: "info",
-            description: "Laporan sedang diproses"
+            title: "Valid",
+            value: data.summary.valid,
+            icon: "✅",
+            color: "success",
+            description: "Laporan valid"
+        },
+        {
+            title: "Invalid",
+            value: data.summary.invalid,
+            icon: "❌",
+            color: "danger",
+            description: "Laporan tidak valid"
         },
         {
             title: "Selesai",
@@ -32,13 +39,6 @@ const SummaryCards = ({ data }) => {
             icon: "🎉",
             color: "secondary",
             description: "Laporan selesai diproses"
-        },
-        {
-            title: "Ditolak",
-            value: data.summary.rejected,
-            icon: "❌",
-            color: "danger",
-            description: "Laporan ditolak"
         }
     ];
 
@@ -61,7 +61,6 @@ const SummaryCards = ({ data }) => {
                 ))}
             </div>
 
-            {/* Quick Stats */}
             <div className="quick-stats">
                 <div className="stat-item">
                     <span className="stat-label">Completion Rate:</span>

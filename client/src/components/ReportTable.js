@@ -1,6 +1,6 @@
 import React from "react";
 
-const ReportTable = ({ data = [], loading, onStatusUpdate, onViewDetail }) => {
+const ReportTable = ({ data = [], loading, onViewDetail }) => {
     const getJudul = (item) => {
         return item.judul || item.judul_laporan || item.title || "-";
     };
@@ -31,24 +31,17 @@ const ReportTable = ({ data = [], loading, onStatusUpdate, onViewDetail }) => {
 
     const getStatusClass = (status) => {
         const s = status.toLowerCase();
-
-        if (s.includes("menunggu") || s.includes("pending")) {
-            return "status-badge status-menunggu";
-        }
-
-        if (s.includes("diproses") || s.includes("proses")) {
-            return "status-badge status-diproses";
-        }
-
-        if (s.includes("selesai") || s.includes("valid")) {
-            return "status-badge status-selesai";
-        }
-
-        if (s.includes("ditolak") || s.includes("invalid")) {
-            return "status-badge status-ditolak";
-        }
-
+        if (s.includes("menunggu") || s.includes("pending")) return "status-badge status-menunggu";
+        if (s.includes("diproses") || s.includes("proses"))  return "status-badge status-diproses";
+        if (s.includes("selesai"))                            return "status-badge status-selesai";
+        if (s === "valid")                                    return "status-badge status-valid";
+        if (s.includes("ditolak") || s.includes("invalid"))  return "status-badge status-invalid";
         return "status-badge";
+    };
+
+    const getStatusLabel = (status) => {
+        if (status.toLowerCase() === "ditolak") return "Invalid";
+        return status;
     };
 
     if (loading) {
@@ -68,13 +61,11 @@ const ReportTable = ({ data = [], loading, onStatusUpdate, onViewDetail }) => {
                         <th>Aksi</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     {data.length > 0 ? (
                         data.map((item) => {
                             const id = item.id_laporan || item.id;
                             const status = getStatus(item);
-
                             return (
                                 <tr key={id}>
                                     <td>{id}</td>
@@ -82,7 +73,7 @@ const ReportTable = ({ data = [], loading, onStatusUpdate, onViewDetail }) => {
                                     <td>{getKategori(item)}</td>
                                     <td>
                                         <span className={getStatusClass(status)}>
-                                            {status}
+                                            {getStatusLabel(status)}
                                         </span>
                                     </td>
                                     <td>{getTanggal(item)}</td>
@@ -93,13 +84,6 @@ const ReportTable = ({ data = [], loading, onStatusUpdate, onViewDetail }) => {
                                                 onClick={() => onViewDetail(id)}
                                             >
                                                 Detail
-                                            </button>
-
-                                            <button
-                                                className="btn-update"
-                                                onClick={() => onStatusUpdate(id)}
-                                            >
-                                                Verifikasi
                                             </button>
                                         </div>
                                     </td>
