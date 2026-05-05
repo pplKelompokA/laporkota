@@ -3,10 +3,7 @@ import PetugasDashboard from "./pages/petugas/PetugasDashboard";
 import LoginAdminPetugas from "./pages/auth/LoginAdminPetugas";
 
 function App() {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem("petugas");
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [user, setUser] = useState(null);
 
   const handleLogin = (userData) => {
     setUser(userData);
