@@ -83,7 +83,7 @@ const getDashboardStats = async () => {
   const query = `
     SELECT
       COUNT(*) AS total_tugas,
-      SUM(CASE WHEN status_laporan = 'todo' THEN 1 ELSE 0 END) AS belum_diambil,
+      SUM(CASE WHEN status_laporan = 'pending' THEN 1 ELSE 0 END) AS belum_diambil,
       SUM(CASE WHEN status_laporan = 'in_progress' THEN 1 ELSE 0 END) AS dikerjakan,
       SUM(CASE WHEN status_laporan = 'selesai' THEN 1 ELSE 0 END) AS selesai
     FROM laporan
