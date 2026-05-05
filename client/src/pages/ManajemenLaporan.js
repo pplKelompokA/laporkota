@@ -7,6 +7,7 @@ const ManajemenLaporan = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [actionLoading, setActionLoading] = useState(null);
+    const [kategoriError, setKategoriError] = useState(false); // Tambahan
 
     const [filters, setFilters] = useState({
         search: "",
@@ -39,8 +40,10 @@ const ManajemenLaporan = () => {
             const res = await fetch("http://localhost:5000/laporan/options/kategori");
             const data = await res.json();
             setKategoriOptions(data.data || []);
+            setKategoriError(false); // reset kalau berhasil
         } catch (err) {
-            console.error("Error fetching options:", err);
+            // Ganti console.error dengan state, lebih proper
+            setKategoriError(true);
         }
     };
 
@@ -48,7 +51,6 @@ const ManajemenLaporan = () => {
     useEffect(() => { fetchLaporan(); }, [filters]);
 
     const handleVerifikasi = async (idLaporan, statusBaru) => {
-        // Tambahan: konfirmasi sebelum aksi
         const konfirmasi = window.confirm(
             `Tandai laporan ini sebagai "${statusBaru}"?`
         );
@@ -126,9 +128,14 @@ const ManajemenLaporan = () => {
                         <label>📁 Kategori</label>
                         <select name="kategori" value={filters.kategori} onChange={handleFilterChange} className="filter-select">
                             <option value="semua">Semua Kategori</option>
-                            {kategoriOptions.map(kat => (
-                                <option key={kat} value={kat}>{kat}</option>
-                            ))}
+                            {/* Tambahan: info kalau kategori gagal dimuat */}
+                            {kategoriError ? (
+                                <option disabled>Gagal memuat kategori</option>
+                            ) : (
+                                kategoriOptions.map(kat => (
+                                    <option key={kat} value={kat}>{kat}</option>
+                                ))
+                            )}
                         </select>
                     </div>
                     <div className="filter-actions">
