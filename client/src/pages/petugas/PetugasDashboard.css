@@ -787,7 +787,7 @@ body {
 }
 
 .take-task-btn {
-  background: var(--success);
+  background: linear-gradient(135deg, #d97706, #f59e0b);
   color: white;
   border: none;
   padding: 7px 14px;
@@ -804,12 +804,12 @@ body {
 
 .take-task-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
-  background: #059669;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+  background: #b45309;
 }
 
 .selesai-btn {
-  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  background: linear-gradient(135deg, #059669, #10b981);
   color: white;
   border: none;
   padding: 7px 14px;
@@ -826,8 +826,8 @@ body {
 
 .selesai-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
-  background: #0369a1;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+  background: #047857;
 }
 
 .selesai-btn:disabled {
@@ -838,7 +838,7 @@ body {
 }
 
 .detail-btn {
-  background: linear-gradient(135deg, var(--primary), var(--accent));
+  background: linear-gradient(135deg, #2e7d9e, #3d9ab8);
   color: white;
   border: none;
   padding: 7px 14px;
@@ -855,7 +855,8 @@ body {
 
 .detail-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(14, 127, 194, 0.35);
+  box-shadow: 0 4px 12px rgba(45, 125, 158, 0.4);
+  background: #1f6a87;
 }
 
 /* Empty State */
