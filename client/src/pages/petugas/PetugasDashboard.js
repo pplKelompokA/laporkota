@@ -119,6 +119,7 @@ export default function PetugasDashboard({ user, onLogout }) {
     belum_diambil: "0",
   });
   const [toast, setToast] = useState({ show: false, message: "", type: "" });
+  const [loadingSelesai, setLoadingSelesai] = useState(null); // menyimpan id laporan yang sedang diproses
 
   const showToast = (message, type = "success") => {
     setToast({ show: true, message, type });
@@ -218,6 +219,7 @@ export default function PetugasDashboard({ user, onLogout }) {
 
   const handleSelesaikanTugas = async (id, e) => {
     e.stopPropagation();
+    setLoadingSelesai(id);
     try {
       const response = await fetch(`http://localhost:5000/api/laporan/${id}/status`, {
         method: "PUT",
@@ -245,6 +247,8 @@ export default function PetugasDashboard({ user, onLogout }) {
     } catch (error) {
       console.error("Error selesaikan tugas:", error);
       showToast("Terjadi kesalahan koneksi server.", "error");
+    } finally {
+      setLoadingSelesai(null);
     }
   };
 
@@ -450,8 +454,13 @@ export default function PetugasDashboard({ user, onLogout }) {
                           </button>
                         )}
                         {report.status === "proses" && report.petugas === petugasName && (
-                          <button className="selesai-btn" onClick={(e) => handleSelesaikanTugas(report.id, e)}>
-                            <CheckCircle2 size={13} /> Selesaikan
+                          <button
+                            className="selesai-btn"
+                            onClick={(e) => handleSelesaikanTugas(report.id, e)}
+                            disabled={loadingSelesai === report.id}
+                          >
+                            <CheckCircle2 size={13} />
+                            {loadingSelesai === report.id ? "Menyimpan..." : "Selesaikan"}
                           </button>
                         )}
                         <button className="detail-btn">

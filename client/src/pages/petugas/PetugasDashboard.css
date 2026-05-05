@@ -830,6 +830,13 @@ body {
   background: #0369a1;
 }
 
+.selesai-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
 .detail-btn {
   background: linear-gradient(135deg, var(--primary), var(--accent));
   color: white;
