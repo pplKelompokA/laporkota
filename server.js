@@ -1,13 +1,18 @@
+require('dotenv').config();
 const express = require("express");
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require("path");
 const cors = require("cors");
-const jwt = require('jsonwebtoken'); // ← TAMBAHKAN INI (WAJIB)
-require("dotenv").config();
+const jwt = require('jsonwebtoken');
 
 const app = express();
 const server = http.createServer(app);
+
+// ── Import routes ──────────────────────────────────────────
+const authRoutes = require('./routes/authRoutes');
+const laporanRoutes = require("./routes/laporan");
+const notificationRoutes = require('./routes/notifikasi');
 
 // ── Middleware ─────────────────────────────────────────────
 app.use(cors({
@@ -34,14 +39,8 @@ const userSocketMap = {};
 // Middleware Socket.io untuk Auth
 io.use((socket, next) => {
   const token = socket.handshake.auth?.token;
-  socket.user = { 
-    id_user: 'USR-001', 
-    role: 'admin' 
-  };
-  next();
-  // TIPS: Kalau kamu belum buat sistem Login, sementara bagian ini bisa di-comment 
-  // agar socket bisa konek tanpa token.
-  // if (!token) return next(new Error('Authentication error: token diperlukan'));
+  
+  if (!token) return next(new Error('Authentication error: token diperlukan'));
 
   // try {
   //   const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -72,16 +71,14 @@ module.exports.io = io;
 module.exports.userSocketMap = userSocketMap;
 
 // ── Routes ─────────────────────────────────────────────────
-const laporanRoutes = require("./routes/laporan");
-const notificationRoutes = require('./routes/notifikasi');
-
+app.use('/api/auth', authRoutes);
 app.use("/api/laporan", laporanRoutes);
 app.use('/api/notifications', notificationRoutes);
 
 // ── Serve Static Files ─────────────────────────────────────
 app.use(express.static(path.join(__dirname, "client/build")));
 
-app.use((req, res) => {
+app.get(/^.*$/, (req, res) => {
     res.sendFile(path.join(__dirname, "client/build", "index.html"), (err) => {
         if (err) {
             res.status(500).send("Server Backend jalan, tapi folder build React belum ada. Jika sedang development, pastikan membuka port 3000 (Vite/React Server) bukan port 5000.");
