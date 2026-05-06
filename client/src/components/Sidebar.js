@@ -8,6 +8,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     const menuItems = [
         { id: "dashboard", label: "Dashboard", path: "/dashboard", icon: "📊" },
         { id: "manajemen-laporan", label: "Manajemen", path: "/manajemen-laporan", icon: "📋" },
+        { id: "manajemen-petugas", label: "Petugas", path: "/manajemen-petugas", icon: "👤" },
         { id: "admin-dashboard", label: "Statistik", path: "/admin-dashboard", icon: "📈" },
     ];
 

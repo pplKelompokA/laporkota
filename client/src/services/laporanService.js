@@ -16,13 +16,15 @@ export const laporanAPI = {
         if (filters.search) params.append("search", filters.search);
         if (filters.limit) params.append("limit", filters.limit);
         if (filters.offset) params.append("offset", filters.offset);
-        
+
         return api.get(`/laporan?${params.toString()}`);
     },
     getById: (id) => api.get(`/laporan/${id}`),
     create: (data) => api.post("/laporan", data),
     update: (id, data) => api.put(`/laporan/${id}`, data),
-    updateStatus: (id, status) => api.patch(`/laporan/${id}/status`, { status })
+    updateStatus: (id, status) => api.patch(`/laporan/${id}/status`, { status }),
+    assignPetugas: (id, idPetugas) => api.put(`/laporan/${id}/assign`, { id_petugas: idPetugas }),
+    unassignPetugas: (id) => api.put(`/laporan/${id}/unassign`, {})
 };
 
 // Kategori API calls

@@ -180,6 +180,80 @@
 
 .status-final { color: #cbd5e1; font-size: 1rem; }
 
+/* Assign Petugas Section */
+.assign-section {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.dropdown-petugas {
+    padding: 0.4rem 0.6rem;
+    border: 1.5px solid #3b82f6;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    background: #fff;
+    color: #1e293b;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.dropdown-petugas:focus {
+    border-color: #1e40af;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+.btn-assign {
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.btn-assign:hover:not(:disabled) { background: #2563eb; }
+.btn-assign:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Assigned Petugas */
+.assigned-petugas {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.badge-assigned {
+    background: #dcfce7;
+    color: #15803d;
+    padding: 0.35rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.btn-change {
+    background: #f59e0b;
+    color: #fff;
+    border: none;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.btn-change:hover:not(:disabled) { background: #d97706; }
+.btn-change:disabled { opacity: 0.5; cursor: not-allowed; }
+
 /* States */
 .loading-state,
 .error-state,

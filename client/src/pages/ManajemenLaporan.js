@@ -7,7 +7,10 @@ const ManajemenLaporan = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [actionLoading, setActionLoading] = useState(null);
-    const [kategoriError, setKategoriError] = useState(false); // Tambahan
+    const [kategoriError, setKategoriError] = useState(false);
+    const [petugas, setPetugas] = useState([]);
+    const [selectedPetugas, setSelectedPetugas] = useState({});
+    const [assigningId, setAssigningId] = useState(null);
 
     const [filters, setFilters] = useState({
         search: "",
@@ -40,15 +43,32 @@ const ManajemenLaporan = () => {
             const res = await fetch("http://localhost:5000/laporan/options/kategori");
             const data = await res.json();
             setKategoriOptions(data.data || []);
-            setKategoriError(false); // reset kalau berhasil
+            setKategoriError(false);
         } catch (err) {
-            // Ganti console.error dengan state, lebih proper
             setKategoriError(true);
         }
     };
 
-    useEffect(() => { fetchOptions(); }, []);
-    useEffect(() => { fetchLaporan(); }, [filters]);
+    const fetchPetugas = async () => {
+        try {
+            const res = await fetch("http://localhost:5000/petugas");
+            const data = await res.json();
+            // Filter hanya petugas status aktif
+            const aktivPetugas = (data.data || []).filter(p => p.status === "aktif");
+            setPetugas(aktivPetugas);
+        } catch (err) {
+            console.error("Gagal fetch petugas:", err);
+        }
+    };
+
+    useEffect(() => {
+        fetchOptions();
+        fetchPetugas();
+    }, []);
+
+    useEffect(() => {
+        fetchLaporan();
+    }, [filters]);
 
     const handleVerifikasi = async (idLaporan, statusBaru) => {
         const konfirmasi = window.confirm(
@@ -65,6 +85,60 @@ const ManajemenLaporan = () => {
         } finally {
             setActionLoading(null);
         }
+    };
+
+    const handleAssign = async (idLaporan) => {
+        const idPetugasSelected = selectedPetugas[idLaporan];
+        if (!idPetugasSelected) {
+            alert("Pilih petugas terlebih dahulu");
+            return;
+        }
+
+        const konfirmasi = window.confirm("Assign laporan ke petugas ini?");
+        if (!konfirmasi) return;
+
+        setAssigningId(idLaporan);
+        try {
+            const res = await fetch(`http://localhost:5000/laporan/${idLaporan}/assign`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id_petugas: idPetugasSelected })
+            });
+
+            if (!res.ok) throw new Error("Gagal assign petugas");
+
+            await fetchLaporan();
+            setSelectedPetugas(prev => ({ ...prev, [idLaporan]: "" }));
+        } catch (err) {
+            alert("Gagal: " + (err.message || "Terjadi kesalahan"));
+        } finally {
+            setAssigningId(null);
+        }
+    };
+
+    const handleUnassign = async (idLaporan) => {
+        const konfirmasi = window.confirm("Hapus assign petugas dari laporan ini?");
+        if (!konfirmasi) return;
+
+        setAssigningId(idLaporan);
+        try {
+            const res = await fetch(`http://localhost:5000/laporan/${idLaporan}/unassign`, {
+                method: "PUT"
+            });
+
+            if (!res.ok) throw new Error("Gagal hapus assign");
+
+            await fetchLaporan();
+        } catch (err) {
+            alert("Gagal: " + (err.message || "Terjadi kesalahan"));
+        } finally {
+            setAssigningId(null);
+        }
+    };
+
+    const getPetugasName = (idPetugas) => {
+        const pet = petugas.find(p => p.id_petugas === idPetugas);
+        return pet ? pet.nama : "Unknown";
     };
 
     const handleFilterChange = (e) => {
@@ -85,11 +159,11 @@ const ManajemenLaporan = () => {
     const getStatusClass = (status) => {
         switch (status) {
             case "Menunggu": return "badge-warning";
-            case "Valid":    return "badge-success";
-            case "Invalid":  return "badge-danger";
+            case "Valid": return "badge-success";
+            case "Invalid": return "badge-danger";
             case "Diproses": return "badge-info";
-            case "Selesai":  return "badge-purple";
-            default:         return "badge-secondary";
+            case "Selesai": return "badge-purple";
+            default: return "badge-secondary";
         }
     };
 
@@ -97,7 +171,7 @@ const ManajemenLaporan = () => {
         <div className="manajemen-laporan">
             <div className="laporan-header">
                 <h1>Panel Manajemen Laporan</h1>
-                <p>Verifikasi antrean laporan yang masuk dengan menandai Valid atau Invalid.</p>
+                <p>Verifikasi antrean laporan dan assign ke petugas.</p>
             </div>
 
             <div className="filter-section">
@@ -128,7 +202,6 @@ const ManajemenLaporan = () => {
                         <label>📁 Kategori</label>
                         <select name="kategori" value={filters.kategori} onChange={handleFilterChange} className="filter-select">
                             <option value="semua">Semua Kategori</option>
-                            {/* Tambahan: info kalau kategori gagal dimuat */}
                             {kategoriError ? (
                                 <option disabled>Gagal memuat kategori</option>
                             ) : (
@@ -176,7 +249,9 @@ const ManajemenLaporan = () => {
                                     <tr key={lap.id_laporan} className="table-row">
                                         <td data-label="ID"><span className="table-id">#{lap.id_laporan}</span></td>
                                         <td data-label="Judul"><span className="table-title">{lap.judul}</span></td>
-                                        <td data-label="Kategori"><span className="badge badge-secondary">{lap.kategori}</span></td>
+                                        <td data-label="Kategori">
+                                            <span className="badge badge-info">{lap.kategori}</span>
+                                        </td>
                                         <td data-label="Status">
                                             <span className={`badge ${getStatusClass(lap.status_laporan)}`}>
                                                 {lap.status_laporan}
@@ -184,26 +259,72 @@ const ManajemenLaporan = () => {
                                         </td>
                                         <td data-label="Tanggal"><span className="table-date">{formatDate(lap.tanggal)}</span></td>
                                         <td data-label="Aksi">
-                                            {lap.status_laporan === "Menunggu" ? (
-                                                <div className="aksi-buttons">
-                                                    <button
-                                                        className="btn-valid"
-                                                        onClick={() => handleVerifikasi(lap.id_laporan, "Valid")}
-                                                        disabled={actionLoading === lap.id_laporan}
-                                                    >
-                                                        {actionLoading === lap.id_laporan ? "..." : "✓ Valid"}
-                                                    </button>
-                                                    <button
-                                                        className="btn-invalid"
-                                                        onClick={() => handleVerifikasi(lap.id_laporan, "Invalid")}
-                                                        disabled={actionLoading === lap.id_laporan}
-                                                    >
-                                                        {actionLoading === lap.id_laporan ? "..." : "✗ Invalid"}
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <span className="status-final">—</span>
-                                            )}
+                                            <div className="aksi-buttons">
+                                                {lap.status_laporan !== "Valid" && lap.status_laporan !== "Invalid" && (
+                                                    <>
+                                                        <button
+                                                            onClick={() => handleVerifikasi(lap.id_laporan, "Valid")}
+                                                            disabled={actionLoading === lap.id_laporan}
+                                                            className="btn-valid"
+                                                        >
+                                                            ✓ Valid
+                                                        </button>
+                                                        <button
+                                                            onClick={() => handleVerifikasi(lap.id_laporan, "Invalid")}
+                                                            disabled={actionLoading === lap.id_laporan}
+                                                            className="btn-invalid"
+                                                        >
+                                                            ✗ Invalid
+                                                        </button>
+                                                    </>
+                                                )}
+                                                {lap.status_laporan === "Valid" && (
+                                                    <>
+                                                        {lap.id_petugas ? (
+                                                            <div className="assigned-petugas">
+                                                                <span className="badge badge-assigned">
+                                                                    👤 {getPetugasName(lap.id_petugas)}
+                                                                </span>
+                                                                <button
+                                                                    onClick={() => handleUnassign(lap.id_laporan)}
+                                                                    disabled={assigningId === lap.id_laporan}
+                                                                    className="btn-change"
+                                                                >
+                                                                    Ganti
+                                                                </button>
+                                                            </div>
+                                                        ) : (
+                                                            <div className="assign-section">
+                                                                <select
+                                                                    value={selectedPetugas[lap.id_laporan] || ""}
+                                                                    onChange={(e) => setSelectedPetugas(prev => ({
+                                                                        ...prev,
+                                                                        [lap.id_laporan]: e.target.value
+                                                                    }))}
+                                                                    className="dropdown-petugas"
+                                                                >
+                                                                    <option value="">Pilih Petugas...</option>
+                                                                    {petugas.map(pet => (
+                                                                        <option key={pet.id_petugas} value={pet.id_petugas}>
+                                                                            {pet.nama} ({pet.bidang})
+                                                                        </option>
+                                                                    ))}
+                                                                </select>
+                                                                <button
+                                                                    onClick={() => handleAssign(lap.id_laporan)}
+                                                                    disabled={assigningId === lap.id_laporan || !selectedPetugas[lap.id_laporan]}
+                                                                    className="btn-assign"
+                                                                >
+                                                                    Assign
+                                                                </button>
+                                                            </div>
+                                                        )}
+                                                    </>
+                                                )}
+                                                {lap.status_laporan === "Invalid" && (
+                                                    <span className="status-final">❌ Ditolak</span>
+                                                )}
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}
