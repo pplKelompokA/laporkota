@@ -11,11 +11,13 @@ const findAll = async () => {
       l.status_laporan,
       l.tanggal_laporan,
       k.nama_kategori,
+      f.file_path AS foto,
       COUNT(d.id_dukungan) AS jumlah_dukungan
     FROM laporan l
     LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+    LEFT JOIN foto_laporan f ON l.id_laporan = f.id_laporan AND f.jenis_foto = 'bukti_awal'
     LEFT JOIN dukungan_laporan d ON l.id_laporan = d.id_laporan
-    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori
+    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori, f.file_path
     ORDER BY l.tanggal_laporan DESC
   `);
   return rows;
@@ -32,12 +34,14 @@ const findById = async (id) => {
       l.status_laporan,
       l.tanggal_laporan,
       k.nama_kategori,
+      f.file_path AS foto,
       COUNT(d.id_dukungan) AS jumlah_dukungan
     FROM laporan l
     LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+    LEFT JOIN foto_laporan f ON l.id_laporan = f.id_laporan AND f.jenis_foto = 'bukti_awal'
     LEFT JOIN dukungan_laporan d ON l.id_laporan = d.id_laporan
     WHERE l.id_laporan = ?
-    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori
+    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori, f.file_path
   `, [id]);
   return rows[0];
 };
@@ -66,7 +70,7 @@ const findStats = async () => {
       SUM(CASE WHEN status_laporan = 'diproses'  THEN 1 ELSE 0 END)      AS diproses,
       SUM(CASE WHEN status_laporan = 'selesai'   THEN 1 ELSE 0 END)      AS selesai,
       SUM(CASE WHEN status_laporan = 'ditolak'   THEN 1 ELSE 0 END)      AS ditolak,
-      COUNT(*)                                                             AS total
+      COUNT(*)                                                           AS total
     FROM laporan
   `);
   return rows[0];

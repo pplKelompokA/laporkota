@@ -22,6 +22,9 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
+
+
 // ── Socket.io setup ───────────────────────────────────────
 const io = new Server(server, {
     cors: {
@@ -39,13 +42,13 @@ io.use((socket, next) => {
   
   if (!token) return next(new Error('Authentication error: token diperlukan'));
 
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    socket.user = decoded;
-    next();
-  } catch (err) {
-    next(new Error('Authentication error: token tidak valid'));
-  }
+  // try {
+  //   const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  //   socket.user = decoded;
+  //   next();
+  // } catch (err) {
+  //   next(new Error('Authentication error: token tidak valid'));
+  // }
 });
 
 io.on('connection', (socket) => {

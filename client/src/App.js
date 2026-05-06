@@ -1,5 +1,7 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import './App.css';
 
 // ── Context Providers ─────────────────────────────────────
@@ -18,21 +20,35 @@ import 'react-toastify/dist/ReactToastify.css';
 import LoginPage from './pages/LoginPage';
 import UserDashboard from './pages/UserDashboard';
 import LaporanPage from './pages/LaporanPage';
+import NotFoundPage from './pages/NotFoundPage';
+import DetailLaporanPage from './pages/warga/DetailLaporanPage';
 
 // ── Placeholder Pages ─────────────────────────────────────
 const AdminDashboard = () => <div style={{ padding: 40 }}>Admin Dashboard</div>;
 const PetugasDashboard = () => <div style={{ padding: 40 }}>Petugas Dashboard</div>;
 
 const pageTitles = {
-  '/': 'Dashboard',
-  '/laporan': 'Laporan',
+  '/dashboard': 'Dashboard',
+  '/laporan': 'Daftar Laporan',
 };
+
+const KNOWN_ROUTES = ['/', '/dashboard', '/laporan'];
 
 // Layout untuk halaman yang membutuhkan Sidebar dan TopBar
 function MainLayout() {
   const location = useLocation();
-  const pageTitle = pageTitles[location.pathname] || 'Dashboard';
-  const showSearch = !['/laporan', '/'].includes(location.pathname);
+
+  const isDetailPage = location.pathname.startsWith('/laporan/');
+  const isKnownRoute = KNOWN_ROUTES.includes(location.pathname) || isDetailPage;
+  const pageTitle = isDetailPage
+    ? 'Detail Laporan'
+    : (pageTitles[location.pathname] || 'Dashboard');
+  const showSearch = !['/laporan', '/dashboard'].includes(location.pathname);
+
+  // Route tidak dikenal → 404
+  if (!isKnownRoute) {
+    return <NotFoundPage />;
+  }
 
   return (
     <div className="layout-container">
@@ -43,8 +59,10 @@ function MainLayout() {
         <Navbar />
         <div className="page-content">
           <Routes>
-            <Route path="/" element={<UserDashboard />} />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<UserDashboard />} />
             <Route path="/laporan" element={<LaporanPage />} />
+            <Route path="/laporan/:id" element={<DetailLaporanPage />} />
           </Routes>
         </div>
       </div>
