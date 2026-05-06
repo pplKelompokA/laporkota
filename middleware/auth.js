@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 // middleware/auth.js
 // Middleware autentikasi JWT + otorisasi berbasis role (RBAC)
 // Dipakai oleh semua route yang butuh login: admin, petugas, warga
@@ -119,27 +118,8 @@ const authorizeRoles = (...roles) => {
       });
     }
 
-=======
-// Dummy Middleware untuk Bypass Login sementara
-const verifyToken = (req, res, next) => {
-  // Kita pura-pura menganggap user yang sedang login adalah admin (agar lonceng notif jalan)
-  req.user = { 
-    id_user: 'USR-001', 
-    role: 'admin' 
-  };
-  next();
-};
-
-const authorizeRoles = (...roles) => {
-  return (req, res, next) => {
-    // Langsung loloskan saja tanpa cek role untuk tahap testing ini
->>>>>>> ba45b68736c1e4a52902d9e6e5a486dbc7902471
     next();
   };
 };
 
-<<<<<<< HEAD
 module.exports = { verifyToken, authorizeRoles, blacklistToken };
-=======
-module.exports = { verifyToken, authorizeRoles };
->>>>>>> ba45b68736c1e4a52902d9e6e5a486dbc7902471

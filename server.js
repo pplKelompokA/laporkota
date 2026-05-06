@@ -14,11 +14,15 @@ const authRoutes = require('./routes/authRoutes');
 const laporanRoutes = require("./routes/laporan");
 const notificationRoutes = require('./routes/notifikasi');
 
+// const userRoutes = require('./routes/userRoutes'); 
+// ↑ TAMBAHAN (opsional jika ada manajemen user)
+
 // ── Middleware ─────────────────────────────────────────────
 app.use(cors({
     origin: process.env.CLIENT_URL || 'http://localhost:3000',
     credentials: true,
 }));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -42,17 +46,27 @@ io.use((socket, next) => {
   
   if (!token) return next(new Error('Authentication error: token diperlukan'));
 
-  // try {
-  //   const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  //   socket.user = decoded;
-  //   next();
-  // } catch (err) {
-  //   next(new Error('Authentication error: token tidak valid'));
-  // }
+  // ↓ TAMBAHAN: aktifkan kembali verifikasi JWT
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    socket.user = decoded; // simpan data user ke socket
+    next();
+  } catch (err) {
+    next(new Error('Authentication error: token tidak valid'));
+  }
 });
 
 io.on('connection', (socket) => {
+
+  // ↓ TAMBAHAN: keamanan jika user tidak terbaca
+  if (!socket.user) {
+    console.log("Socket ditolak karena user tidak terautentikasi");
+    socket.disconnect();
+    return;
+  }
+
   const { id_user, role } = socket.user;
+
   userSocketMap[id_user] = socket.id;
 
   if (role === 'admin' || role === 'petugas') {
@@ -61,8 +75,12 @@ io.on('connection', (socket) => {
     console.log(`Staff ${id_user} (${role}) terhubung ke socket.`);
   }
 
+  // ↓ TAMBAHAN: room personal untuk semua user
+  socket.join(`user_${id_user}`);
+
   socket.on('disconnect', () => {
     delete userSocketMap[id_user];
+    console.log(`User ${id_user} disconnect dari socket.`);
   });
 });
 
@@ -74,6 +92,9 @@ module.exports.userSocketMap = userSocketMap;
 app.use('/api/auth', authRoutes);
 app.use("/api/laporan", laporanRoutes);
 app.use('/api/notifications', notificationRoutes);
+
+// app.use('/api/users', userRoutes);
+// ↑ TAMBAHAN jika route user ada
 
 // ── Serve Static Files ─────────────────────────────────────
 app.use(express.static(path.join(__dirname, "client/build")));
