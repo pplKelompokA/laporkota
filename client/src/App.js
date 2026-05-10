@@ -13,8 +13,6 @@ import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 
 // ── Pages ─────────────────────────────────────────────────
 import LoginPage from './pages/LoginPage';
@@ -23,9 +21,11 @@ import LaporanPage from './pages/LaporanPage';
 import NotFoundPage from './pages/NotFoundPage';
 import DetailLaporanPage from './pages/warga/DetailLaporanPage';
 
+// ── Petugas Pages ─────────────────────────────────────────
+import PetugasDashboardPage from './pages/petugas/PetugasDashboard';
+
 // ── Placeholder Pages ─────────────────────────────────────
 const AdminDashboard = () => <div style={{ padding: 40 }}>Admin Dashboard</div>;
-const PetugasDashboard = () => <div style={{ padding: 40 }}>Petugas Dashboard</div>;
 
 const pageTitles = {
   '/dashboard': 'Dashboard',
@@ -55,7 +55,6 @@ function MainLayout() {
       <Sidebar />
       <div className="main-content">
         <TopBar pageTitle={pageTitle} showSearch={showSearch} />
-        {/* Opsional: Tampilkan Navbar notifikasi di sini atau gabungkan ke TopBar nantinya */}
         <Navbar />
         <div className="page-content">
           <Routes>
@@ -75,7 +74,6 @@ export default function App() {
     <Router>
       <AuthProvider>
         <NotificationProvider>
-          {/* Toast Container dipasang di luar Routes agar selalu muncul */}
           <ToastContainer position="top-right" newestOnTop />
           <Routes>
             {/* ── Halaman publik ─────────────────────────── */}
@@ -84,24 +82,21 @@ export default function App() {
             {/* ── Halaman Admin (hanya role 'admin') ─────── */}
             <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
-              {/* Tambahkan route admin lain di sini */}
             </Route>
 
             {/* ── Halaman Petugas (hanya role 'petugas') ─── */}
             <Route element={<ProtectedRoute allowedRoles={['petugas']} />}>
-              <Route path="/petugas/dashboard" element={<PetugasDashboard />} />
-              {/* Tambahkan route petugas lain di sini */}
+              <Route path="/petugas/dashboard" element={<PetugasDashboardPage />} />
             </Route>
 
             {/* ── Halaman Warga / Halaman yang butuh Layout ─ */}
-            {/* Note: Jika UserDashboard dan LaporanPage butuh proteksi, bungkus dengan ProtectedRoute di sini */}
-            <Route 
-              path="/*" 
+            <Route
+              path="/*"
               element={
                 <ProtectedRoute>
                   <MainLayout />
                 </ProtectedRoute>
-              } 
+              }
             />
           </Routes>
         </NotificationProvider>

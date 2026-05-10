@@ -42,16 +42,16 @@ const login = async (req, res) => {
       user = await User.findOne({ email });
     }
 
-    console.log('DB USER pw length:', user.password && user.password.length);
-
     if (!user) {
       return res.status(401).json({ success: false, message: 'Email atau password salah.' });
     }
 
-    // Normalize role field (if your DB uses id_role, adapt mapping here if needed)
+    console.log('DB USER pw length:', user.password && user.password.length);
+
+    // Normalize role field
     const role = user.role || user.id_role || null;
 
-    // Optionally enforce only admin/petugas access — comment out if not desired
+    // Enforce only admin/petugas access
     if (!['admin', 'petugas'].includes(role)) {
       return res.status(403).json({ success: false, message: 'Akses ditolak. Portal ini hanya untuk Admin dan Petugas.' });
     }

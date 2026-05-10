@@ -12,6 +12,7 @@ const server = http.createServer(app);
 // ── Import routes ──────────────────────────────────────────
 const authRoutes = require('./routes/authRoutes');
 const laporanRoutes = require("./routes/laporan");
+const petugasRoutes = require("./routes/petugas");
 const notificationRoutes = require('./routes/notifikasi');
 
 // ── Middleware ─────────────────────────────────────────────
@@ -73,6 +74,7 @@ module.exports.userSocketMap = userSocketMap;
 // ── Routes ─────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
 app.use("/api/laporan", laporanRoutes);
+app.use("/api/petugas", petugasRoutes);
 app.use('/api/notifications', notificationRoutes);
 
 // ── Serve Static Files ─────────────────────────────────────
