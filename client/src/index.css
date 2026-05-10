@@ -1,7 +1,16 @@
 :root {
   --primary-blue: #6ca0b6;
-  --primary-blue-dark: #4a8fa6;
+  --primary-blue-dark: #315e73;
   --primary-blue-light: #eaf4f8;
+  --bg-color: #f5f6fa;
+  --text-dark: #333333;
+  --text-muted: #888888;
+  --border-color: #eaedf1;
+  --sidebar-width: 250px;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
@@ -11,6 +20,7 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: #f5f6fa;
 }
 
 code {

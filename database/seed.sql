@@ -1,3 +1,5 @@
+-- SEED DATA
+
 -- 1. Roles
 INSERT IGNORE INTO roles (id_role, nama_role) VALUES
   ('ROLE-01', 'masyarakat'),

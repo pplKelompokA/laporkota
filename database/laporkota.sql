@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
   alamat VARCHAR(255),
   status_akun VARCHAR(20),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (id_role) REFERENCES roles(id_role)
 );
 
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS kategori (
   deskripsi_kategori VARCHAR(255),
   status_kategori VARCHAR(20),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 -- LAPORAN (CORE)
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS laporan (
   tanggal_verifikasi TIMESTAMP NULL,
   tanggal_selesai TIMESTAMP NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (id_user) REFERENCES users(id_user),
   FOREIGN KEY (id_kategori) REFERENCES kategori(id_kategori)
 );
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS komentar (
   id_user VARCHAR(50),
   isi_komentar VARCHAR(255),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (id_laporan) REFERENCES laporan(id_laporan),
   FOREIGN KEY (id_user) REFERENCES users(id_user)
 );
@@ -85,6 +85,23 @@ CREATE TABLE IF NOT EXISTS notifikasi (
   FOREIGN KEY (id_user) REFERENCES users(id_user),
   FOREIGN KEY (id_laporan) REFERENCES laporan(id_laporan)
 );
+
+-- NOTIFICATIONS (extended version with boolean status)
+CREATE TABLE IF NOT EXISTS notifications (
+  id_notifikasi  VARCHAR(50)  PRIMARY KEY,
+  id_user        VARCHAR(50)  NOT NULL,
+  id_laporan     VARCHAR(50)  NULL,
+  judul_notifikasi VARCHAR(100) NOT NULL,
+  pesan          VARCHAR(255) NOT NULL,
+  jenis_notifikasi VARCHAR(50) DEFAULT 'laporan_baru',
+  status_baca    BOOLEAN      DEFAULT FALSE,
+  created_at     TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_user)    REFERENCES users(id_user)    ON DELETE CASCADE,
+  FOREIGN KEY (id_laporan) REFERENCES laporan(id_laporan) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (id_user, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_unread ON notifications (id_user, status_baca);
 
 -- VERIFIKASI LAPORAN
 CREATE TABLE IF NOT EXISTS verifikasi_laporan (
@@ -142,35 +159,3 @@ CREATE TABLE IF NOT EXISTS export_log (
   tanggal_export TIMESTAMP,
   FOREIGN KEY (id_user) REFERENCES users(id_user)
 );
--- 1. Roles
-INSERT INTO roles (id_role, nama_role) VALUES
-  ('ROLE-01', 'masyarakat'),
-  ('ROLE-02', 'petugas'),
-  ('ROLE-03', 'admin')
-ON CONFLICT (id_role) DO NOTHING;
-
--- 2. Users
-INSERT INTO users (id_user, id_role, nama, email, password, no_hp, alamat, status_akun) VALUES
-  ('USR-001', 'ROLE-01', 'Budi Santoso', 'budi@mail.com', 'hashedpassword123', '08123456789', 'Jl. Mawar No.1, Jakarta', 'aktif'),
-  ('USR-002', 'ROLE-01', 'Siti Rahayu', 'siti@mail.com', 'hashedpassword456', '08987654321', 'Jl. Melati No.5, Bandung', 'aktif'),
-  ('USR-PET-001', 'ROLE-02', 'Rafayel Salihin', 'rafayel@mail.com', '123456', '082222222222', 'Jakarta', 'aktif')
-ON CONFLICT (id_user) DO NOTHING;
-
--- 3. Kategori
-INSERT INTO kategori (id_kategori, nama_kategori, deskripsi_kategori, status_kategori) VALUES
-  ('KAT-01', 'Infrastruktur', 'Masalah jalan, jembatan, trotoar', 'aktif'),
-  ('KAT-02', 'Penerangan', 'Masalah lampu jalan dan penerangan umum', 'aktif'),
-  ('KAT-03', 'Kebersihan', 'Masalah sampah dan kebersihan lingkungan', 'aktif'),
-  ('KAT-04', 'Drainase', 'Masalah saluran air dan banjir', 'aktif'),
-  ('KAT-05', 'Fasilitas Umum', 'Masalah taman, halte, dan fasilitas publik', 'aktif')
-ON CONFLICT (id_kategori) DO NOTHING;
-
--- 4. Laporan
-INSERT INTO laporan (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, status_laporan) VALUES
-  ('LAP-001', 'USR-001', 'KAT-01', 'Jalan Berlubang di Jl. Sudirman', 'Jl. Sudirman No. 45, Jakarta Pusat', 'pending'),
-  ('LAP-002', 'USR-002', 'KAT-02', 'Lampu Jalan Mati di Perumahan Griya Asri', 'Perumahan Griya Asri, Blok B-C', 'pending'),
-  ('LAP-003', 'USR-001', 'KAT-03', 'Sampah Menumpuk di TPS Pasar Minggu', 'Pasar Minggu, Jakarta Selatan', 'selesai'),
-  ('LAP-004', 'USR-002', 'KAT-01', 'Pohon Tumbang di Jl. Merdeka', 'Jl. Merdeka No. 10', 'pending'),
-  ('LAP-005', 'USR-001', 'KAT-04', 'Selokan Mampet Banjir', 'Komp. Bunga Indah', 'pending'),
-  ('LAP-006', 'USR-002', 'KAT-02', 'Tiang Listrik Miring', 'Jl. Pahlawan', 'pending')
-ON CONFLICT (id_laporan) DO NOTHING;

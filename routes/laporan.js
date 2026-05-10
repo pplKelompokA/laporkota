@@ -1,9 +1,23 @@
 const express = require("express");
 const router = express.Router();
-const laporanController = require("../controllers/laporanController");
+const { getStats, getAllLaporan, getLaporanById, createLaporan, ambilTugas, updateStatusLaporan } = require("../controllers/laporanController");
 
-router.get("/", laporanController.getAllLaporan);
-router.post("/:id/ambil", laporanController.ambilTugas);
-router.put("/:id/status", laporanController.updateStatusLaporan);
+// GET /api/laporan/stats - statistik laporan (harus sebelum /:id)
+router.get("/stats", getStats);
+
+// GET /api/laporan - ambil semua laporan
+router.get("/", getAllLaporan);
+
+// POST /:id/ambil - petugas ambil tugas
+router.post("/:id/ambil", ambilTugas);
+
+// PUT /:id/status - petugas update status laporan ke selesai
+router.put("/:id/status", updateStatusLaporan);
+
+// GET /api/laporan/:id - ambil laporan berdasarkan ID
+router.get("/:id", getLaporanById);
+
+// POST /api/laporan - buat laporan baru
+router.post("/", createLaporan);
 
 module.exports = router;
