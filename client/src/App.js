@@ -5,7 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import './App.css';
 
 // ── Context Providers ─────────────────────────────────────
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 
 // ── Components ────────────────────────────────────────────
@@ -37,6 +37,15 @@ const KNOWN_ROUTES = ['/', '/dashboard', '/laporan'];
 // Layout untuk halaman yang membutuhkan Sidebar dan TopBar
 function MainLayout() {
   const location = useLocation();
+  const { user } = useAuth();
+
+  // Redirect petugas/admin ke dashboard masing-masing jika mengakses halaman utama warga
+  if (user?.role === 'petugas' && (location.pathname === '/dashboard' || location.pathname === '/')) {
+    return <Navigate to="/petugas/dashboard" replace />;
+  }
+  if (user?.role === 'admin' && (location.pathname === '/dashboard' || location.pathname === '/')) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
 
   const isDetailPage = location.pathname.startsWith('/laporan/');
   const isKnownRoute = KNOWN_ROUTES.includes(location.pathname) || isDetailPage;
@@ -80,14 +89,24 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
 
             {/* ── Halaman Admin (hanya role 'admin') ─────── */}
-            <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
-              <Route path="/admin/dashboard" element={<AdminDashboard />} />
-            </Route>
+            <Route 
+              path="/admin/dashboard" 
+              element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              } 
+            />
 
             {/* ── Halaman Petugas (hanya role 'petugas') ─── */}
-            <Route element={<ProtectedRoute allowedRoles={['petugas']} />}>
-              <Route path="/petugas/dashboard" element={<PetugasDashboardPage />} />
-            </Route>
+            <Route 
+              path="/petugas/dashboard" 
+              element={
+                <ProtectedRoute allowedRoles={['petugas']}>
+                  <PetugasDashboardPage />
+                </ProtectedRoute>
+              } 
+            />
 
             {/* ── Halaman Warga / Halaman yang butuh Layout ─ */}
             <Route

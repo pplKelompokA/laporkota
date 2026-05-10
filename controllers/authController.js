@@ -1,6 +1,6 @@
 const bcrypt = require('bcrypt');
-const jwt    = require('jsonwebtoken');
-const User   = require('../models/User');
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
 const { blacklistToken } = require('../middleware/Auth');
 
 // Helper: buat JWT (gunakan id_user jika ada, fallback ke _id)
@@ -16,10 +16,10 @@ const signToken = (user) => {
 
 // Helper: format user untuk response (toleran ke nama field berbeda)
 const safeUser = (user) => ({
-  id_user:    user.id_user || user._id || user.id,
-  nama:       user.nama || user.name || null,
-  email:      user.email || null,
-  role:       user.role || user.id_role || null,
+  id_user: user.id_user || user._id || user.id,
+  nama: user.nama || user.name || null,
+  email: user.email || null,
+  role: user.role || user.id_role || null,
   status_akun: user.status_akun || user.status || null,
 });
 
@@ -60,8 +60,22 @@ const login = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Akun Anda dinonaktifkan. Hubungi administrator.' });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
-    console.log('BCRYPT MATCH:', isMatch);
+    // Coba bcrypt compare dulu (untuk password yang sudah di-hash)
+    // Jika gagal / password masih plain text, fallback ke perbandingan langsung
+    let isMatch = false;
+    try {
+      isMatch = await bcrypt.compare(password, user.password);
+    } catch (e) {
+      // bcrypt gagal parse (plain text password), fallback
+      isMatch = false;
+    }
+
+    // Fallback untuk password plain text (seed.sql / development)
+    if (!isMatch) {
+      isMatch = (password === user.password);
+    }
+
+    console.log('PASSWORD MATCH:', isMatch);
 
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Email atau password salah.' });

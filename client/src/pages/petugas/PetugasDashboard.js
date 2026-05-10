@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useAuth } from "../../context/AuthContext";
 import "./PetugasDashboard.css";
 import {
   LayoutDashboard,
@@ -103,7 +104,8 @@ const filterTabs = ["Semua", "Pending", "Proses", "Selesai", "Ditolak"];
 
 const statusLabel = { pending: "Pending", proses: "Diproses", selesai: "Selesai", ditolak: "Ditolak" };
 
-export default function PetugasDashboard({ user, onLogout }) {
+export default function PetugasDashboard() {
+  const { user, logout: onLogout } = useAuth();
   const petugasName = user?.nama || "Petugas";
   const petugasInitials = petugasName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
   const [reportsData, setReportsData] = useState(reports);
@@ -136,10 +138,16 @@ export default function PetugasDashboard({ user, onLogout }) {
   useEffect(() => {
     const fetchReports = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/laporan");
-        const json = await response.json();
-        if (json.success) {
-          const mappedData = json.data.map((item) => ({
+        const [laporanRes, statsRes] = await Promise.all([
+          fetch("http://localhost:5000/api/laporan"),
+          fetch("http://localhost:5000/api/laporan/stats")
+        ]);
+
+        const laporanData = await laporanRes.json();
+        const statsJson = await statsRes.json();
+
+        if (Array.isArray(laporanData)) {
+          const mappedData = laporanData.map((item) => ({
             id: item.id_laporan,
             title: item.judul_laporan,
             description: item.judul_laporan,
@@ -152,14 +160,21 @@ export default function PetugasDashboard({ user, onLogout }) {
                 year: "numeric",
               })
               : "Belum ditentukan",
-            status: item.status_laporan === "in_progress" ? "proses" : item.status_laporan,
+            status: item.status_laporan === "in_progress" ? "proses" : (item.status_laporan === "menunggu" ? "pending" : item.status_laporan),
             petugas: item.nama_petugas,
             likes: Math.floor(Math.random() * 20),
             dislikes: 0,
           }));
           setReportsData(mappedData);
-          if (json.statistik) {
-            setStatsData(json.statistik);
+
+          // Update stats based on the separate API call or manually calculation
+          if (statsJson) {
+            setStatsData({
+              total_tugas: statsJson.total || mappedData.length.toString(),
+              selesai: statsJson.selesai || "0",
+              dikerjakan: statsJson.diproses || "0",
+              belum_diambil: statsJson.menunggu || "0",
+            });
           }
         }
       } catch (error) {
@@ -196,7 +211,7 @@ export default function PetugasDashboard({ user, onLogout }) {
 
       const data = await response.json();
 
-      if (data.success) {
+      if (data.success || response.ok) {
         showToast("Tugas berhasil diambil!", "success");
         setReportsData((prev) =>
           prev.map((report) =>
@@ -205,11 +220,11 @@ export default function PetugasDashboard({ user, onLogout }) {
         );
         setStatsData((prev) => ({
           ...prev,
-          belum_diambil: Math.max(0, parseInt(prev.belum_diambil) - 1).toString(),
-          dikerjakan: (parseInt(prev.dikerjakan) + 1).toString(),
+          belum_diambil: Math.max(0, parseInt(prev.belum_diambil || 0) - 1).toString(),
+          dikerjakan: (parseInt(prev.dikerjakan || 0) + 1).toString(),
         }));
       } else {
-        showToast(data.message, "error");
+        showToast(data.message || "Gagal mengambil tugas", "error");
       }
     } catch (error) {
       console.error("Error ambil tugas:", error);
@@ -224,12 +239,12 @@ export default function PetugasDashboard({ user, onLogout }) {
       const response = await fetch(`http://localhost:5000/api/laporan/${id}/status`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status_baru: "selesai" }),
+        body: JSON.stringify({ status_laporan: "selesai" }), // FIXED param name
       });
 
       const data = await response.json();
 
-      if (data.success) {
+      if (data.success || response.ok) {
         setReportsData((prev) =>
           prev.map((report) =>
             report.id === id ? { ...report, status: "selesai" } : report
@@ -237,12 +252,12 @@ export default function PetugasDashboard({ user, onLogout }) {
         );
         setStatsData((prev) => ({
           ...prev,
-          dikerjakan: Math.max(0, parseInt(prev.dikerjakan) - 1).toString(),
-          selesai: (parseInt(prev.selesai) + 1).toString(),
+          dikerjakan: Math.max(0, parseInt(prev.dikerjakan || 0) - 1).toString(),
+          selesai: (parseInt(prev.selesai || 0) + 1).toString(),
         }));
         showToast("Status laporan berhasil diubah ke Selesai!", "success");
       } else {
-        showToast(data.message, "error");
+        showToast(data.message || "Gagal update status", "error");
       }
     } catch (error) {
       console.error("Error selesaikan tugas:", error);
