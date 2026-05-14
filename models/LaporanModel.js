@@ -132,6 +132,15 @@ const ambilTugasTransaction = async (idLaporan, idUser, idPenugasan) => {
   }
 };
 
+const saveFotoBukti = async (idFoto, idLaporan, idUser, filePath) => {
+  const query = `
+    INSERT INTO foto_laporan (id_foto, id_laporan, id_user, file_path, jenis_foto)
+    VALUES (?, ?, ?, ?, 'bukti_perbaikan')
+  `;
+  const [result] = await db.query(query, [idFoto, idLaporan, idUser, filePath]);
+  return result;
+};
+
 module.exports = {
   getAllLaporan,
   checkPenugasanByLaporan,
@@ -139,4 +148,5 @@ module.exports = {
   updateStatusLaporan,
   getDashboardStats,
   ambilTugasTransaction,
+  saveFotoBukti,
 };

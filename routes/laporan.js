@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
-const { getStats, getAllLaporan, getLaporanById, createLaporan, ambilTugas, updateStatusLaporan } = require("../controllers/laporanController");
+const { getStats, getAllLaporan, getLaporanById, createLaporan, ambilTugas, updateStatusLaporan, uploadBuktiFoto } = require("../controllers/laporanController");
+const upload = require("../middleware/upload");
 
 // GET /api/laporan/stats - statistik laporan (harus sebelum /:id)
 router.get("/stats", getStats);
@@ -13,6 +14,9 @@ router.post("/:id/ambil", ambilTugas);
 
 // PUT /:id/status - petugas update status laporan ke selesai
 router.put("/:id/status", updateStatusLaporan);
+
+// POST /:id/bukti-perbaikan - petugas upload foto bukti perbaikan
+router.post("/:id/bukti-perbaikan", upload.single("foto_bukti"), uploadBuktiFoto);
 
 // GET /api/laporan/:id - ambil laporan berdasarkan ID
 router.get("/:id", getLaporanById);
