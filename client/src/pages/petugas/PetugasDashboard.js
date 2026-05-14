@@ -124,6 +124,8 @@ export default function PetugasDashboard() {
   const [toast, setToast] = useState({ show: false, message: "", type: "" });
   const [loadingSelesai, setLoadingSelesai] = useState(null); // menyimpan id laporan yang sedang diproses
   const [uploadModal, setUploadModal] = useState({ show: false, reportId: null, reportTitle: "" });
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
 
   const showToast = (message, type = "success") => {
     setToast({ show: true, message, type });
@@ -510,6 +512,84 @@ export default function PetugasDashboard() {
           <div className="toast-notif-bar" />
         </div>
       )}
+      {/* Modal Upload Bukti Perbaikan */}
+      {uploadModal.show && (
+        <div className="modal-overlay" onClick={() => {
+          setUploadModal({ show: false, reportId: null, reportTitle: "" });
+          setPreviewUrl(null);
+          setSelectedFile(null);
+        }}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title-group">
+                <div>
+                  <h3>Unggah Foto Bukti Perbaikan</h3>
+                  <p className="modal-subtitle">{uploadModal.reportTitle}</p>
+                </div>
+              </div>
+              <button className="modal-close-btn" onClick={() => {
+                setUploadModal({ show: false, reportId: null, reportTitle: "" });
+                setPreviewUrl(null);
+                setSelectedFile(null);
+              }}>✕</button>
+            </div>
+
+            <div className="modal-body">
+              {/* Area Pilih Foto */}
+              <label className="upload-area" htmlFor="file-input">
+                {previewUrl ? (
+                  <img src={previewUrl} alt="Preview" className="upload-preview-img" />
+                ) : (
+                  <div className="upload-placeholder">
+                    <Upload size={32} />
+                    <p>Klik untuk memilih foto</p>
+                    <span>Format JPG, PNG • Maks. 5MB</span>
+                  </div>
+                )}
+              </label>
+              <input
+                id="file-input"
+                type="file"
+                accept="image/jpeg,image/png,image/jpg"
+                style={{ display: "none" }}
+                onChange={(e) => {
+                  const file = e.target.files[0];
+                  if (file) {
+                    if (file.size > 5 * 1024 * 1024) {
+                      showToast("Ukuran file maksimal 5MB!", "error");
+                      return;
+                    }
+                    setSelectedFile(file);
+                    setPreviewUrl(URL.createObjectURL(file));
+                  }
+                }}
+              />
+              {previewUrl && (
+                <button className="modal-ganti-btn" onClick={() => {
+                  setPreviewUrl(null);
+                  setSelectedFile(null);
+                  document.getElementById("file-input").value = "";
+                }}>Ganti Foto</button>
+              )}
+            </div>
+
+            <div className="modal-footer">
+              <button className="modal-cancel-btn" onClick={() => {
+                setUploadModal({ show: false, reportId: null, reportTitle: "" });
+                setPreviewUrl(null);
+                setSelectedFile(null);
+              }}>Batal</button>
+              <button
+                className="modal-submit-btn"
+                disabled={!selectedFile}
+              >
+                <Upload size={14} /> Kirim Foto
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
