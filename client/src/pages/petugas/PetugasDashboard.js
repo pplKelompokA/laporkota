@@ -126,6 +126,7 @@ export default function PetugasDashboard() {
   const [uploadModal, setUploadModal] = useState({ show: false, reportId: null, reportTitle: "" });
   const [previewUrl, setPreviewUrl] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [loadingUpload, setLoadingUpload] = useState(false);
 
   const showToast = (message, type = "success") => {
     setToast({ show: true, message, type });
@@ -268,6 +269,36 @@ export default function PetugasDashboard() {
       showToast("Terjadi kesalahan koneksi server.", "error");
     } finally {
       setLoadingSelesai(null);
+    }
+  };
+
+  const handleUploadBukti = async () => {
+    if (!selectedFile || !uploadModal.reportId) return;
+    setLoadingUpload(true);
+    try {
+      const formData = new FormData();
+      formData.append("foto_bukti", selectedFile);
+      formData.append("id_user", user?.id_user || "");
+
+      const response = await fetch(
+        `http://localhost:5000/api/laporan/${uploadModal.reportId}/bukti-perbaikan`,
+        { method: "POST", body: formData }
+      );
+      const data = await response.json();
+
+      if (data.success || response.ok) {
+        showToast("Foto bukti perbaikan berhasil diunggah!", "success");
+        setUploadModal({ show: false, reportId: null, reportTitle: "" });
+        setPreviewUrl(null);
+        setSelectedFile(null);
+      } else {
+        showToast(data.message || "Gagal mengunggah foto", "error");
+      }
+    } catch (error) {
+      console.error("Error upload bukti:", error);
+      showToast("Terjadi kesalahan koneksi server.", "error");
+    } finally {
+      setLoadingUpload(false);
     }
   };
 
@@ -581,9 +612,10 @@ export default function PetugasDashboard() {
               }}>Batal</button>
               <button
                 className="modal-submit-btn"
-                disabled={!selectedFile}
+                disabled={!selectedFile || loadingUpload}
+                onClick={handleUploadBukti}
               >
-                <Upload size={14} /> Kirim Foto
+                <Upload size={14} /> {loadingUpload ? "Mengunggah..." : "Kirim Foto"}
               </button>
             </div>
           </div>
