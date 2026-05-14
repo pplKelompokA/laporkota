@@ -127,6 +127,7 @@ export default function PetugasDashboard() {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [loadingUpload, setLoadingUpload] = useState(false);
+  const [detailModal, setDetailModal] = useState({ show: false, report: null });
 
   const showToast = (message, type = "success") => {
     setToast({ show: true, message, type });
@@ -167,6 +168,8 @@ export default function PetugasDashboard() {
               : "Belum ditentukan",
             status: item.status_laporan === "in_progress" ? "proses" : (item.status_laporan === "menunggu" ? "pending" : item.status_laporan),
             petugas: item.nama_petugas,
+            id_petugas: item.id_petugas,
+            foto_bukti: item.foto_bukti || null,
             likes: Math.floor(Math.random() * 20),
             dislikes: 0,
           }));
@@ -220,7 +223,7 @@ export default function PetugasDashboard() {
         showToast("Tugas berhasil diambil!", "success");
         setReportsData((prev) =>
           prev.map((report) =>
-            report.id === id ? { ...report, status: "proses", petugas: petugasName } : report
+            report.id === id ? { ...report, status: "proses", petugas: petugasName, id_petugas: user?.id_user || "USR-PET-001" } : report
           )
         );
         setStatsData((prev) => ({
@@ -288,6 +291,14 @@ export default function PetugasDashboard() {
 
       if (data.success || response.ok) {
         showToast("Foto bukti perbaikan berhasil diunggah!", "success");
+        
+        // Update data laporan secara lokal agar tombol langsung hilang & foto masuk ke detail
+        setReportsData((prev) =>
+          prev.map((r) =>
+            r.id === uploadModal.reportId ? { ...r, foto_bukti: data.data?.file_path || "uploaded" } : r
+          )
+        );
+
         setUploadModal({ show: false, reportId: null, reportTitle: "" });
         setPreviewUrl(null);
         setSelectedFile(null);
@@ -499,7 +510,7 @@ export default function PetugasDashboard() {
                             <Briefcase size={13} /> Ambil Tugas
                           </button>
                         )}
-                        {report.status === "proses" && report.petugas === petugasName && (
+                        {report.status === "proses" && report.id_petugas === user?.id_user && (
                           <button
                             className="selesai-btn"
                             onClick={(e) => handleSelesaikanTugas(report.id, e)}
@@ -509,7 +520,7 @@ export default function PetugasDashboard() {
                             {loadingSelesai === report.id ? "Menyimpan..." : "Selesaikan"}
                           </button>
                         )}
-                        {report.status === "selesai" && (
+                        {report.status === "selesai" && !report.foto_bukti && report.id_petugas === user?.id_user && (
                           <button
                             className="upload-bukti-btn"
                             onClick={(e) => {
@@ -520,7 +531,13 @@ export default function PetugasDashboard() {
                             <Upload size={13} /> Unggah Bukti
                           </button>
                         )}
-                        <button className="detail-btn">
+                        <button
+                          className="detail-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDetailModal({ show: true, report });
+                          }}
+                        >
                           Detail <ChevronRight size={13} />
                         </button>
                       </div>
@@ -543,6 +560,73 @@ export default function PetugasDashboard() {
           <div className="toast-notif-bar" />
         </div>
       )}
+      {/* Modal Detail Laporan */}
+      {detailModal.show && detailModal.report && (
+        <div className="modal-overlay" onClick={() => setDetailModal({ show: false, report: null })}>
+          <div className="modal-box" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title-group">
+                <div>
+                  <h3>Detail Laporan</h3>
+                  <p className="modal-subtitle">{detailModal.report.title}</p>
+                </div>
+              </div>
+              <button className="modal-close-btn" onClick={() => setDetailModal({ show: false, report: null })}>✕</button>
+            </div>
+
+            <div className="modal-body" style={{ gap: 14 }}>
+              {/* Info Rows */}
+              <div className="detail-info-grid">
+                <div className="detail-info-row">
+                  <span className="detail-info-label">Kategori</span>
+                  <span className="detail-info-value">{detailModal.report.category}</span>
+                </div>
+                <div className="detail-info-row">
+                  <span className="detail-info-label">Lokasi</span>
+                  <span className="detail-info-value">{detailModal.report.location}</span>
+                </div>
+                <div className="detail-info-row">
+                  <span className="detail-info-label">Tanggal</span>
+                  <span className="detail-info-value">{detailModal.report.date}</span>
+                </div>
+                <div className="detail-info-row">
+                  <span className="detail-info-label">Status</span>
+                  <span className={`status-badge ${detailModal.report.status}`} style={{ fontSize: 11 }}>
+                    {statusLabel[detailModal.report.status]}
+                  </span>
+                </div>
+                <div className="detail-info-row">
+                  <span className="detail-info-label">Ditangani oleh</span>
+                  <span className="detail-info-value">
+                    {detailModal.report.petugas || <em style={{ color: '#94a3b8' }}>Belum diambil</em>}
+                  </span>
+                </div>
+              </div>
+
+              {/* Foto Bukti Perbaikan */}
+              <div className="detail-bukti-section">
+                <p className="detail-bukti-label">Foto Bukti Perbaikan</p>
+                {detailModal.report.foto_bukti ? (
+                  <img
+                    src={`http://localhost:5000${detailModal.report.foto_bukti}`}
+                    alt="Bukti Perbaikan"
+                    className="detail-bukti-img"
+                  />
+                ) : (
+                  <div className="detail-bukti-empty">
+                    <p>Belum ada foto bukti perbaikan</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <button className="modal-cancel-btn" onClick={() => setDetailModal({ show: false, report: null })}>Tutup</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Modal Upload Bukti Perbaikan */}
       {uploadModal.show && (
         <div className="modal-overlay" onClick={() => {
