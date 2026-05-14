@@ -22,6 +22,7 @@ import {
   ChevronRight,
   Briefcase,
   User,
+  Upload,
 } from "lucide-react";
 
 const reports = [
@@ -122,6 +123,7 @@ export default function PetugasDashboard() {
   });
   const [toast, setToast] = useState({ show: false, message: "", type: "" });
   const [loadingSelesai, setLoadingSelesai] = useState(null); // menyimpan id laporan yang sedang diproses
+  const [uploadModal, setUploadModal] = useState({ show: false, reportId: null, reportTitle: "" });
 
   const showToast = (message, type = "success") => {
     setToast({ show: true, message, type });
@@ -472,6 +474,17 @@ export default function PetugasDashboard() {
                           >
                             <CheckCircle2 size={13} />
                             {loadingSelesai === report.id ? "Menyimpan..." : "Selesaikan"}
+                          </button>
+                        )}
+                        {report.status === "selesai" && (
+                          <button
+                            className="upload-bukti-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setUploadModal({ show: true, reportId: report.id, reportTitle: report.title });
+                            }}
+                          >
+                            <Upload size={13} /> Unggah Bukti
                           </button>
                         )}
                         <button className="detail-btn">
