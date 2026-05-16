@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { Camera, MapPin, Send, AlertCircle, Phone, X } from 'lucide-react';
 import './BuatLaporan.css';
 
 const BuatLaporan = () => {
+  const { user, token } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    nama_pelapor: '',
     kategori: '',
     deskripsi: '',
     no_whatsapp: '',
@@ -42,7 +44,6 @@ const BuatLaporan = () => {
 
   const validateForm = () => {
     const newErrors = {};
-    if (!formData.nama_pelapor.trim()) newErrors.nama_pelapor = "Nama pelapor wajib diisi.";
     if (!formData.kategori.trim()) newErrors.kategori = "Kategori laporan wajib diisi.";
     if (!formData.deskripsi.trim()) newErrors.deskripsi = "Deskripsi keluhan wajib diisi.";
     if (!formData.no_whatsapp.trim()) newErrors.no_whatsapp = "Nomor WhatsApp wajib diisi.";
@@ -61,7 +62,6 @@ const BuatLaporan = () => {
 
     setLoading(true);
     const data = new FormData();
-    data.append('nama_pelapor', formData.nama_pelapor);
     data.append('kategori', formData.kategori);
     data.append('deskripsi', formData.deskripsi);
     data.append('no_whatsapp', formData.no_whatsapp);
@@ -78,6 +78,9 @@ const BuatLaporan = () => {
       console.log("📤 Mengirim POST ke http://localhost:5000/api/laporan");
       const res = await fetch('http://localhost:5000/api/laporan', {
         method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
         body: data
       });
 
@@ -125,19 +128,11 @@ const BuatLaporan = () => {
         <h2 className="form-title">Buat Laporan Warga</h2>
         <p className="form-subtitle">Silakan lengkapi form di bawah ini untuk melaporkan kerusakan fasilitas umum</p>
         
+        <div className="user-display-info">
+          <p><strong>Pelapor:</strong> {user?.nama || 'Memuat...'}</p>
+        </div>
+        
         <form onSubmit={handleSubmit} className="laporan-form">
-          <div className="form-group">
-            <label>Nama Pelapor</label>
-            <input 
-              type="text" 
-              name="nama_pelapor" 
-              value={formData.nama_pelapor} 
-              onChange={handleChange} 
-              placeholder="Masukkan nama pelapor" 
-              required 
-            />
-            {errors.nama_pelapor && <span className="error">{errors.nama_pelapor}</span>}
-          </div>
 
           <div className="form-group">
             <label>Kategori Laporan</label>

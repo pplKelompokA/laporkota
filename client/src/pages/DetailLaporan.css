@@ -4,6 +4,13 @@
   margin: 0 auto;
 }
 
+.detail-actions-v2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
 .btn-back-v2 {
   display: flex;
   align-items: center;
@@ -14,12 +21,34 @@
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
-  margin-bottom: 25px;
   transition: color 0.2s;
 }
 
 .btn-back-v2:hover {
   color: #1e3a5f;
+}
+
+.btn-edit-v2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #1e3a5f;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn-edit-v2:hover {
+  background-color: #152943;
+}
+
+.btn-edit-v2:active {
+  transform: scale(0.98);
 }
 
 .detail-card-v2 {

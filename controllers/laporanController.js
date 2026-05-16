@@ -41,9 +41,6 @@ const getLaporanById = async (req, res) => {
 const validateLaporanInput = (data) => {
     const errors = {};
 
-    if (!data.nama_pelapor || data.nama_pelapor.trim() === "") {
-        errors.nama_pelapor = "Nama pelapor wajib diisi.";
-    }
     if (!data.kategori || data.kategori.trim() === "") {
         errors.kategori = "Kategori laporan wajib diisi.";
     }
@@ -78,7 +75,8 @@ const createLaporan = (req, res) => {
         console.log("REQ FILE:", req.file);
 
         try {
-            const { nama_pelapor, kategori, deskripsi, no_whatsapp, latitude, longitude } = req.body;
+            const { kategori, deskripsi, no_whatsapp, latitude, longitude } = req.body;
+            const nama_pelapor = req.user.nama || req.user.username || "Anonim"; // Ambil dari token
             const foto = req.file ? req.file.filename : null;
 
             // Validasi foto upload
@@ -91,7 +89,7 @@ const createLaporan = (req, res) => {
             }
 
             // Validasi input
-            const errors = validateLaporanInput({ nama_pelapor, kategori, deskripsi, no_whatsapp, latitude, longitude });
+            const errors = validateLaporanInput({ kategori, deskripsi, no_whatsapp, latitude, longitude });
             if (Object.keys(errors).length > 0) {
                 console.warn("❌ Validation errors:", errors);
                 return res.status(400).json({ 
@@ -162,10 +160,55 @@ const getLaporanHistory = async (req, res) => {
     }
 };
 
+const updateDeskripsi = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { deskripsi } = req.body;
+
+        if (!deskripsi || deskripsi.trim() === "") {
+            return res.status(400).json({ 
+                success: false, 
+                message: "Deskripsi tidak boleh kosong." 
+            });
+        }
+
+        // Cari laporan berdasarkan ID
+        const laporan = await Laporan.findById(id);
+        if (!laporan) {
+            return res.status(404).json({ 
+                success: false, 
+                message: "Laporan tidak ditemukan." 
+            });
+        }
+
+        // Cek status laporan
+        if (laporan.status !== "menunggu") {
+            return res.status(403).json({ 
+                success: false, 
+                message: "Laporan tidak dapat diedit karena sudah diverifikasi." 
+            });
+        }
+
+        // Update deskripsi
+        await Laporan.updateDeskripsi(id, deskripsi);
+
+        res.json({
+            success: true,
+            message: "Deskripsi laporan berhasil diperbarui."
+        });
+    } catch (err) {
+        res.status(500).json({ 
+            success: false, 
+            message: err.message 
+        });
+    }
+};
+
 module.exports = {
     getAllLaporan,
     getLaporanById,
     createLaporan,
     getStats,
-    getLaporanHistory
+    getLaporanHistory,
+    updateDeskripsi
 };

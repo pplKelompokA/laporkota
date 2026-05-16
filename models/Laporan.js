@@ -45,6 +45,12 @@ const Laporan = {
         `;
         const [rows] = await db.query(query);
         return rows[0];
+    },
+
+    updateDeskripsi: async (id, deskripsi) => {
+        const query = "UPDATE laporan SET deskripsi = ? WHERE id_laporan = ?";
+        const [result] = await db.query(query, [deskripsi, id]);
+        return result;
     }
 };
 

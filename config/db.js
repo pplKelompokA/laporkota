@@ -22,6 +22,20 @@ async function initializeDatabase() {
         const connection = await pool.getConnection();
         console.log("MySQL Connected ✅");
         
+        // Buat tabel users jika belum ada
+        const createUsersTableQuery = `
+            CREATE TABLE IF NOT EXISTS users (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                nama_lengkap VARCHAR(100) NOT NULL,
+                nomor_whatsapp VARCHAR(20) NOT NULL UNIQUE,
+                password VARCHAR(255) NOT NULL,
+                role ENUM('warga','admin','petugas') DEFAULT 'warga',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        `;
+        await connection.query(createUsersTableQuery);
+        console.log("Tabel 'users' siap ✅");
+
         // Buat tabel laporan jika belum ada
         const createTableQuery = `
             CREATE TABLE IF NOT EXISTS laporan (

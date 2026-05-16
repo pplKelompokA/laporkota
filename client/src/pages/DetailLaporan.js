@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Calendar, Tag, User, Phone, Info } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, Tag, User, Phone, Info, Edit2 } from 'lucide-react';
 import './DetailLaporan.css';
 
 const statusConfig = {
@@ -41,9 +41,20 @@ const DetailLaporan = () => {
 
   return (
     <div className="detail-container-v2">
-      <button className="btn-back-v2" onClick={() => navigate(-1)}>
-        <ArrowLeft size={18} /> Kembali ke Daftar
-      </button>
+      <div className="detail-actions-v2">
+        <button className="btn-back-v2" onClick={() => navigate(-1)}>
+          <ArrowLeft size={18} /> Kembali ke Daftar
+        </button>
+        
+        {laporan.status === 'menunggu' && (
+          <button 
+            className="btn-edit-v2" 
+            onClick={() => navigate(`/laporan/${id}/edit`)}
+          >
+            <Edit2 size={18} /> Edit Laporan
+          </button>
+        )}
+      </div>
 
       <div className="detail-card-v2">
         <div className="detail-grid-v2">

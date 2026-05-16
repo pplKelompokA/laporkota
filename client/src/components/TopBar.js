@@ -1,16 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, ChevronDown, User, Settings, LogOut, MapPin } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { Search, ChevronDown, User, Settings, LogOut, MapPin, Phone } from 'lucide-react';
 import './TopBar.css';
 
-// Dummy user data
-const dummyUser = {
-  name: 'Budi Santoso',
-  role: 'Warga',
-  initials: 'BS',
-  wa: '08123456789',
-};
 
 const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -57,11 +54,11 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
             aria-label="Menu profil"
           >
             <div className="avatar-circle">
-              <span className="avatar-initials">{dummyUser.initials}</span>
+              <span className="avatar-initials">{user?.nama?.charAt(0) || 'U'}</span>
             </div>
             <div className="profile-info">
-              <span className="profile-name">{dummyUser.name}</span>
-              <span className="profile-role">{dummyUser.role}</span>
+              <span className="profile-name">{user?.nama || 'User'}</span>
+              <span className="profile-role">{user?.role || 'Warga'}</span>
             </div>
             <ChevronDown
               size={16}
@@ -75,12 +72,12 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
               {/* User Info Header */}
               <div className="dropdown-user-info">
                 <div className="dropdown-avatar">
-                  <span>{dummyUser.initials}</span>
+                  <span>{user?.nama?.charAt(0) || 'U'}</span>
                 </div>
                 <div>
-                  <p className="dropdown-name">{dummyUser.name}</p>
+                  <p className="dropdown-name">{user?.nama || 'User'}</p>
                   <p className="dropdown-wa">
-                    <MapPin size={11} /> {dummyUser.wa}
+                    <Phone size={11} /> {user?.nomor_whatsapp || '-'}
                   </p>
                 </div>
               </div>
@@ -99,7 +96,14 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
 
               <div className="dropdown-divider" />
 
-              <button className="dropdown-item danger" id="dropdown-logout">
+              <button 
+                className="dropdown-item danger" 
+                id="dropdown-logout"
+                onClick={() => {
+                  logout();
+                  navigate('/login');
+                }}
+              >
                 <LogOut size={15} />
                 <span>Keluar</span>
               </button>
