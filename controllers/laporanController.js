@@ -38,14 +38,71 @@ const getLaporanById = async (req, res) => {
     }
 };
 
+const validateLaporanInput = (data) => {
+    const errors = {};
+
+    if (!data.nama_pelapor || data.nama_pelapor.trim() === "") {
+        errors.nama_pelapor = "Nama pelapor wajib diisi.";
+    }
+    if (!data.kategori || data.kategori.trim() === "") {
+        errors.kategori = "Kategori laporan wajib diisi.";
+    }
+    if (!data.deskripsi || data.deskripsi.trim() === "") {
+        errors.deskripsi = "Deskripsi keluhan wajib diisi.";
+    }
+    if (!data.no_whatsapp || data.no_whatsapp.trim() === "") {
+        errors.no_whatsapp = "Nomor WhatsApp wajib diisi.";
+    }
+    if (!data.latitude || !data.longitude) {
+        errors.lokasi = "Lokasi GPS wajib diisi.";
+    }
+
+    return errors;
+};
+
 const createLaporan = (req, res) => {
+    console.log("🔵 Request received at createLaporan");
+    console.log("REQ PARAMS:", req.params);
+
     upload(req, res, async (err) => {
-        if (err) return res.status(500).json({ error: err.message });
+        if (err) {
+            console.error("❌ Multer error:", err);
+            return res.status(500).json({ 
+                success: false,
+                message: "File upload gagal: " + err.message,
+                fullError: err 
+            });
+        }
+
+        console.log("REQ BODY:", req.body);
+        console.log("REQ FILE:", req.file);
 
         try {
             const { nama_pelapor, kategori, deskripsi, no_whatsapp, latitude, longitude } = req.body;
-            const id_laporan = "LP-" + Date.now();
             const foto = req.file ? req.file.filename : null;
+
+            // Validasi foto upload
+            if (!req.file) {
+                console.warn("⚠️ File foto tidak di-upload");
+                return res.status(400).json({ 
+                    success: false,
+                    message: "File foto wajib di-upload" 
+                });
+            }
+
+            // Validasi input
+            const errors = validateLaporanInput({ nama_pelapor, kategori, deskripsi, no_whatsapp, latitude, longitude });
+            if (Object.keys(errors).length > 0) {
+                console.warn("❌ Validation errors:", errors);
+                return res.status(400).json({ 
+                    success: false,
+                    message: "Validasi gagal",
+                    errors 
+                });
+            }
+
+            const id_laporan = "LP-" + Date.now();
+            console.log("✅ Generated ID Laporan:", id_laporan);
 
             const newLaporan = await Laporan.create({
                 id_laporan,
@@ -58,9 +115,20 @@ const createLaporan = (req, res) => {
                 foto
             });
 
-            res.status(201).json(newLaporan);
-        } catch (dbErr) {
-            res.status(500).json({ error: dbErr.message });
+            console.log("✅ Laporan created successfully:", newLaporan);
+            return res.status(201).json({
+                success: true,
+                message: "Laporan berhasil dikirim",
+                data: newLaporan
+            });
+        } catch (error) {
+            console.error("ERROR ASLI:", error);
+
+            return res.status(500).json({
+                success: false,
+                message: error.message,
+                fullError: error
+            });
         }
     });
 };
@@ -74,9 +142,30 @@ const getStats = async (req, res) => {
     }
 };
 
+const getLaporanHistory = async (req, res) => {
+    try {
+        const { wa } = req.query;
+
+        if (!wa || wa.trim() === "") {
+            return res.status(400).json({ error: "Nomor WhatsApp wajib diisi." });
+        }
+
+        const laporan = await Laporan.findAll({ where: { no_whatsapp: wa } });
+
+        if (laporan.length === 0) {
+            return res.status(404).json({ message: "Riwayat laporan tidak ditemukan." });
+        }
+
+        res.json(laporan);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
 module.exports = {
     getAllLaporan,
     getLaporanById,
     createLaporan,
-    getStats
+    getStats,
+    getLaporanHistory
 };

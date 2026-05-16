@@ -14,6 +14,7 @@ const BuatLaporan = () => {
     longitude: ''
   });
   const [foto, setFoto] = useState(null);
+  const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -39,13 +40,25 @@ const BuatLaporan = () => {
     }
   };
 
+  const validateForm = () => {
+    const newErrors = {};
+    if (!formData.nama_pelapor.trim()) newErrors.nama_pelapor = "Nama pelapor wajib diisi.";
+    if (!formData.kategori.trim()) newErrors.kategori = "Kategori laporan wajib diisi.";
+    if (!formData.deskripsi.trim()) newErrors.deskripsi = "Deskripsi keluhan wajib diisi.";
+    if (!formData.no_whatsapp.trim()) newErrors.no_whatsapp = "Nomor WhatsApp wajib diisi.";
+    if (!formData.latitude || !formData.longitude) newErrors.lokasi = "Lokasi GPS wajib diisi.";
+    if (!foto) newErrors.foto = "Upload foto wajib.";
+    return newErrors;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.kategori) {
-      alert("Pilih kategori laporan!");
+    const validationErrors = validateForm();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
       return;
     }
-    
+
     setLoading(true);
     const data = new FormData();
     data.append('nama_pelapor', formData.nama_pelapor);
@@ -56,22 +69,52 @@ const BuatLaporan = () => {
     data.append('longitude', formData.longitude);
     if (foto) data.append('foto', foto);
 
+    console.log("✅ FormData sebelum submit:");
+    for (let [key, value] of data.entries()) {
+      console.log(`  ${key}:`, value);
+    }
+
     try {
+      console.log("📤 Mengirim POST ke http://localhost:5000/api/laporan");
       const res = await fetch('http://localhost:5000/api/laporan', {
         method: 'POST',
         body: data
       });
 
+      console.log("📥 Server response status:", res.status);
+      const responseText = await res.text();
+      console.log("📥 Server response text:", responseText);
+
       if (res.ok) {
-        alert("Laporan berhasil dikirim!");
+        console.log("✅ Sukses! Data berhasil dikirim.");
+        const result = JSON.parse(responseText);
+        alert(result.message || "Laporan berhasil dikirim!");
         navigate('/laporan');
       } else {
-        const errData = await res.json();
-        alert("Gagal mengirim laporan: " + (errData.error || "Unknown error"));
+        try {
+          const errData = JSON.parse(responseText);
+          console.error("❌ Server error response:", errData);
+          
+          if (errData.message) {
+            alert("Gagal mengirim laporan: " + errData.message);
+          } else if (errData.error) {
+            alert("Gagal mengirim laporan: " + errData.error);
+          } else if (errData.errors && typeof errData.errors === 'object') {
+            const errorMessages = Object.values(errData.errors).join(", ");
+            alert("Gagal mengirim laporan: " + errorMessages);
+          } else {
+            alert("Gagal mengirim laporan: " + (res.statusText || "Server error"));
+          }
+        } catch (parseErr) {
+          console.error("❌ Cannot parse error response:", parseErr);
+          alert("Gagal mengirim laporan: Server error (Status " + res.status + ")");
+        }
       }
     } catch (err) {
-      alert("Terjadi kesalahan: " + err.message);
+      console.error("❌ Network error:", err);
+      alert("Terjadi kesalahan jaringan: " + err.message);
     } finally {
+      console.log("🔄 setLoading(false)");
       setLoading(false);
     }
   };
@@ -93,6 +136,7 @@ const BuatLaporan = () => {
               placeholder="Masukkan nama pelapor" 
               required 
             />
+            {errors.nama_pelapor && <span className="error">{errors.nama_pelapor}</span>}
           </div>
 
           <div className="form-group">
@@ -114,6 +158,7 @@ const BuatLaporan = () => {
               <option value="Tempat Sampah">Tempat Sampah</option>
               <option value="Fasilitas Umum Lainnya">Fasilitas Umum Lainnya</option>
             </select>
+            {errors.kategori && <span className="error">{errors.kategori}</span>}
           </div>
 
           <div className="form-group">
@@ -126,6 +171,7 @@ const BuatLaporan = () => {
               rows="5" 
               required 
             ></textarea>
+            {errors.deskripsi && <span className="error">{errors.deskripsi}</span>}
           </div>
 
           <div className="form-group">
@@ -138,11 +184,13 @@ const BuatLaporan = () => {
               placeholder="08xxxxxxxxxx" 
               required 
             />
+            {errors.no_whatsapp && <span className="error">{errors.no_whatsapp}</span>}
           </div>
 
           <div className="form-group">
             <label>Upload Foto Kerusakan</label>
             <input type="file" accept="image/*" onChange={handleFileChange} className="file-input" />
+            {errors.foto && <span className="error">{errors.foto}</span>}
           </div>
 
           <div className="gps-section">
@@ -160,6 +208,7 @@ const BuatLaporan = () => {
                 <span className="gps-value">{formData.longitude || '-'}</span>
               </div>
             </div>
+            {errors.lokasi && <span className="error">{errors.lokasi}</span>}
           </div>
 
           <button type="submit" className="submit-btn" disabled={loading}>

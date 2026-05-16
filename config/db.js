@@ -13,15 +13,13 @@ const dbConfig = {
     queueLimit: 0
 };
 
-let db;
+// Buat koneksi pool di awal agar export selalu tersedia
+const pool = mysql.createPool(dbConfig);
 
 async function initializeDatabase() {
     try {
-        // Buat koneksi pool
-        db = mysql.createPool(dbConfig);
-        
         // Test koneksi
-        const connection = await db.getConnection();
+        const connection = await pool.getConnection();
         console.log("MySQL Connected ✅");
         
         // Buat tabel laporan jika belum ada
@@ -44,26 +42,37 @@ async function initializeDatabase() {
         
         connection.release();
     } catch (err) {
-        console.error("Database gagal connect/inisialisasi:", err.message);
-        // Jika database belum ada, kita coba buat (opsional tapi bagus untuk UX)
+        console.error("❌ Database gagal connect/inisialisasi:");
+        console.error(err); // Tampilkan error asli sesuai permintaan user
+
+        // Jika database belum ada, kita coba buat
         if (err.code === 'ER_BAD_DB_ERROR') {
-            console.log("Mencoba membuat database...");
-            const tempConn = await mysql.createConnection({
-                host: dbConfig.host,
-                user: dbConfig.user,
-                password: dbConfig.password
-            });
-            await tempConn.query(`CREATE DATABASE IF NOT EXISTS ${dbConfig.database}`);
-            await tempConn.end();
-            return initializeDatabase(); // Rekursi sekali untuk inisialisasi ulang
+            try {
+                console.log(`Mencoba membuat database '${dbConfig.database}'...`);
+                const tempConn = await mysql.createConnection({
+                    host: dbConfig.host,
+                    user: dbConfig.user,
+                    password: dbConfig.password,
+                    port: dbConfig.port
+                });
+                await tempConn.query(`CREATE DATABASE IF NOT EXISTS ${dbConfig.database}`);
+                await tempConn.end();
+                console.log(`Database '${dbConfig.database}' berhasil dibuat ✅`);
+                return initializeDatabase(); // Inisialisasi ulang
+            } catch (createErr) {
+                console.error("Gagal membuat database otomatis:", createErr.message);
+            }
         }
+        
+        console.warn("⚠️  Server tetap berjalan, tetapi fitur database mungkin tidak berfungsi.");
     }
 }
 
+// Jalankan inisialisasi secara async
 initializeDatabase();
 
 module.exports = {
-    query: (sql, params) => db.query(sql, params),
-    execute: (sql, params) => db.execute(sql, params),
-    getPool: () => db
+    query: (sql, params) => pool.query(sql, params),
+    execute: (sql, params) => pool.execute(sql, params),
+    getPool: () => pool
 };

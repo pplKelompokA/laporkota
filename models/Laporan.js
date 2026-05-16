@@ -1,8 +1,17 @@
 const db = require("../config/db");
 
 const Laporan = {
-    findAll: async () => {
-        const [rows] = await db.query("SELECT * FROM laporan ORDER BY created_at DESC");
+    findAll: async (filter = null) => {
+        let query = "SELECT * FROM laporan";
+        let params = [];
+
+        if (filter && filter.where && filter.where.no_whatsapp) {
+            query += " WHERE no_whatsapp = ?";
+            params.push(filter.where.no_whatsapp);
+        }
+
+        query += " ORDER BY created_at DESC";
+        const [rows] = await db.query(query, params);
         return rows;
     },
 
