@@ -1,46 +1,76 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import './App.css';
 
-// Komponen & Context
+// ── Context Providers ─────────────────────────────────────
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
+
+// ── Components ────────────────────────────────────────────
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
+import ProtectedRoute from './components/ProtectedRoute';
+import Navbar from './components/Navbar';
 
-// Halaman
+// ── Pages ─────────────────────────────────────────────────
+import LoginPage from './pages/LoginPage';
 import UserDashboard from './pages/UserDashboard';
 import LaporanPage from './pages/LaporanPage';
-
-// CATATAN: Saya mengikuti path import yang Anda tulis (pages/warga/). 
-// Jika file ini sebenarnya ada langsung di dalam folder pages/, silakan hapus "warga/"-nya.
+import NotFoundPage from './pages/NotFoundPage';
 import DetailLaporanPage from './pages/warga/DetailLaporanPage';
 
+// ── Petugas Pages ─────────────────────────────────────────
+import PetugasDashboardPage from './pages/petugas/PetugasDashboard';
+
+// ── Placeholder Pages ─────────────────────────────────────
+const AdminDashboard = () => <div style={{ padding: 40 }}>Admin Dashboard</div>;
+
 const pageTitles = {
-  '/': 'Dashboard',
+  '/dashboard': 'Dashboard',
   '/laporan': 'Daftar Laporan',
 };
 
-function AppContent() {
+const KNOWN_ROUTES = ['/', '/dashboard', '/laporan'];
+
+// Layout untuk halaman yang membutuhkan Sidebar dan TopBar
+function MainLayout() {
   const location = useLocation();
-  
-  // Deteksi dinamis untuk judul halaman detail
+  const { user } = useAuth();
+
+  // Redirect petugas/admin ke dashboard masing-masing jika mengakses halaman utama warga
+  if (user?.role === 'petugas' && (location.pathname === '/dashboard' || location.pathname === '/')) {
+    return <Navigate to="/petugas/dashboard" replace />;
+  }
+  if (user?.role === 'admin' && (location.pathname === '/dashboard' || location.pathname === '/')) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
   const isDetailPage = location.pathname.startsWith('/laporan/');
-  const pageTitle = isDetailPage ? 'Detail Laporan' : (pageTitles[location.pathname] || 'Dashboard');
-  const showSearch = !['/laporan', '/'].includes(location.pathname);
+  const isKnownRoute = KNOWN_ROUTES.includes(location.pathname) || isDetailPage;
+  const pageTitle = isDetailPage
+    ? 'Detail Laporan'
+    : (pageTitles[location.pathname] || 'Dashboard');
+  const showSearch = !['/laporan', '/dashboard'].includes(location.pathname);
+
+  // Route tidak dikenal → 404
+  if (!isKnownRoute) {
+    return <NotFoundPage />;
+  }
 
   return (
     <div className="layout-container">
       <Sidebar />
       <div className="main-content">
         <TopBar pageTitle={pageTitle} showSearch={showSearch} />
+        <Navbar />
         <div className="page-content">
           <Routes>
-            <Route path="/" element={<UserDashboard />} />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<UserDashboard />} />
             <Route path="/laporan" element={<LaporanPage />} />
-            {/* Route untuk halaman detail laporan */}
-            <Route path="/laporan/:id" element={<DetailLaporanPage />} /> 
+            <Route path="/laporan/:id" element={<DetailLaporanPage />} />
           </Routes>
         </div>
       </div>
@@ -48,15 +78,48 @@ function AppContent() {
   );
 }
 
-function App() {
+export default function App() {
   return (
-    <NotificationProvider>
-      <Router>
-        <AppContent />
-      </Router>
-      <ToastContainer position="top-right" />
-    </NotificationProvider>
+    <Router>
+      <AuthProvider>
+        <NotificationProvider>
+          <ToastContainer position="top-right" newestOnTop />
+          <Routes>
+            {/* ── Halaman publik ─────────────────────────── */}
+            <Route path="/login" element={<LoginPage />} />
+
+            {/* ── Halaman Admin (hanya role 'admin') ─────── */}
+            <Route 
+              path="/admin/dashboard" 
+              element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              } 
+            />
+
+            {/* ── Halaman Petugas (hanya role 'petugas') ─── */}
+            <Route 
+              path="/petugas/dashboard" 
+              element={
+                <ProtectedRoute allowedRoles={['petugas']}>
+                  <PetugasDashboardPage />
+                </ProtectedRoute>
+              } 
+            />
+
+            {/* ── Halaman Warga / Halaman yang butuh Layout ─ */}
+            <Route
+              path="/*"
+              element={
+                <ProtectedRoute>
+                  <MainLayout />
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </NotificationProvider>
+      </AuthProvider>
+    </Router>
   );
 }
-
-export default App;

@@ -1,0 +1,502 @@
+import React, { useState, useEffect } from "react";
+import { useAuth } from "../../context/AuthContext";
+import "./PetugasDashboard.css";
+import {
+  LayoutDashboard,
+  FileText,
+  LogOut,
+  Search,
+  Bell,
+  ThumbsUp,
+  ThumbsDown,
+  Settings,
+  Users,
+  ClipboardList,
+  CheckCircle,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  TrendingUp,
+  TrendingDown,
+  MapPin,
+  ChevronRight,
+  Briefcase,
+  User,
+} from "lucide-react";
+
+const reports = [
+  {
+    id: 1,
+    title: "Jalan Berlubang di Jl. Sudirman",
+    description: "Terdapat lubang besar di tengah jalan yang membahayakan pengendara, terutama saat malam hari.",
+    category: "Infrastruktur",
+    location: "Jl. Sudirman No. 45, Jakarta Pusat",
+    date: "22 Apr 2026",
+    status: "proses",
+    petugas: "Rafayel Salihin",
+    likes: 24,
+    dislikes: 2,
+  },
+  {
+    id: 2,
+    title: "Lampu Jalan Mati di Perumahan Griya Asri",
+    description: "Beberapa lampu jalan di blok B dan C sudah tidak menyala selama 2 minggu.",
+    category: "Penerangan",
+    location: "Perumahan Griya Asri, Blok B-C",
+    date: "21 Apr 2026",
+    status: "pending",
+    likes: 18,
+    dislikes: 0,
+  },
+  {
+    id: 3,
+    title: "Sampah Menumpuk di TPS Pasar Minggu",
+    description: "Sampah sudah menumpuk lebih dari 3 hari dan belum diangkut, menyebabkan bau tidak sedap.",
+    category: "Kebersihan",
+    location: "Pasar Minggu, Jakarta Selatan",
+    date: "20 Apr 2026",
+    status: "selesai",
+    petugas: "Rafayel Salihin",
+    likes: 41,
+    dislikes: 1,
+  },
+  {
+    id: 4,
+    title: "Pohon Tumbang di Jl. Merdeka",
+    description: "Ada pohon besar yang tumbang dan menutupi separuh jalan raya.",
+    category: "Infrastruktur",
+    location: "Jl. Merdeka No. 10",
+    date: "23 Apr 2026",
+    status: "pending",
+    likes: 12,
+    dislikes: 0,
+  },
+  {
+    id: 5,
+    title: "Selokan Mampet Banjir",
+    description: "Setiap hujan turun selalu banjir karena selokan utama mampet penuh lumpur.",
+    category: "Kebersihan",
+    location: "Komp. Bunga Indah",
+    date: "24 Apr 2026",
+    status: "pending",
+    likes: 5,
+    dislikes: 0,
+  },
+  {
+    id: 6,
+    title: "Tiang Listrik Miring",
+    description: "Tiang listrik hampir roboh, sangat berbahaya bagi warga sekitar.",
+    category: "Penerangan",
+    location: "Jl. Pahlawan",
+    date: "25 Apr 2026",
+    status: "pending",
+    likes: 33,
+    dislikes: 1,
+  },
+];
+
+const menuItems = [
+  { icon: <LayoutDashboard size={18} />, label: "Dashboard", key: "dashboard" },
+  { icon: <FileText size={18} />, label: "Laporan", key: "laporan" },
+];
+
+const filterTabs = ["Semua", "Pending", "Proses", "Selesai", "Ditolak"];
+
+const statusLabel = { pending: "Pending", proses: "Diproses", selesai: "Selesai", ditolak: "Ditolak" };
+
+export default function PetugasDashboard() {
+  const { user, logout: onLogout } = useAuth();
+  const petugasName = user?.nama || "Petugas";
+  const petugasInitials = petugasName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
+  const [reportsData, setReportsData] = useState(reports);
+  const [activeMenu, setActiveMenu] = useState("dashboard");
+  const [activeFilter, setActiveFilter] = useState("Semua");
+  const [likedReports, setLikedReports] = useState({});
+  const [dislikedReports, setDislikedReports] = useState({});
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statsData, setStatsData] = useState({
+    total_tugas: "0",
+    selesai: "0",
+    dikerjakan: "0",
+    belum_diambil: "0",
+  });
+  const [toast, setToast] = useState({ show: false, message: "", type: "" });
+  const [loadingSelesai, setLoadingSelesai] = useState(null); // menyimpan id laporan yang sedang diproses
+
+  const showToast = (message, type = "success") => {
+    setToast({ show: true, message, type });
+    setTimeout(() => setToast({ show: false, message: "", type: "" }), 3500);
+  };
+
+  const displayStats = [
+    { label: "Total Laporan", value: statsData.total_tugas, icon: <ClipboardList size={20} />, color: "blue" },
+    { label: "Selesai", value: statsData.selesai, icon: <CheckCircle size={20} />, color: "green" },
+    { label: "Dalam Proses", value: statsData.dikerjakan, icon: <Clock size={20} />, color: "yellow" },
+    { label: "Belum Diambil", value: statsData.belum_diambil, icon: <XCircle size={20} />, color: "red" },
+  ];
+
+  useEffect(() => {
+    const fetchReports = async () => {
+      try {
+        const [laporanRes, statsRes] = await Promise.all([
+          fetch("http://localhost:5000/api/laporan"),
+          fetch("http://localhost:5000/api/laporan/stats")
+        ]);
+
+        const laporanData = await laporanRes.json();
+        const statsJson = await statsRes.json();
+
+        if (Array.isArray(laporanData)) {
+          const mappedData = laporanData.map((item) => ({
+            id: item.id_laporan,
+            title: item.judul_laporan,
+            description: item.judul_laporan,
+            category: item.nama_kategori || "Umum",
+            location: item.lokasi_alamat,
+            date: item.tanggal_laporan
+              ? new Date(item.tanggal_laporan).toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+              : "Belum ditentukan",
+            status: item.status_laporan === "in_progress" ? "proses" : (item.status_laporan === "menunggu" ? "pending" : item.status_laporan),
+            petugas: item.nama_petugas,
+            likes: Math.floor(Math.random() * 20),
+            dislikes: 0,
+          }));
+          setReportsData(mappedData);
+
+          // Update stats based on the separate API call or manually calculation
+          if (statsJson) {
+            setStatsData({
+              total_tugas: statsJson.total || mappedData.length.toString(),
+              selesai: statsJson.selesai || "0",
+              dikerjakan: statsJson.diproses || "0",
+              belum_diambil: statsJson.menunggu || "0",
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Gagal mengambil data laporan:", error);
+      }
+    };
+    fetchReports();
+  }, []);
+
+  const handleLike = (id, e) => {
+    e.stopPropagation();
+    setLikedReports((prev) => ({ ...prev, [id]: !prev[id] }));
+    if (dislikedReports[id]) setDislikedReports((prev) => ({ ...prev, [id]: false }));
+  };
+
+  const handleDislike = (id, e) => {
+    e.stopPropagation();
+    setDislikedReports((prev) => ({ ...prev, [id]: !prev[id] }));
+    if (likedReports[id]) setLikedReports((prev) => ({ ...prev, [id]: false }));
+  };
+
+  const handleAmbilTugas = async (id, e) => {
+    e.stopPropagation();
+    try {
+      const response = await fetch(`http://localhost:5000/api/laporan/${id}/ambil`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          id_user: user?.id_user || "USR-PET-001",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success || response.ok) {
+        showToast("Tugas berhasil diambil!", "success");
+        setReportsData((prev) =>
+          prev.map((report) =>
+            report.id === id ? { ...report, status: "proses", petugas: petugasName } : report
+          )
+        );
+        setStatsData((prev) => ({
+          ...prev,
+          belum_diambil: Math.max(0, parseInt(prev.belum_diambil || 0) - 1).toString(),
+          dikerjakan: (parseInt(prev.dikerjakan || 0) + 1).toString(),
+        }));
+      } else {
+        showToast(data.message || "Gagal mengambil tugas", "error");
+      }
+    } catch (error) {
+      console.error("Error ambil tugas:", error);
+      showToast("Terjadi kesalahan koneksi server.", "error");
+    }
+  };
+
+  const handleSelesaikanTugas = async (id, e) => {
+    e.stopPropagation();
+    setLoadingSelesai(id);
+    try {
+      const response = await fetch(`http://localhost:5000/api/laporan/${id}/status`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status_laporan: "selesai" }), // FIXED param name
+      });
+
+      const data = await response.json();
+
+      if (data.success || response.ok) {
+        setReportsData((prev) =>
+          prev.map((report) =>
+            report.id === id ? { ...report, status: "selesai" } : report
+          )
+        );
+        setStatsData((prev) => ({
+          ...prev,
+          dikerjakan: Math.max(0, parseInt(prev.dikerjakan || 0) - 1).toString(),
+          selesai: (parseInt(prev.selesai || 0) + 1).toString(),
+        }));
+        showToast("Status laporan berhasil diubah ke Selesai!", "success");
+      } else {
+        showToast(data.message || "Gagal update status", "error");
+      }
+    } catch (error) {
+      console.error("Error selesaikan tugas:", error);
+      showToast("Terjadi kesalahan koneksi server.", "error");
+    } finally {
+      setLoadingSelesai(null);
+    }
+  };
+
+  const filteredReports = reportsData.filter((r) => {
+    const matchStatus = activeFilter === "Semua" || r.status === activeFilter.toLowerCase();
+    const matchSearch =
+      r.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      r.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchStatus && matchSearch;
+  });
+
+  const today = new Date().toLocaleDateString("id-ID", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+  });
+
+  return (
+    <div className="dashboard">
+      {/* Sidebar */}
+      <aside className="sidebar">
+        <div className="logo-container">
+          <span className="logo-text">L O G O</span>
+        </div>
+
+        <span className="menu-section-label">Navigasi</span>
+        <nav className="menu">
+          {menuItems.map((item) => (
+            <button
+              key={item.key}
+              className={`menu-item ${activeMenu === item.key ? "active" : ""}`}
+              onClick={() => setActiveMenu(item.key)}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+
+          <div className="menu-divider" />
+
+          <button className="menu-item logout" onClick={onLogout}>
+            <LogOut size={18} />
+            <span>Logout</span>
+          </button>
+        </nav>
+
+        <div className="sidebar-footer">
+          <div className="sidebar-user">
+            <div className="sidebar-avatar">{petugasInitials}</div>
+            <div className="sidebar-user-info">
+              <div className="sidebar-user-name">{petugasName}</div>
+              <div className="sidebar-user-role">Petugas</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="main-content">
+        {/* Topbar */}
+        <header className="topbar">
+          <div className="topbar-left">
+            <h1>Dashboard</h1>
+            <p>{today}</p>
+          </div>
+
+          <div className="topbar-right">
+            <div className="search-box">
+              <Search size={15} className="search-icon" />
+              <input
+                type="text"
+                placeholder="Cari laporan..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="topbar-actions">
+              <button className="icon-btn" title="Notifikasi">
+                <Bell size={17} />
+                <span className="notif-dot" />
+              </button>
+              <div className="user-chip">
+                <div className="user-avatar-sm">{petugasInitials}</div>
+                <span className="user-name">{petugasName.split(" ")[0]}</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Stats Cards */}
+        {activeMenu === "dashboard" && (
+          <div className="stats-grid">
+            {displayStats.map((stat, i) => (
+              <div className="stat-card" key={i}>
+                <div className="stat-header">
+                  <div className={`stat-icon ${stat.color}`}>{stat.icon}</div>
+                </div>
+                <div className="stat-value">{stat.value}</div>
+                <div className="stat-label">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Hero Banner */}
+        {activeMenu === "dashboard" && (
+          <section className="hero-box">
+            <div className="hero-content">
+              <div className="hero-text">
+                <h2>Selamat Datang, {petugasName.split(" ")[0]}!</h2>
+                <p>
+                  Pantau dan kelola laporan warga secara real-time. Ada{" "}
+                  <strong>{statsData.belum_diambil} laporan</strong> yang menunggu tindakan hari ini.
+                </p>
+                <button className="hero-btn" onClick={() => setActiveMenu("laporan")}>Lihat Laporan Baru →</button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Content Grid */}
+        <div className={`content-grid ${activeMenu === "laporan" ? "full-width" : ""}`}>
+          {/* Report List */}
+          <section className="report-section">
+            <div className="section-header">
+              <h2>Daftar Laporan</h2>
+              <button className="view-all">
+                Lihat Semua <ChevronRight size={14} />
+              </button>
+            </div>
+
+            {/* Filter Tabs */}
+            <div className="filter-tabs">
+              {filterTabs.map((tab) => (
+                <button
+                  key={tab}
+                  className={`filter-tab ${activeFilter === tab ? "active" : ""}`}
+                  onClick={() => setActiveFilter(tab)}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            <div className="report-list">
+              {filteredReports.length === 0 ? (
+                <div className="empty-state">
+                  <FileText size={36} />
+                  <p>Tidak ada laporan yang cocok.</p>
+                </div>
+              ) : (
+                filteredReports.map((report) => (
+                  <div className="report-card" key={report.id}>
+                    <div className="report-header">
+                      <div className="report-info">
+                        <div className="report-meta">
+                          <span className="report-category">{report.category}</span>
+                          <span className="report-date">
+                            <Clock size={11} /> {report.date}
+                          </span>
+                        </div>
+                        <h3>{report.title}</h3>
+                        <p>{report.description}</p>
+                        {report.status !== "pending" && (
+                          <div className="report-assignee">
+                            <User size={12} /> Ditangani oleh: <strong>{report.petugas || "Petugas Lain"}</strong>
+                          </div>
+                        )}
+                      </div>
+                      <span className={`status-badge ${report.status}`}>
+                        {statusLabel[report.status]}
+                      </span>
+                    </div>
+
+                    <div className="report-footer">
+                      <div className="report-location">
+                        <MapPin size={12} />
+                        {report.location}
+                      </div>
+                      <div className="report-actions-row">
+                        <div className="reaction-group">
+                          <button
+                            className={`reaction-btn ${likedReports[report.id] ? "liked" : ""}`}
+                            onClick={(e) => handleLike(report.id, e)}
+                          >
+                            <ThumbsUp size={13} />
+                            {report.likes + (likedReports[report.id] ? 1 : 0)}
+                          </button>
+                          <button
+                            className={`reaction-btn ${dislikedReports[report.id] ? "disliked" : ""}`}
+                            onClick={(e) => handleDislike(report.id, e)}
+                          >
+                            <ThumbsDown size={13} />
+                            {report.dislikes + (dislikedReports[report.id] ? 1 : 0)}
+                          </button>
+                        </div>
+                        {report.status === "pending" && (
+                          <button className="take-task-btn" onClick={(e) => handleAmbilTugas(report.id, e)}>
+                            <Briefcase size={13} /> Ambil Tugas
+                          </button>
+                        )}
+                        {report.status === "proses" && report.petugas === petugasName && (
+                          <button
+                            className="selesai-btn"
+                            onClick={(e) => handleSelesaikanTugas(report.id, e)}
+                            disabled={loadingSelesai === report.id}
+                          >
+                            <CheckCircle2 size={13} />
+                            {loadingSelesai === report.id ? "Menyimpan..." : "Selesaikan"}
+                          </button>
+                        )}
+                        <button className="detail-btn">
+                          Detail <ChevronRight size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        </div>
+      </main>
+
+      {/* Toast Notification */}
+      {toast.show && (
+        <div className={`toast-notif toast-${toast.type}`}>
+          <div className="toast-notif-icon">
+            {toast.type === "success" ? <CheckCircle size={16} /> : <XCircle size={16} />}
+          </div>
+          <span>{toast.message}</span>
+          <div className="toast-notif-bar" />
+        </div>
+      )}
+    </div>
+  );
+}

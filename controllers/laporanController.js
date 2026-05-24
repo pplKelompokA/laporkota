@@ -1,4 +1,5 @@
 const Laporan = require("../models/Laporan");
+const LaporanModel = require("../models/LaporanModel");
 
 const getStats = async (req, res) => {
   try {
@@ -45,4 +46,44 @@ const createLaporan = async (req, res) => {
   }
 };
 
-module.exports = { getStats, getAllLaporan, getLaporanById, createLaporan };
+// ── Petugas: Ambil Tugas ──────────────────────────────────────
+const ambilTugas = async (req, res) => {
+  const { id } = req.params;
+  const { id_user } = req.body;
+
+  if (!id_user) {
+    return res.status(400).json({ success: false, message: "id_user diperlukan" });
+  }
+
+  try {
+    const idPenugasan = `PEN-${Date.now()}`;
+    await LaporanModel.ambilTugasTransaction(id, id_user, idPenugasan);
+    res.json({ success: true, message: "Tugas berhasil diambil" });
+  } catch (error) {
+    console.error("Error ambilTugas:", error.message);
+    if (error.message === "Laporan ini sudah diambil petugas lain") {
+      return res.status(409).json({ success: false, message: error.message });
+    }
+    res.status(500).json({ success: false, message: "Gagal mengambil tugas" });
+  }
+};
+
+// ── Petugas: Update Status Laporan (selesaikan) ───────────────
+const updateStatusLaporan = async (req, res) => {
+  const { id } = req.params;
+  const { status_laporan } = req.body;
+
+  if (!status_laporan) {
+    return res.status(400).json({ success: false, message: "status_laporan diperlukan" });
+  }
+
+  try {
+    await LaporanModel.updateStatusLaporan(id, status_laporan);
+    res.json({ success: true, message: "Status laporan berhasil diperbarui" });
+  } catch (error) {
+    console.error("Error updateStatusLaporan:", error.message);
+    res.status(500).json({ success: false, message: "Gagal memperbarui status laporan" });
+  }
+};
+
+module.exports = { getStats, getAllLaporan, getLaporanById, createLaporan, ambilTugas, updateStatusLaporan };
