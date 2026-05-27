@@ -129,6 +129,8 @@ export default function PetugasDashboard() {
   const [selectedFile, setSelectedFile] = useState(null);
   const [loadingUpload, setLoadingUpload] = useState(false);
   const [detailModal, setDetailModal] = useState({ show: false, report: null });
+  const [historyData, setHistoryData] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
 
   const showToast = (message, type = "success") => {
     setToast({ show: true, message, type });
@@ -565,12 +567,102 @@ export default function PetugasDashboard() {
               </div>
             </section>
           ) : (
-            <section className="profile-section">
+            <section className="profile-section" style={{ width: "100%" }}>
               <div className="section-header">
                 <h2>Profil Petugas</h2>
               </div>
-              <div className="profile-placeholder">
-                <p>Halaman profil dan riwayat tugas sedang disiapkan...</p>
+              
+              {/* Profile Card */}
+              <div className="profile-card">
+                <div className="profile-avatar-lg">{petugasInitials}</div>
+                <div className="profile-details">
+                  <span className="profile-role">Petugas Lapangan</span>
+                  <h3>{petugasName}</h3>
+                  <p className="profile-email">
+                    <User size={13} style={{ marginRight: 4 }} /> ID Petugas: {user?.id_user || "USR-PET-001"}
+                  </p>
+                </div>
+                <div className="profile-stats-container">
+                  <div className="profile-stat-box">
+                    <div className="profile-stat-num">{historyData.length}</div>
+                    <div className="profile-stat-title">Tugas Sukses</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* History Tasks Section */}
+              <div className="history-section">
+                <h3>Riwayat Tugas Sukses</h3>
+                {loadingHistory ? (
+                  <div className="empty-state">
+                    <p>Memuat riwayat tugas...</p>
+                  </div>
+                ) : historyData.length === 0 ? (
+                  <div className="empty-state">
+                    <FileText size={36} />
+                    <p>Belum ada riwayat tugas yang selesai dikerjakan.</p>
+                  </div>
+                ) : (
+                  <div className="history-list">
+                    {historyData.map((item) => (
+                      <div className="history-card" key={item.id}>
+                        <div className="history-header">
+                          <div className="history-meta">
+                            <span className="report-category">{item.category}</span>
+                            <span className="history-date">
+                              <Clock size={11} style={{ marginRight: 4 }} /> Selesai: {item.date}
+                            </span>
+                          </div>
+                          <span className="status-badge selesai">Selesai</span>
+                        </div>
+                        
+                        <h4 className="history-title">{item.title}</h4>
+                        
+                        <div className="history-location">
+                          <MapPin size={12} style={{ marginRight: 4 }} /> {item.location}
+                        </div>
+
+                        {/* Images Grid */}
+                        <div className="history-images-grid">
+                          <div className="history-image-box">
+                            <span className="history-image-label">Foto Bukti Awal</span>
+                            {item.foto ? (
+                              <img
+                                src={`http://localhost:5000${item.foto}`}
+                                alt="Bukti Awal"
+                                className="history-img"
+                              />
+                            ) : (
+                              <div className="history-empty-img">Tidak ada foto bukti awal</div>
+                            )}
+                          </div>
+                          <div className="history-image-box">
+                            <span className="history-image-label">Foto Bukti Perbaikan</span>
+                            {item.foto_bukti ? (
+                              <img
+                                src={`http://localhost:5000${item.foto_bukti}`}
+                                alt="Bukti Perbaikan"
+                                className="history-img"
+                              />
+                            ) : (
+                              <div className="history-empty-img">Tidak ada foto bukti perbaikan</div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Actions Row */}
+                        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
+                          <button
+                            className="detail-btn"
+                            onClick={() => setDetailModal({ show: true, report: item })}
+                          >
+                            Detail <ChevronRight size={13} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </section>
           )}
