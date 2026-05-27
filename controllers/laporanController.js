@@ -113,4 +113,24 @@ const uploadBuktiFoto = async (req, res) => {
   }
 };
 
-module.exports = { getStats, getAllLaporan, getLaporanById, createLaporan, ambilTugas, updateStatusLaporan, uploadBuktiFoto };
+const getRiwayatPetugas = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const riwayat = await Laporan.findHistoryByPetugas(id);
+    res.json({ success: true, data: riwayat });
+  } catch (error) {
+    console.error("Error getRiwayatPetugas:", error.message);
+    res.status(500).json({ success: false, message: "Gagal mengambil riwayat tugas petugas" });
+  }
+};
+
+module.exports = {
+  getStats,
+  getAllLaporan,
+  getLaporanById,
+  createLaporan,
+  ambilTugas,
+  updateStatusLaporan,
+  uploadBuktiFoto,
+  getRiwayatPetugas,
+};
