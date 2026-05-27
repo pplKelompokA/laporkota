@@ -195,6 +195,49 @@ export default function PetugasDashboard() {
     fetchReports();
   }, []);
 
+  useEffect(() => {
+    const fetchHistory = async () => {
+      if (!user?.id_user) return;
+      setLoadingHistory(true);
+      try {
+        const response = await fetch(`http://localhost:5000/api/laporan/petugas/${user.id_user}/riwayat`);
+        const data = await response.json();
+        if (data.success && Array.isArray(data.data)) {
+          const mappedHistory = data.data.map((item) => ({
+            id: item.id_laporan,
+            title: item.judul_laporan,
+            description: item.judul_laporan,
+            category: item.nama_kategori || "Umum",
+            location: item.lokasi_alamat,
+            date: item.tanggal_laporan
+              ? new Date(item.tanggal_laporan).toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+              : "Belum ditentukan",
+            status: item.status_laporan,
+            petugas: item.nama_petugas,
+            id_petugas: item.id_petugas,
+            foto: item.foto || null,
+            foto_bukti: item.foto_bukti || null,
+            likes: 0,
+            dislikes: 0,
+          }));
+          setHistoryData(mappedHistory);
+        }
+      } catch (error) {
+        console.error("Gagal mengambil riwayat tugas:", error);
+      } finally {
+        setLoadingHistory(false);
+      }
+    };
+
+    if (activeMenu === "profil") {
+      fetchHistory();
+    }
+  }, [activeMenu, user?.id_user]);
+
   const handleLike = (id, e) => {
     e.stopPropagation();
     setLikedReports((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -294,7 +337,7 @@ export default function PetugasDashboard() {
 
       if (data.success || response.ok) {
         showToast("Foto bukti perbaikan berhasil diunggah!", "success");
-        
+
         // Update data laporan secara lokal agar tombol langsung hilang & foto masuk ke detail
         setReportsData((prev) =>
           prev.map((r) =>
@@ -326,7 +369,7 @@ export default function PetugasDashboard() {
     }
     const blob = new Blob([ab], { type: "image/png" });
     const file = new File([blob], "bukti_mock.png", { type: "image/png" });
-    
+
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
   };
@@ -571,7 +614,7 @@ export default function PetugasDashboard() {
               <div className="section-header">
                 <h2>Profil Petugas</h2>
               </div>
-              
+
               {/* Profile Card */}
               <div className="profile-card">
                 <div className="profile-avatar-lg">{petugasInitials}</div>
@@ -615,39 +658,11 @@ export default function PetugasDashboard() {
                           </div>
                           <span className="status-badge selesai">Selesai</span>
                         </div>
-                        
+
                         <h4 className="history-title">{item.title}</h4>
-                        
+
                         <div className="history-location">
                           <MapPin size={12} style={{ marginRight: 4 }} /> {item.location}
-                        </div>
-
-                        {/* Images Grid */}
-                        <div className="history-images-grid">
-                          <div className="history-image-box">
-                            <span className="history-image-label">Foto Bukti Awal</span>
-                            {item.foto ? (
-                              <img
-                                src={`http://localhost:5000${item.foto}`}
-                                alt="Bukti Awal"
-                                className="history-img"
-                              />
-                            ) : (
-                              <div className="history-empty-img">Tidak ada foto bukti awal</div>
-                            )}
-                          </div>
-                          <div className="history-image-box">
-                            <span className="history-image-label">Foto Bukti Perbaikan</span>
-                            {item.foto_bukti ? (
-                              <img
-                                src={`http://localhost:5000${item.foto_bukti}`}
-                                alt="Bukti Perbaikan"
-                                className="history-img"
-                              />
-                            ) : (
-                              <div className="history-empty-img">Tidak ada foto bukti perbaikan</div>
-                            )}
-                          </div>
                         </div>
 
                         {/* Actions Row */}
@@ -723,16 +738,17 @@ export default function PetugasDashboard() {
               </div>
 
               {/* Foto Bukti Perbaikan */}
-              <div className="detail-bukti-section">
-                <p className="detail-bukti-label">Foto Bukti Perbaikan</p>
+              <div className="detail-bukti-section" style={{ marginTop: "12px" }}>
+                <p className="detail-bukti-label" style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-secondary)", marginBottom: "6px" }}>Foto Bukti Perbaikan</p>
                 {detailModal.report.foto_bukti ? (
                   <img
                     src={`http://localhost:5000${detailModal.report.foto_bukti}`}
                     alt="Bukti Perbaikan"
                     className="detail-bukti-img"
+                    style={{ width: "100%", height: "240px", objectFit: "cover", borderRadius: "8px", border: "1px solid var(--border)" }}
                   />
                 ) : (
-                  <div className="detail-bukti-empty">
+                  <div className="detail-bukti-empty" style={{ height: "140px", display: "flex", alignItems: "center", justifyContent: "center", background: "#f8fafc", borderRadius: "8px", border: "1.5px dashed var(--border)", color: "var(--text-muted)", fontSize: "12px", textAlign: "center" }}>
                     <p>Belum ada foto bukti perbaikan</p>
                   </div>
                 )}

@@ -1535,11 +1535,13 @@ body {
   border-radius: 12px;
   padding: 14px 16px;
 }
+
 .detail-info-row {
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
+
 .detail-info-label {
   font-size: 12px;
   color: var(--text-secondary);
@@ -1547,6 +1549,7 @@ body {
   min-width: 110px;
   flex-shrink: 0;
 }
+
 .detail-info-value {
   font-size: 13px;
   color: var(--text-primary);
@@ -1558,12 +1561,14 @@ body {
   flex-direction: column;
   gap: 8px;
 }
+
 .detail-bukti-label {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
   margin: 0;
 }
+
 .detail-bukti-img {
   width: 100%;
   max-height: 240px;
@@ -1571,6 +1576,7 @@ body {
   border-radius: 12px;
   border: 1px solid var(--border);
 }
+
 .detail-bukti-empty {
   display: flex;
   align-items: center;
@@ -1773,13 +1779,16 @@ body {
     align-items: flex-start;
     gap: 16px;
   }
+
   .profile-stats-container {
     margin-left: 0;
     width: 100%;
   }
+
   .profile-stat-box {
     flex: 1;
   }
+
   .history-images-grid {
     grid-template-columns: 1fr;
   }
