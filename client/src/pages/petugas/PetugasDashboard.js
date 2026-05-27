@@ -99,6 +99,7 @@ const reports = [
 const menuItems = [
   { icon: <LayoutDashboard size={18} />, label: "Dashboard", key: "dashboard" },
   { icon: <FileText size={18} />, label: "Laporan", key: "laporan" },
+  { icon: <User size={18} />, label: "Profil", key: "profil" },
 ];
 
 const filterTabs = ["Semua", "Pending", "Proses", "Selesai", "Ditolak"];
@@ -446,122 +447,133 @@ export default function PetugasDashboard() {
 
         {/* Content Grid */}
         <div className={`content-grid ${activeMenu === "laporan" ? "full-width" : ""}`}>
-          {/* Report List */}
-          <section className="report-section">
-            <div className="section-header">
-              <h2>Daftar Laporan</h2>
-              <button className="view-all">
-                Lihat Semua <ChevronRight size={14} />
-              </button>
-            </div>
-
-            {/* Filter Tabs */}
-            <div className="filter-tabs">
-              {filterTabs.map((tab) => (
-                <button
-                  key={tab}
-                  className={`filter-tab ${activeFilter === tab ? "active" : ""}`}
-                  onClick={() => setActiveFilter(tab)}
-                >
-                  {tab}
+          {activeMenu !== "profil" ? (
+            /* Report List */
+            <section className="report-section">
+              <div className="section-header">
+                <h2>Daftar Laporan</h2>
+                <button className="view-all">
+                  Lihat Semua <ChevronRight size={14} />
                 </button>
-              ))}
-            </div>
+              </div>
 
-            <div className="report-list">
-              {filteredReports.length === 0 ? (
-                <div className="empty-state">
-                  <FileText size={36} />
-                  <p>Tidak ada laporan yang cocok.</p>
-                </div>
-              ) : (
-                filteredReports.map((report) => (
-                  <div className="report-card" key={report.id}>
-                    <div className="report-header">
-                      <div className="report-info">
-                        <div className="report-meta">
-                          <span className="report-category">{report.category}</span>
-                          <span className="report-date">
-                            <Clock size={11} /> {report.date}
-                          </span>
-                        </div>
-                        <h3>{report.title}</h3>
-                        <p>{report.description}</p>
-                        {report.status !== "pending" && (
-                          <div className="report-assignee">
-                            <User size={12} /> Ditangani oleh: <strong>{report.petugas || "Petugas Lain"}</strong>
+              {/* Filter Tabs */}
+              <div className="filter-tabs">
+                {filterTabs.map((tab) => (
+                  <button
+                    key={tab}
+                    className={`filter-tab ${activeFilter === tab ? "active" : ""}`}
+                    onClick={() => setActiveFilter(tab)}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+
+              <div className="report-list">
+                {filteredReports.length === 0 ? (
+                  <div className="empty-state">
+                    <FileText size={36} />
+                    <p>Tidak ada laporan yang cocok.</p>
+                  </div>
+                ) : (
+                  filteredReports.map((report) => (
+                    <div className="report-card" key={report.id}>
+                      <div className="report-header">
+                        <div className="report-info">
+                          <div className="report-meta">
+                            <span className="report-category">{report.category}</span>
+                            <span className="report-date">
+                              <Clock size={11} /> {report.date}
+                            </span>
                           </div>
-                        )}
-                      </div>
-                      <span className={`status-badge ${report.status}`}>
-                        {statusLabel[report.status]}
-                      </span>
-                    </div>
-
-                    <div className="report-footer">
-                      <div className="report-location">
-                        <MapPin size={12} />
-                        {report.location}
-                      </div>
-                      <div className="report-actions-row">
-                        <div className="reaction-group">
-                          <button
-                            className={`reaction-btn ${likedReports[report.id] ? "liked" : ""}`}
-                            onClick={(e) => handleLike(report.id, e)}
-                          >
-                            <ThumbsUp size={13} />
-                            {report.likes + (likedReports[report.id] ? 1 : 0)}
-                          </button>
-                          <button
-                            className={`reaction-btn ${dislikedReports[report.id] ? "disliked" : ""}`}
-                            onClick={(e) => handleDislike(report.id, e)}
-                          >
-                            <ThumbsDown size={13} />
-                            {report.dislikes + (dislikedReports[report.id] ? 1 : 0)}
-                          </button>
+                          <h3>{report.title}</h3>
+                          <p>{report.description}</p>
+                          {report.status !== "pending" && (
+                            <div className="report-assignee">
+                              <User size={12} /> Ditangani oleh: <strong>{report.petugas || "Petugas Lain"}</strong>
+                            </div>
+                          )}
                         </div>
-                        {report.status === "pending" && (
-                          <button className="take-task-btn" onClick={(e) => handleAmbilTugas(report.id, e)}>
-                            <Briefcase size={13} /> Ambil Tugas
-                          </button>
-                        )}
-                        {report.status === "proses" && report.id_petugas === user?.id_user && (
+                        <span className={`status-badge ${report.status}`}>
+                          {statusLabel[report.status]}
+                        </span>
+                      </div>
+
+                      <div className="report-footer">
+                        <div className="report-location">
+                          <MapPin size={12} />
+                          {report.location}
+                        </div>
+                        <div className="report-actions-row">
+                          <div className="reaction-group">
+                            <button
+                              className={`reaction-btn ${likedReports[report.id] ? "liked" : ""}`}
+                              onClick={(e) => handleLike(report.id, e)}
+                            >
+                              <ThumbsUp size={13} />
+                              {report.likes + (likedReports[report.id] ? 1 : 0)}
+                            </button>
+                            <button
+                              className={`reaction-btn ${dislikedReports[report.id] ? "disliked" : ""}`}
+                              onClick={(e) => handleDislike(report.id, e)}
+                            >
+                              <ThumbsDown size={13} />
+                              {report.dislikes + (dislikedReports[report.id] ? 1 : 0)}
+                            </button>
+                          </div>
+                          {report.status === "pending" && (
+                            <button className="take-task-btn" onClick={(e) => handleAmbilTugas(report.id, e)}>
+                              <Briefcase size={13} /> Ambil Tugas
+                            </button>
+                          )}
+                          {report.status === "proses" && report.id_petugas === user?.id_user && (
+                            <button
+                              className="selesai-btn"
+                              onClick={(e) => handleSelesaikanTugas(report.id, e)}
+                              disabled={loadingSelesai === report.id}
+                            >
+                              <CheckCircle2 size={13} />
+                              {loadingSelesai === report.id ? "Menyimpan..." : "Selesaikan"}
+                            </button>
+                          )}
+                          {report.status === "selesai" && !report.foto_bukti && report.id_petugas === user?.id_user && (
+                            <button
+                              className="upload-bukti-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setUploadModal({ show: true, reportId: report.id, reportTitle: report.title });
+                              }}
+                            >
+                              <Upload size={13} /> Unggah Bukti
+                            </button>
+                          )}
                           <button
-                            className="selesai-btn"
-                            onClick={(e) => handleSelesaikanTugas(report.id, e)}
-                            disabled={loadingSelesai === report.id}
-                          >
-                            <CheckCircle2 size={13} />
-                            {loadingSelesai === report.id ? "Menyimpan..." : "Selesaikan"}
-                          </button>
-                        )}
-                        {report.status === "selesai" && !report.foto_bukti && report.id_petugas === user?.id_user && (
-                          <button
-                            className="upload-bukti-btn"
+                            className="detail-btn"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setUploadModal({ show: true, reportId: report.id, reportTitle: report.title });
+                              setDetailModal({ show: true, report });
                             }}
                           >
-                            <Upload size={13} /> Unggah Bukti
+                            Detail <ChevronRight size={13} />
                           </button>
-                        )}
-                        <button
-                          className="detail-btn"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDetailModal({ show: true, report });
-                          }}
-                        >
-                          Detail <ChevronRight size={13} />
-                        </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </section>
+                  ))
+                )}
+              </div>
+            </section>
+          ) : (
+            <section className="profile-section">
+              <div className="section-header">
+                <h2>Profil Petugas</h2>
+              </div>
+              <div className="profile-placeholder">
+                <p>Halaman profil dan riwayat tugas sedang disiapkan...</p>
+              </div>
+            </section>
+          )}
         </div>
       </main>
 
