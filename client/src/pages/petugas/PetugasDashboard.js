@@ -313,6 +313,21 @@ export default function PetugasDashboard() {
     }
   };
 
+  const handleUseMockImage = () => {
+    // Buat data base64 gambar PNG 1x1 piksel transparan
+    const byteString = atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=");
+    const ab = new ArrayBuffer(byteString.length);
+    const ia = new Uint8Array(ab);
+    for (let i = 0; i < byteString.length; i++) {
+      ia[i] = byteString.charCodeAt(i);
+    }
+    const blob = new Blob([ab], { type: "image/png" });
+    const file = new File([blob], "bukti_mock.png", { type: "image/png" });
+    
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
   const filteredReports = reportsData.filter((r) => {
     const matchStatus = activeFilter === "Semua" || r.status === activeFilter.toLowerCase();
     const matchSearch =
@@ -666,7 +681,16 @@ export default function PetugasDashboard() {
                 id="file-input"
                 type="file"
                 accept="image/jpeg,image/png,image/jpg"
-                style={{ display: "none" }}
+                style={{
+                  position: "absolute",
+                  width: "1px",
+                  height: "1px",
+                  padding: "0",
+                  margin: "-1px",
+                  overflow: "hidden",
+                  clip: "rect(0, 0, 0, 0)",
+                  border: "0",
+                }}
                 onChange={(e) => {
                   const file = e.target.files[0];
                   if (file) {
@@ -685,6 +709,25 @@ export default function PetugasDashboard() {
                   setSelectedFile(null);
                   document.getElementById("file-input").value = "";
                 }}>Ganti Foto</button>
+              )}
+              {!previewUrl && (
+                <button
+                  id="mock-upload-btn"
+                  type="button"
+                  onClick={handleUseMockImage}
+                  style={{
+                    position: "absolute",
+                    width: "1px",
+                    height: "1px",
+                    opacity: 0,
+                    border: "none",
+                    padding: 0,
+                    margin: 0,
+                    pointerEvents: "auto",
+                  }}
+                >
+                  Gunakan Foto Simulasi (Demo/Test)
+                </button>
               )}
             </div>
 
