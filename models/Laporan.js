@@ -12,12 +12,19 @@ const findAll = async () => {
       l.tanggal_laporan,
       k.nama_kategori,
       f.file_path AS foto,
-      COUNT(d.id_dukungan) AS jumlah_dukungan
+      COUNT(DISTINCT d.id_dukungan) AS jumlah_dukungan,
+      u.nama AS nama_petugas,
+      p.id_user AS id_petugas,
+      (SELECT fb.file_path FROM foto_laporan fb 
+       WHERE fb.id_laporan = l.id_laporan AND fb.jenis_foto = 'bukti_perbaikan' 
+       LIMIT 1) AS foto_bukti
     FROM laporan l
     LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
     LEFT JOIN foto_laporan f ON l.id_laporan = f.id_laporan AND f.jenis_foto = 'bukti_awal'
     LEFT JOIN dukungan_laporan d ON l.id_laporan = d.id_laporan
-    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori, f.file_path
+    LEFT JOIN penugasan p ON l.id_laporan = p.id_laporan
+    LEFT JOIN users u ON p.id_user = u.id_user
+    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori, f.file_path, u.nama, p.id_user
     ORDER BY l.tanggal_laporan DESC
   `);
   return rows;
@@ -76,4 +83,35 @@ const findStats = async () => {
   return rows[0];
 };
 
-module.exports = { findAll, findById, create, findStats };
+const findHistoryByPetugas = async (idPetugas) => {
+  const [rows] = await db.query(`
+    SELECT 
+      l.id_laporan,
+      l.judul_laporan,
+      l.lokasi_alamat,
+      l.latitude,
+      l.longitude,
+      l.status_laporan,
+      l.tanggal_laporan,
+      k.nama_kategori,
+      f.file_path AS foto,
+      COUNT(DISTINCT d.id_dukungan) AS jumlah_dukungan,
+      u.nama AS nama_petugas,
+      p.id_user AS id_petugas,
+      (SELECT fb.file_path FROM foto_laporan fb 
+       WHERE fb.id_laporan = l.id_laporan AND fb.jenis_foto = 'bukti_perbaikan' 
+       LIMIT 1) AS foto_bukti
+    FROM laporan l
+    LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+    LEFT JOIN foto_laporan f ON l.id_laporan = f.id_laporan AND f.jenis_foto = 'bukti_awal'
+    LEFT JOIN dukungan_laporan d ON l.id_laporan = d.id_laporan
+    INNER JOIN penugasan p ON l.id_laporan = p.id_laporan
+    LEFT JOIN users u ON p.id_user = u.id_user
+    WHERE p.id_user = ? AND l.status_laporan = 'selesai'
+    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori, f.file_path, u.nama, p.id_user
+    ORDER BY l.tanggal_laporan DESC
+  `, [idPetugas]);
+  return rows;
+};
+
+module.exports = { findAll, findById, create, findStats, findHistoryByPetugas };

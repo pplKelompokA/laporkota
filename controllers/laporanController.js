@@ -86,4 +86,51 @@ const updateStatusLaporan = async (req, res) => {
   }
 };
 
-module.exports = { getStats, getAllLaporan, getLaporanById, createLaporan, ambilTugas, updateStatusLaporan };
+// ── Petugas: Upload Foto Bukti Perbaikan ─────────────────────
+const uploadBuktiFoto = async (req, res) => {
+  const { id } = req.params;
+  const { id_user } = req.body;
+
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: "File foto diperlukan" });
+  }
+
+  try {
+    const idFoto = `FOTO-${Date.now()}`;
+    const filePath = `/uploads/bukti/${req.file.filename}`;
+    const userId = id_user || "USR-UNKNOWN";
+
+    await LaporanModel.saveFotoBukti(idFoto, id, userId, filePath);
+
+    res.json({
+      success: true,
+      message: "Foto bukti perbaikan berhasil diunggah",
+      data: { id_foto: idFoto, file_path: filePath },
+    });
+  } catch (error) {
+    console.error("Error uploadBuktiFoto:", error.message);
+    res.status(500).json({ success: false, message: "Gagal menyimpan foto bukti" });
+  }
+};
+
+const getRiwayatPetugas = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const riwayat = await Laporan.findHistoryByPetugas(id);
+    res.json({ success: true, data: riwayat });
+  } catch (error) {
+    console.error("Error getRiwayatPetugas:", error.message);
+    res.status(500).json({ success: false, message: "Gagal mengambil riwayat tugas petugas" });
+  }
+};
+
+module.exports = {
+  getStats,
+  getAllLaporan,
+  getLaporanById,
+  createLaporan,
+  ambilTugas,
+  updateStatusLaporan,
+  uploadBuktiFoto,
+  getRiwayatPetugas,
+};
