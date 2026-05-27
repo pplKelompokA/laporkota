@@ -12,7 +12,6 @@ import { NotificationProvider } from './context/NotificationContext';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import ProtectedRoute from './components/ProtectedRoute';
-import Navbar from './components/Navbar';
 
 // ── Pages ─────────────────────────────────────────────────
 import LoginPage from './pages/LoginPage';
@@ -52,7 +51,7 @@ function MainLayout() {
   const pageTitle = isDetailPage
     ? 'Detail Laporan'
     : (pageTitles[location.pathname] || 'Dashboard');
-  const showSearch = !['/laporan', '/dashboard'].includes(location.pathname);
+  const showSearch = false; // Disembunyikan karena LaporanPage sudah punya search sendiri dan halaman detail tidak perlu
 
   // Route tidak dikenal → 404
   if (!isKnownRoute) {
@@ -64,7 +63,6 @@ function MainLayout() {
       <Sidebar />
       <div className="main-content">
         <TopBar pageTitle={pageTitle} showSearch={showSearch} />
-        <Navbar />
         <div className="page-content">
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -86,7 +84,8 @@ export default function App() {
           <ToastContainer position="top-right" newestOnTop />
           <Routes>
             {/* ── Halaman publik ─────────────────────────── */}
-            <Route path="/login" element={<LoginPage />} />
+            <Route path="/login" element={<LoginPage type="warga" />} />
+            <Route path="/admin/login" element={<LoginPage type="admin" />} />
 
             {/* ── Halaman Admin (hanya role 'admin') ─────── */}
             <Route 
@@ -111,11 +110,7 @@ export default function App() {
             {/* ── Halaman Warga / Halaman yang butuh Layout ─ */}
             <Route
               path="/*"
-              element={
-                <ProtectedRoute>
-                  <MainLayout />
-                </ProtectedRoute>
-              }
+              element={<MainLayout />}
             />
           </Routes>
         </NotificationProvider>

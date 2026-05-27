@@ -48,7 +48,7 @@ const SpinnerIcon = () => (
 );
 
 // ─────────────────────────────────────────────────────────────
-export default function LoginPage() {
+export default function LoginPage({ type = 'admin' }) {
   const navigate   = useNavigate();
   const { login }  = useAuth();
 
@@ -102,26 +102,30 @@ export default function LoginPage() {
       const authData = await loginUser(email.trim().toLowerCase(), password);
       login(authData);
 
-      // 🔴 TAMBAHKAN INI: Simpan ke riwayat login
-      const newHistoryItem = { 
-        email: authData.user.email, 
-        role: authData.user.role 
-      };
-      
-      // Filter agar tidak ada email duplikat, lalu gabungkan dengan yang baru
-      const updatedHistory = [
-        newHistoryItem,
-        ...loginHistory.filter(acc => acc.email !== newHistoryItem.email)
-      ].slice(0, 3); // Ambil 3 riwayat terakhir saja
-      
-      localStorage.setItem('lk_login_history', JSON.stringify(updatedHistory));
-      setLoginHistory(updatedHistory);
+      // 🔴 TAMBAHKAN INI: Simpan ke riwayat login hanya untuk admin dan petugas
+      if (['admin', 'petugas'].includes(authData.user.role)) {
+        const newHistoryItem = { 
+          email: authData.user.email, 
+          role: authData.user.role 
+        };
+        
+        // Filter agar tidak ada email duplikat, lalu gabungkan dengan yang baru
+        const updatedHistory = [
+          newHistoryItem,
+          ...loginHistory.filter(acc => acc.email !== newHistoryItem.email)
+        ].slice(0, 3); // Ambil 3 riwayat terakhir saja
+        
+        localStorage.setItem('lk_login_history', JSON.stringify(updatedHistory));
+        setLoginHistory(updatedHistory);
+      }
 
       // Redirect berdasarkan role
       if (authData.user.role === 'admin') {
         navigate('/admin/dashboard');
-      } else {
+      } else if (authData.user.role === 'petugas') {
         navigate('/petugas/dashboard');
+      } else {
+        navigate('/dashboard');
       }
     } catch (err) {
       // Cek apakah error berasal dari balasan Backend (biasanya menggunakan Axios)
@@ -547,11 +551,13 @@ export default function LoginPage() {
 
           {/* Konten tengah */}
           <div className="lk-left-body">
-            <span className="lk-portal-tag">Internal Panel</span>
-            <h1 className="lk-portal-title">Portal<br />Petugas</h1>
+            <span className="lk-portal-tag">{type === 'warga' ? 'Portal Publik' : 'Internal Panel'}</span>
+            <h1 className="lk-portal-title">{type === 'warga' ? 'Portal Warga' : <>Portal<br />Internal</>}</h1>
             <p className="lk-portal-desc">
-              Masuk untuk mengelola dan menindaklanjuti<br />
-              laporan warga secara efisien.
+              {type === 'warga'
+                ? <>Masuk untuk melaporkan fasilitas kota yang rusak<br />dan berikan dukungan terhadap laporan lainnya.</>
+                : <>Masuk sebagai Admin atau Petugas untuk mengelola<br />dan menindaklanjuti laporan warga secara efisien.</>
+              }
             </p>
           </div>
 
@@ -565,6 +571,32 @@ export default function LoginPage() {
         {/* ── Panel Kanan ────────────────────────────────────── */}
         <div className="lk-right">
           <div style={{ maxWidth: 360, width: '100%', margin: '0 auto' }}>
+            
+            {type === 'warga' && (
+              <button
+                type="button"
+                onClick={() => navigate('/dashboard')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  marginBottom: '24px',
+                  padding: 0
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="19" y1="12" x2="5" y2="12"></line>
+                  <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Kembali ke Beranda
+              </button>
+            )}
 
             {/* Header form */}
             <div className="lk-form-header">
@@ -645,7 +677,7 @@ export default function LoginPage() {
             </form>
 
             {/* Riwayat Login */}
-            {loginHistory.length > 0 && (
+            {type === 'admin' && loginHistory.length > 0 && (
               <div className="lk-demo">
                 <p className="lk-demo-title">Riwayat Login</p>
                 <div className="lk-demo-list">
