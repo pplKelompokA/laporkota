@@ -65,7 +65,9 @@ export default function LoginPage({ type = 'admin' }) {
 
   // 🟢 PASTE DI SINI: useEffect
   useEffect(() => {
-    const savedHistory = JSON.parse(localStorage.getItem('lk_login_history')) || [];
+    let savedHistory = JSON.parse(localStorage.getItem('lk_login_history')) || [];
+    // Filter out 'masyarakat' in case it was saved before the restriction was added
+    savedHistory = savedHistory.filter(item => ['admin', 'petugas'].includes(item.role?.toLowerCase()));
     setLoginHistory(savedHistory);
   }, []);
 

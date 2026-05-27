@@ -12,7 +12,7 @@ const UserDashboard = () => {
   const [stats, setStats] = useState({ hari_ini: 0, menunggu: 0, diproses: 0, selesai: 0, ditolak: 0, total: 0 });
 
   // Sort & location state
-  const [sortBy, setSortBy]         = useState('tanggal'); // 'tanggal' | 'jarak'
+  const [sortBy, setSortBy] = useState('tanggal'); // 'tanggal' | 'jarak'
   const [showBanner, setShowBanner] = useState(false);
   const { status: locationStatus, coords, requestLocation } = useUserLocation();
 
@@ -152,13 +152,13 @@ const UserDashboard = () => {
 
             {/* Tanda untuk membatalkan pelacakan jarak */}
             {sortBy === 'jarak' && (
-              <button 
+              <button
                 onClick={handleSortTanggal}
-                style={{ 
-                  background: '#ffebee', color: '#e74c3c', border: '1px solid #ffcdd2', 
-                  borderRadius: '20px', padding: '6px 12px', fontSize: '12px', 
-                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', 
-                  fontWeight: '600', marginLeft: 'auto' 
+                style={{
+                  background: '#ffebee', color: '#e74c3c', border: '1px solid #ffcdd2',
+                  borderRadius: '20px', padding: '6px 12px', fontSize: '12px',
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
+                  fontWeight: '600', marginLeft: 'auto'
                 }}
               >
                 <XCircle size={14} /> Matikan Lokasi
@@ -186,9 +186,9 @@ const UserDashboard = () => {
               : null;
             return (
               /* ── 2. Link ke Halaman Detail ── */
-              <Link 
-                to={`/laporan/${laporan.id_laporan}`} 
-                key={laporan.id_laporan} 
+              <Link
+                to={`/laporan/${laporan.id_laporan}`}
+                key={laporan.id_laporan}
                 style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
               >
                 <LaporanCard

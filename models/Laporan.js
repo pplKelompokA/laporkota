@@ -73,8 +73,8 @@ const findStats = async () => {
   const [rows] = await db.query(`
     SELECT
       SUM(CASE WHEN DATE(tanggal_laporan) = CURDATE() THEN 1 ELSE 0 END) AS hari_ini,
-      SUM(CASE WHEN status_laporan = 'menunggu'  THEN 1 ELSE 0 END)      AS menunggu,
-      SUM(CASE WHEN status_laporan = 'diproses'  THEN 1 ELSE 0 END)      AS diproses,
+      SUM(CASE WHEN status_laporan = 'menunggu' OR status_laporan = 'pending' THEN 1 ELSE 0 END) AS menunggu,
+      SUM(CASE WHEN status_laporan = 'diproses' OR status_laporan = 'in_progress' THEN 1 ELSE 0 END) AS diproses,
       SUM(CASE WHEN status_laporan = 'selesai'   THEN 1 ELSE 0 END)      AS selesai,
       SUM(CASE WHEN status_laporan = 'ditolak'   THEN 1 ELSE 0 END)      AS ditolak,
       COUNT(*)                                                           AS total

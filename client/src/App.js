@@ -18,7 +18,7 @@ import LoginPage from './pages/LoginPage';
 import UserDashboard from './pages/UserDashboard';
 import LaporanPage from './pages/LaporanPage';
 import NotFoundPage from './pages/NotFoundPage';
-import DetailLaporanPage from './pages/warga/DetailLaporanPage';
+import DetailLaporanPage from './pages/DetailLaporanPage';
 
 // ── Petugas Pages ─────────────────────────────────────────
 import PetugasDashboardPage from './pages/petugas/PetugasDashboard';

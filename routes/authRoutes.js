@@ -36,14 +36,12 @@ router.post(
 router.post(
   '/logout',
   verifyToken,
-  authorizeRoles('admin', 'petugas'),
   logout
 );
 
 router.get(
   '/me',
   verifyToken,
-  authorizeRoles('admin', 'petugas'),
   getMe
 );
 
