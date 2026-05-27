@@ -51,9 +51,9 @@ const login = async (req, res) => {
     // Normalize role field
     const role = user.role || user.id_role || null;
 
-    // Enforce only admin/petugas access
-    if (!['admin', 'petugas'].includes(role)) {
-      return res.status(403).json({ success: false, message: 'Akses ditolak. Portal ini hanya untuk Admin dan Petugas.' });
+    // Enforce only valid roles
+    if (!['admin', 'petugas', 'masyarakat'].includes(role)) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak. Role pengguna tidak valid.' });
     }
 
     if (user.status_akun && user.status_akun !== 'aktif') {

@@ -27,6 +27,11 @@ const LaporanPage = () => {
   const [laporanList, setLaporanList]     = useState([]);
   const [loading, setLoading]             = useState(true);
   const [error, setError]                 = useState(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage]     = useState(1);
+  const itemsPerPage = 10;
+  
   const [keyword, setKeyword]             = useState('');
   const [filterStatus, setFilterStatus]   = useState('semua');
   const [filterKategori, setFilterKategori] = useState('semua');
@@ -149,6 +154,11 @@ useEffect(() => {
     return matchKeyword && matchStatus && matchKategori && matchTanggal;
   });
 
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [keyword, filterStatus, filterKategori, filterTanggal, customDate, sortBy]);
+
   // ── Sort ──────────────────────────────────────────────
   const sortedLaporan = [...filteredLaporan].sort((a, b) => {
     if (sortBy === 'jarak' && coords) {
@@ -163,6 +173,9 @@ useEffect(() => {
     // Default: sort by tanggal DESC
     return new Date(b.tanggal_laporan) - new Date(a.tanggal_laporan);
   });
+
+  const paginatedLaporan = sortedLaporan.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const totalPages = Math.ceil(sortedLaporan.length / itemsPerPage);
 
   return (
     <div className="laporan-page">
@@ -278,33 +291,68 @@ useEffect(() => {
             />
           )}
 
-          {/* Laporan List */}
-          <div className="laporan-list">
-            {sortedLaporan.length > 0 ? (
-              sortedLaporan.map((laporan) => {
+          {/* Reports Grid */}
+          <div className="reports-grid">
+            {paginatedLaporan.length > 0 ? (
+              paginatedLaporan.map((laporan) => {
                 const distance = (coords && laporan.latitude != null && laporan.longitude != null)
                   ? haversineDistance(coords.lat, coords.lon, parseFloat(laporan.latitude), parseFloat(laporan.longitude))
                   : null;
                 return (
-                  /* BUNGKUS DENGAN LINK DI SINI */
                   <Link 
                     to={`/laporan/${laporan.id_laporan}`} 
                     key={laporan.id_laporan} 
                     style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
                   >
-                    <LaporanCard
-                      laporan={laporan}
-                      distance={distance}
+                    <LaporanCard 
+                      laporan={laporan} 
+                      distance={sortBy === 'jarak' ? distance : null}
                     />
                   </Link>
                 );
               })
             ) : (
               <div className="empty-state">
-                <p>Tidak ada laporan yang sesuai dengan pencarian.</p>
+                <p>Tidak ada laporan yang sesuai dengan kriteria filter.</p>
+                <button className="reset-btn" onClick={handleReset}>Reset Semua Filter</button>
               </div>
             )}
           </div>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', marginTop: '24px', paddingBottom: '24px' }}>
+              <button 
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                style={{
+                  padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', 
+                  background: currentPage === 1 ? '#f8fafc' : 'white',
+                  color: currentPage === 1 ? '#94a3b8' : '#333',
+                  cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                  fontWeight: '600'
+                }}
+              >
+                Sebelumnya
+              </button>
+              <span style={{ fontSize: '14px', color: '#64748b', fontWeight: '500' }}>
+                Halaman {currentPage} dari {totalPages}
+              </span>
+              <button 
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                style={{
+                  padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', 
+                  background: currentPage === totalPages ? '#f8fafc' : 'white',
+                  color: currentPage === totalPages ? '#94a3b8' : '#333',
+                  cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                  fontWeight: '600'
+                }}
+              >
+                Selanjutnya
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

@@ -16,10 +16,13 @@
 .stat-card {
   background: white;
   border-radius: 14px;
-  padding: 20px 18px;
+  padding: 24px 16px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
   border: 1px solid var(--border-color);
   box-shadow: 0 2px 8px rgba(49, 94, 115, 0.05);
   transition: transform 0.2s, box-shadow 0.2s;
@@ -31,24 +34,26 @@
 }
 
 .stat-icon-wrap {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  margin-bottom: 4px;
 }
 
 .stat-info {
   display: flex;
   flex-direction: column;
+  align-items: center;
 }
 
 .stat-number {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1;
   color: var(--text-dark);
 }
 
@@ -57,8 +62,8 @@
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-top: 3px;
+  letter-spacing: 0.05em;
+  margin-top: 6px;
 }
 
 /* Card color variants */
