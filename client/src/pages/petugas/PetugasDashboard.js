@@ -125,6 +125,7 @@ export default function PetugasDashboard() {
   const [toast, setToast] = useState({ show: false, message: "", type: "" });
   const [loadingSelesai, setLoadingSelesai] = useState(null); // menyimpan id laporan yang sedang diproses
   const [uploadModal, setUploadModal] = useState({ show: false, reportId: null, reportTitle: "" });
+  const [catatanText, setCatatanText] = useState("");
   const [previewUrl, setPreviewUrl] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [loadingUpload, setLoadingUpload] = useState(false);
@@ -328,6 +329,7 @@ export default function PetugasDashboard() {
       const formData = new FormData();
       formData.append("foto_bukti", selectedFile);
       formData.append("id_user", user?.id_user || "");
+      formData.append("catatan", catatanText);
 
       const response = await fetch(
         `http://localhost:5000/api/laporan/${uploadModal.reportId}/bukti-perbaikan`,
@@ -336,18 +338,21 @@ export default function PetugasDashboard() {
       const data = await response.json();
 
       if (data.success || response.ok) {
-        showToast("Foto bukti perbaikan berhasil diunggah!", "success");
+        showToast("Bukti perbaikan berhasil diunggah!", "success");
 
-        // Update data laporan secara lokal agar tombol langsung hilang & foto masuk ke detail
+        // Update data laporan secara lokal agar tombol langsung hilang & foto + catatan masuk ke detail
         setReportsData((prev) =>
           prev.map((r) =>
-            r.id === uploadModal.reportId ? { ...r, foto_bukti: data.data?.file_path || "uploaded" } : r
+            r.id === uploadModal.reportId
+              ? { ...r, foto_bukti: data.data?.file_path || "uploaded", catatan: catatanText }
+              : r
           )
         );
 
         setUploadModal({ show: false, reportId: null, reportTitle: "" });
         setPreviewUrl(null);
         setSelectedFile(null);
+        setCatatanText("");
       } else {
         showToast(data.message || "Gagal mengunggah foto", "error");
       }
@@ -737,6 +742,22 @@ export default function PetugasDashboard() {
                 </div>
               </div>
 
+              {/* Catatan Perbaikan Petugas */}
+              {detailModal.report.status === "selesai" && (
+                <div className="detail-catatan-section" style={{
+                  background: "#f0fdf4",
+                  border: "1px solid #bbf7d0",
+                  borderRadius: "8px",
+                  padding: "12px 14px",
+                  marginTop: "4px"
+                }}>
+                  <p style={{ margin: 0, fontSize: "11px", fontWeight: "700", color: "#166534", textTransform: "uppercase", letterSpacing: "0.5px" }}>Catatan Perbaikan Petugas</p>
+                  <p style={{ margin: "6px 0 0 0", fontSize: "13px", color: "#14532d", lineHeight: "1.5" }}>
+                    {detailModal.report.catatan || <em style={{ color: "#86efac" }}>Tidak ada catatan tertulis dari petugas.</em>}
+                  </p>
+                </div>
+              )}
+
               {/* Foto Bukti Perbaikan */}
               <div className="detail-bukti-section" style={{ marginTop: "12px" }}>
                 <p className="detail-bukti-label" style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-secondary)", marginBottom: "6px" }}>Foto Bukti Perbaikan</p>
@@ -768,6 +789,7 @@ export default function PetugasDashboard() {
           setUploadModal({ show: false, reportId: null, reportTitle: "" });
           setPreviewUrl(null);
           setSelectedFile(null);
+          setCatatanText("");
         }}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
@@ -781,10 +803,11 @@ export default function PetugasDashboard() {
                 setUploadModal({ show: false, reportId: null, reportTitle: "" });
                 setPreviewUrl(null);
                 setSelectedFile(null);
+                setCatatanText("");
               }}>✕</button>
             </div>
 
-            <div className="modal-body">
+            <div className="modal-body" style={{ gap: 14 }}>
               {/* Area Pilih Foto */}
               <label className="upload-area" htmlFor="file-input">
                 {previewUrl ? (
@@ -849,6 +872,28 @@ export default function PetugasDashboard() {
                   Gunakan Foto Simulasi (Demo/Test)
                 </button>
               )}
+
+              {/* Input Catatan Perbaikan */}
+              <div className="catatan-input-group" style={{ display: "flex", flexDirection: "column", gap: "6px", width: "100%" }}>
+                <label htmlFor="catatan-text" style={{ fontSize: "12px", fontWeight: "600", color: "var(--text-secondary)" }}>Catatan Hasil Perbaikan</label>
+                <textarea
+                  id="catatan-text"
+                  className="catatan-textarea"
+                  placeholder="Jelaskan tindakan perbaikan yang telah dilakukan secara detail..."
+                  value={catatanText}
+                  onChange={(e) => setCatatanText(e.target.value)}
+                  style={{
+                    width: "100%",
+                    height: "80px",
+                    padding: "10px",
+                    borderRadius: "8px",
+                    border: "1px solid var(--border)",
+                    fontSize: "13px",
+                    resize: "none",
+                    fontFamily: "inherit"
+                  }}
+                />
+              </div>
             </div>
 
             <div className="modal-footer">
@@ -856,13 +901,14 @@ export default function PetugasDashboard() {
                 setUploadModal({ show: false, reportId: null, reportTitle: "" });
                 setPreviewUrl(null);
                 setSelectedFile(null);
+                setCatatanText("");
               }}>Batal</button>
               <button
                 className="modal-submit-btn"
                 disabled={!selectedFile || loadingUpload}
                 onClick={handleUploadBukti}
               >
-                <Upload size={14} /> {loadingUpload ? "Mengunggah..." : "Kirim Foto"}
+                <Upload size={14} /> {loadingUpload ? "Mengunggah..." : "Kirim Bukti"}
               </button>
             </div>
           </div>

@@ -1,119 +1,93 @@
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const User = require('../models/User');
-const { blacklistToken } = require('../middleware/Auth');
+const User = require("../models/User");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
-// Helper: buat JWT (gunakan id_user jika ada, fallback ke _id)
-const signToken = (user) => {
-  const id_user = user.id_user || user._id || user.id;
-  const role = user.role || user.id_role || null;
-  return jwt.sign(
-    { id_user, role },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
-  );
-};
-
-// Helper: format user untuk response (toleran ke nama field berbeda)
-const safeUser = (user) => ({
-  id_user: user.id_user || user._id || user.id,
-  nama: user.nama || user.name || null,
-  email: user.email || null,
-  role: user.role || user.id_role || null,
-  status_akun: user.status_akun || user.status || null,
-});
-
-// Unified login handler
-const login = async (req, res) => {
-  try {
-    console.log('LOGIN REQ BODY:', req.body);
-    const email = (req.body.email || '').trim().toLowerCase();
-    const password = req.body.password || '';
-
-    if (!email || !password) {
-      return res.status(400).json({ success: false, message: 'Email dan password wajib diisi.' });
-    }
-
-    // Try model helper findByEmail if exists, otherwise fallback to findOne
-    let user = null;
-    if (typeof User.findByEmail === 'function') {
-      user = await User.findByEmail(email);
-    } else {
-      user = await User.findOne({ email });
-    }
-
-    if (!user) {
-      return res.status(401).json({ success: false, message: 'Email atau password salah.' });
-    }
-
-    console.log('DB USER pw length:', user.password && user.password.length);
-
-    // Normalize role field
-    const role = user.role || user.id_role || null;
-
-    // Enforce only valid roles
-    if (!['admin', 'petugas', 'masyarakat'].includes(role)) {
-      return res.status(403).json({ success: false, message: 'Akses ditolak. Role pengguna tidak valid.' });
-    }
-
-    if (user.status_akun && user.status_akun !== 'aktif') {
-      return res.status(403).json({ success: false, message: 'Akun Anda dinonaktifkan. Hubungi administrator.' });
-    }
-
-    // Coba bcrypt compare dulu (untuk password yang sudah di-hash)
-    // Jika gagal / password masih plain text, fallback ke perbandingan langsung
-    let isMatch = false;
+const register = async (req, res) => {
     try {
-      isMatch = await bcrypt.compare(password, user.password);
-    } catch (e) {
-      // bcrypt gagal parse (plain text password), fallback
-      isMatch = false;
+        const { nama_lengkap, nomor_whatsapp, password, confirmPassword } = req.body;
+
+        // Validasi
+        if (!nama_lengkap || !nomor_whatsapp || !password || !confirmPassword) {
+            return res.status(400).json({ message: "Semua field wajib diisi." });
+        }
+
+        if (password !== confirmPassword) {
+            return res.status(400).json({ message: "Konfirmasi password tidak cocok." });
+        }
+
+        // Cek duplikat
+        const existingUser = await User.findByWhatsApp(nomor_whatsapp);
+        if (existingUser) {
+            return res.status(400).json({ message: "Nomor WhatsApp sudah terdaftar." });
+        }
+
+        // Hash password
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        // Simpan
+        await User.create({
+            nama_lengkap,
+            nomor_whatsapp,
+            password: hashedPassword
+        });
+
+        res.status(201).json({ success: true, message: "Registrasi berhasil! Silakan login." });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
-
-    // Fallback untuk password plain text (seed.sql / development)
-    if (!isMatch) {
-      isMatch = (password === user.password);
-    }
-
-    console.log('PASSWORD MATCH:', isMatch);
-
-    if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Email atau password salah.' });
-    }
-
-    const token = signToken(user);
-
-    return res.status(200).json({
-      success: true,
-      message: `Selamat datang, ${user.nama || user.name || 'User'}!`,
-      data: {
-        token,
-        user: safeUser(user),
-      },
-    });
-  } catch (err) {
-    console.error('[authController.login]', err);
-    return res.status(500).json({ success: false, message: 'Kesalahan server.' });
-  }
 };
 
-const logout = async (req, res) => {
-  try {
-    blacklistToken(req.token);
-    return res.status(200).json({ success: true, message: 'Berhasil logout.' });
-  } catch (err) {
-    console.error('[authController.logout]', err);
-    return res.status(500).json({ success: false, message: 'Kesalahan server.' });
-  }
+const login = async (req, res) => {
+    try {
+        const { nomor_whatsapp, password } = req.body;
+
+        if (!nomor_whatsapp || !password) {
+            return res.status(400).json({ message: "Nomor WhatsApp dan password wajib diisi." });
+        }
+
+        const user = await User.findByWhatsApp(nomor_whatsapp);
+        if (!user) {
+            return res.status(400).json({ message: "Nomor WhatsApp tidak terdaftar." });
+        }
+
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(400).json({ message: "Password salah." });
+        }
+
+        // Buat token
+        const token = jwt.sign(
+            { id: user.id, nama: user.nama_lengkap, role: user.role },
+            process.env.JWT_SECRET || "secret",
+            { expiresIn: "1d" }
+        );
+
+        res.json({
+            success: true,
+            token,
+            user: {
+                id: user.id,
+                nama: user.nama_lengkap,
+                nomor_whatsapp: user.nomor_whatsapp,
+                role: user.role
+            }
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 };
 
 const getMe = async (req, res) => {
-  try {
-    return res.status(200).json({ success: true, data: safeUser(req.user) });
-  } catch (err) {
-    console.error('[authController.getMe]', err);
-    return res.status(500).json({ success: false, message: 'Kesalahan server.' });
-  }
+    try {
+        const user = await User.findById(req.user.id);
+        res.json({ success: true, user });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 };
 
-module.exports = { login, logout, getMe };
+module.exports = {
+    register,
+    login,
+    getMe
+};

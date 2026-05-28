@@ -1,71 +1,54 @@
-// controllers/notificationController.js
-// PBI-07 — Handler endpoint REST untuk notifikasi
-
 const Notification = require('../models/Notification');
 
-/**
- * GET /api/notifications
- * Mengambil daftar notifikasi + jumlah unread milik user yang sedang login.
- */
 const getNotifications = async (req, res) => {
   try {
-    const { id_user } = req.user; // dari middleware verifyToken
-
-    const [notifications, unreadCount] = await Promise.all([
-      Notification.getByUser(id_user, 30),
-      Notification.getUnreadCount(id_user),
-    ]);
+    const id_user = req.user.id_user; // Diambil dari middleware verifyToken
+    const notifications = await Notification.getByUser(id_user);
+    const unreadCount = await Notification.getUnreadCount(id_user);
 
     res.json({
       success: true,
       data: notifications,
-      unreadCount,
+      unreadCount: unreadCount
     });
   } catch (error) {
-    console.error('[notificationController.getNotifications]', error);
-    res.status(500).json({ success: false, message: 'Gagal mengambil notifikasi.' });
+    console.error('Error in getNotifications:', error);
+    res.status(500).json({ success: false, message: 'Internal Server Error' });
   }
 };
 
-/**
- * PATCH /api/notifications/:id_notifikasi/read
- * Tandai satu notifikasi sebagai sudah dibaca.
- */
 const markAsRead = async (req, res) => {
   try {
     const { id_notifikasi } = req.params;
-    const { id_user } = req.user;
-
-    const updated = await Notification.markAsRead(id_notifikasi, id_user);
-
-    if (!updated) {
-      return res.status(404).json({ success: false, message: 'Notifikasi tidak ditemukan.' });
+    const id_user = req.user.id_user;
+    
+    const success = await Notification.markAsRead(id_notifikasi, id_user);
+    
+    if (success) {
+      res.json({ success: true, message: 'Notification marked as read' });
+    } else {
+      res.status(404).json({ success: false, message: 'Notification not found or unauthorized' });
     }
-
-    res.json({ success: true, message: 'Notifikasi ditandai sudah dibaca.' });
   } catch (error) {
-    console.error('[notificationController.markAsRead]', error);
-    res.status(500).json({ success: false, message: 'Gagal memperbarui notifikasi.' });
+    console.error('Error in markAsRead:', error);
+    res.status(500).json({ success: false, message: 'Internal Server Error' });
   }
 };
 
-/**
- * PATCH /api/notifications/read-all
- * Tandai semua notifikasi milik user yang login sebagai sudah dibaca.
- */
 const markAllAsRead = async (req, res) => {
   try {
-    const { id_user } = req.user;
-    const count = await Notification.markAllAsRead(id_user);
-
-    res.json({
-      success: true,
-      message: `${count} notifikasi ditandai sudah dibaca.`,
-    });
+    const id_user = req.user.id_user;
+    await Notification.markAllAsRead(id_user);
+    
+    res.json({ success: true, message: 'All notifications marked as read' });
   } catch (error) {
-    console.error('[notificationController.markAllAsRead]', error);
-    res.status(500).json({ success: false, message: 'Gagal memperbarui notifikasi.' });
+    console.error('Error in markAllAsRead:', error);
+    res.status(500).json({ success: false, message: 'Internal Server Error' });
   }
 };
 
-module.exports = { getNotifications, markAsRead, markAllAsRead };
+module.exports = {
+  getNotifications,
+  markAsRead,
+  markAllAsRead
+};
