@@ -86,7 +86,6 @@ const updateStatusLaporan = async (req, res) => {
   }
 };
 
-// ── Petugas: Upload Foto Bukti Perbaikan ─────────────────────
 const uploadBuktiFoto = async (req, res) => {
   const { id } = req.params;
   const { id_user } = req.body;
