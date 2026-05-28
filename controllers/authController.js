@@ -4,19 +4,31 @@ const jwt = require("jsonwebtoken");
 
 const register = async (req, res) => {
     try {
-        const { nama_lengkap, nomor_whatsapp, password, confirmPassword } = req.body;
+        const { 
+            nama_lengkap, 
+            nomor_whatsapp, 
+            password, 
+            confirmPassword,
+            nama,
+            nomorWhatsApp,
+            konfirmasiPassword
+        } = req.body;
+
+        const final_nama = nama_lengkap || nama;
+        const final_whatsapp = nomor_whatsapp || nomorWhatsApp;
+        const final_confirm = confirmPassword || konfirmasiPassword;
 
         // Validasi
-        if (!nama_lengkap || !nomor_whatsapp || !password || !confirmPassword) {
+        if (!final_nama || !final_whatsapp || !password || !final_confirm) {
             return res.status(400).json({ message: "Semua field wajib diisi." });
         }
 
-        if (password !== confirmPassword) {
+        if (password !== final_confirm) {
             return res.status(400).json({ message: "Konfirmasi password tidak cocok." });
         }
 
         // Cek duplikat
-        const existingUser = await User.findByWhatsApp(nomor_whatsapp);
+        const existingUser = await User.findByWhatsApp(final_whatsapp);
         if (existingUser) {
             return res.status(400).json({ message: "Nomor WhatsApp sudah terdaftar." });
         }
@@ -26,8 +38,8 @@ const register = async (req, res) => {
 
         // Simpan
         await User.create({
-            nama_lengkap,
-            nomor_whatsapp,
+            nama_lengkap: final_nama,
+            nomor_whatsapp: final_whatsapp,
             password: hashedPassword
         });
 
@@ -39,13 +51,14 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
     try {
-        const { nomor_whatsapp, password } = req.body;
+        const { nomor_whatsapp, nomorWhatsApp, password } = req.body;
+        const final_whatsapp = nomor_whatsapp || nomorWhatsApp;
 
-        if (!nomor_whatsapp || !password) {
+        if (!final_whatsapp || !password) {
             return res.status(400).json({ message: "Nomor WhatsApp dan password wajib diisi." });
         }
 
-        const user = await User.findByWhatsApp(nomor_whatsapp);
+        const user = await User.findByWhatsApp(final_whatsapp);
         if (!user) {
             return res.status(400).json({ message: "Nomor WhatsApp tidak terdaftar." });
         }
