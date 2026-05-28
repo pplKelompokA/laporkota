@@ -329,6 +329,7 @@ export default function PetugasDashboard() {
       const formData = new FormData();
       formData.append("foto_bukti", selectedFile);
       formData.append("id_user", user?.id_user || "");
+      formData.append("catatan", catatanText);
 
       const response = await fetch(
         `http://localhost:5000/api/laporan/${uploadModal.reportId}/bukti-perbaikan`,
@@ -339,16 +340,19 @@ export default function PetugasDashboard() {
       if (data.success || response.ok) {
         showToast("Foto bukti perbaikan berhasil diunggah!", "success");
 
-        // Update data laporan secara lokal agar tombol langsung hilang & foto masuk ke detail
+        // Update data laporan secara lokal agar tombol langsung hilang & foto + catatan masuk ke detail
         setReportsData((prev) =>
           prev.map((r) =>
-            r.id === uploadModal.reportId ? { ...r, foto_bukti: data.data?.file_path || "uploaded" } : r
+            r.id === uploadModal.reportId
+              ? { ...r, foto_bukti: data.data?.file_path || "uploaded", catatan: catatanText }
+              : r
           )
         );
 
         setUploadModal({ show: false, reportId: null, reportTitle: "" });
         setPreviewUrl(null);
         setSelectedFile(null);
+        setCatatanText("");
       } else {
         showToast(data.message || "Gagal mengunggah foto", "error");
       }
@@ -738,6 +742,22 @@ export default function PetugasDashboard() {
                 </div>
               </div>
 
+              {/* Catatan Perbaikan Petugas */}
+              {detailModal.report.status === "selesai" && (
+                <div className="detail-catatan-section" style={{
+                  background: "#f0fdf4",
+                  border: "1px solid #bbf7d0",
+                  borderRadius: "8px",
+                  padding: "12px 14px",
+                  marginTop: "4px"
+                }}>
+                  <p style={{ margin: 0, fontSize: "11px", fontWeight: "700", color: "#166534", textTransform: "uppercase", letterSpacing: "0.5px" }}>Catatan Perbaikan Petugas</p>
+                  <p style={{ margin: "6px 0 0 0", fontSize: "13px", color: "#14532d", lineHeight: "1.5" }}>
+                    {detailModal.report.catatan || <em style={{ color: "#86efac" }}>Tidak ada catatan tertulis dari petugas.</em>}
+                  </p>
+                </div>
+              )}
+
               {/* Foto Bukti Perbaikan */}
               <div className="detail-bukti-section" style={{ marginTop: "12px" }}>
                 <p className="detail-bukti-label" style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-secondary)", marginBottom: "6px" }}>Foto Bukti Perbaikan</p>
@@ -888,7 +908,7 @@ export default function PetugasDashboard() {
                 disabled={!selectedFile || loadingUpload}
                 onClick={handleUploadBukti}
               >
-                <Upload size={14} /> {loadingUpload ? "Mengunggah..." : "Kirim Foto"}
+                <Upload size={14} /> {loadingUpload ? "Mengunggah..." : "Kirim Bukti"}
               </button>
             </div>
           </div>
