@@ -89,7 +89,7 @@ const updateStatusLaporan = async (req, res) => {
 // ── Petugas: Upload Foto Bukti Perbaikan ─────────────────────
 const uploadBuktiFoto = async (req, res) => {
   const { id } = req.params;
-  const { id_user } = req.body;
+  const { id_user, catatan } = req.body;
 
   if (!req.file) {
     return res.status(400).json({ success: false, message: "File foto diperlukan" });
@@ -100,12 +100,12 @@ const uploadBuktiFoto = async (req, res) => {
     const filePath = `/uploads/bukti/${req.file.filename}`;
     const userId = id_user || "USR-UNKNOWN";
 
-    await LaporanModel.saveFotoBukti(idFoto, id, userId, filePath);
+    await LaporanModel.saveFotoBukti(idFoto, id, userId, filePath, catatan);
 
     res.json({
       success: true,
-      message: "Foto bukti perbaikan berhasil diunggah",
-      data: { id_foto: idFoto, file_path: filePath },
+      message: "Foto bukti perbaikan dan catatan berhasil diunggah",
+      data: { id_foto: idFoto, file_path: filePath, catatan: catatan || null },
     });
   } catch (error) {
     console.error("Error uploadBuktiFoto:", error.message);
