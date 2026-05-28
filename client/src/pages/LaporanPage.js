@@ -5,7 +5,8 @@ import FilterDropdown from '../components/FilterDropdown';
 import LocationBanner from '../components/LocationBanner';
 import useUserLocation from '../hooks/useUserLocation';
 import { haversineDistance } from '../utils/geo';
-import { Search, SlidersHorizontal, Calendar, Clock, Navigation, XCircle } from 'lucide-react';
+import { Search, SlidersHorizontal, Calendar, Clock, Navigation, XCircle, Map, List } from 'lucide-react';
+import LaporanMap from './LaporanMap';
 import './LaporanPage.css';
 
 const STATUS_OPTIONS = [
@@ -31,6 +32,8 @@ const LaporanPage = () => {
   // Pagination state
   const [currentPage, setCurrentPage]     = useState(1);
   const itemsPerPage = 10;
+  
+  const [viewMode, setViewMode]           = useState('list'); // 'list' | 'map'
   
   const [keyword, setKeyword]             = useState('');
   const [filterStatus, setFilterStatus]   = useState('semua');
@@ -157,7 +160,7 @@ useEffect(() => {
   // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [keyword, filterStatus, filterKategori, filterTanggal, customDate, sortBy]);
+  }, [keyword, filterStatus, filterKategori, filterTanggal, customDate, sortBy, viewMode]);
 
   // ── Sort ──────────────────────────────────────────────
   const sortedLaporan = [...filteredLaporan].sort((a, b) => {
@@ -243,40 +246,60 @@ useEffect(() => {
           </div>
 
           {/* Sort Bar */}
-          <div className="sort-bar" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span className="sort-label">Urutkan:</span>
-            <button
-              className={`sort-btn${sortBy === 'tanggal' ? ' active' : ''}`}
-              onClick={handleSortTanggal}
-            >
-              <Clock size={13} />
-              Terbaru
-            </button>
-            <button
-              className={`sort-btn${sortBy === 'jarak' ? ' active' : ''}`}
-              onClick={handleSortJarak}
-            >
-              <Navigation size={13} />
-              Terdekat
-            </button>
-
-            {/* Tanda untuk membatalkan pelacakan jarak */}
-            {sortBy === 'jarak' && (
-              <button 
-                onClick={() => {
-                  handleSortTanggal(); // Kembalikan ke sort terbaru
-                  if (isFiltered) handleReset(); // Sekalian reset filter jika ada
-                }}
-                style={{ 
-                  background: '#ffebee', color: '#e74c3c', border: '1px solid #ffcdd2', 
-                  borderRadius: '20px', padding: '6px 12px', fontSize: '12px', 
-                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', 
-                  fontWeight: '600', marginLeft: 'auto' 
-                }}
+          <div className="sort-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span className="sort-label">Urutkan:</span>
+              <button
+                className={`sort-btn${sortBy === 'tanggal' ? ' active' : ''}`}
+                onClick={handleSortTanggal}
               >
-                <XCircle size={14} /> Matikan Lokasi & Filter
+                <Clock size={13} />
+                Terbaru
               </button>
-            )}
+              <button
+                className={`sort-btn${sortBy === 'jarak' ? ' active' : ''}`}
+                onClick={handleSortJarak}
+              >
+                <Navigation size={13} />
+                Terdekat
+              </button>
+
+              {/* Tanda untuk membatalkan pelacakan jarak */}
+              {sortBy === 'jarak' && (
+                <button 
+                  onClick={() => {
+                    handleSortTanggal(); // Kembalikan ke sort terbaru
+                    if (isFiltered) handleReset(); // Sekalian reset filter jika ada
+                  }}
+                  style={{ 
+                    background: '#ffebee', color: '#e74c3c', border: '1px solid #ffcdd2', 
+                    borderRadius: '20px', padding: '6px 12px', fontSize: '12px', 
+                    cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', 
+                    fontWeight: '600', marginLeft: 'auto' 
+                  }}
+                >
+                  <XCircle size={14} /> Matikan Lokasi & Filter
+                </button>
+              )}
+            </div>
+
+            {/* View Mode Toggle */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: '#f8fafc', padding: '4px', borderRadius: '8px' }}>
+              <button
+                className={`sort-btn${viewMode === 'list' ? ' active' : ''}`}
+                onClick={() => setViewMode('list')}
+                style={{ padding: '6px 12px', border: 'none', background: viewMode === 'list' ? 'white' : 'transparent', boxShadow: viewMode === 'list' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none', borderRadius: '6px', color: viewMode === 'list' ? '#333' : '#64748b' }}
+              >
+                <List size={16} /> List
+              </button>
+              <button
+                className={`sort-btn${viewMode === 'map' ? ' active' : ''}`}
+                onClick={() => setViewMode('map')}
+                style={{ padding: '6px 12px', border: 'none', background: viewMode === 'map' ? 'white' : 'transparent', boxShadow: viewMode === 'map' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none', borderRadius: '6px', color: viewMode === 'map' ? '#333' : '#64748b' }}
+              >
+                <Map size={16} /> Peta
+              </button>
+            </div>
           </div>
 
           {/* Location Banner */}
@@ -291,36 +314,43 @@ useEffect(() => {
             />
           )}
 
-          {/* Reports Grid */}
-          <div className="reports-grid">
-            {paginatedLaporan.length > 0 ? (
-              paginatedLaporan.map((laporan) => {
-                const distance = (coords && laporan.latitude != null && laporan.longitude != null)
-                  ? haversineDistance(coords.lat, coords.lon, parseFloat(laporan.latitude), parseFloat(laporan.longitude))
-                  : null;
-                return (
-                  <Link 
-                    to={`/laporan/${laporan.id_laporan}`} 
-                    key={laporan.id_laporan} 
-                    style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-                  >
-                    <LaporanCard 
-                      laporan={laporan} 
-                      distance={sortBy === 'jarak' ? distance : null}
-                    />
-                  </Link>
-                );
-              })
-            ) : (
-              <div className="empty-state">
-                <p>Tidak ada laporan yang sesuai dengan kriteria filter.</p>
-                <button className="reset-btn" onClick={handleReset}>Reset Semua Filter</button>
-              </div>
-            )}
-          </div>
+          {/* Reports Content */}
+          {viewMode === 'map' ? (
+            <div style={{ marginTop: '20px', marginBottom: '40px' }}>
+              {/* Tampilkan semua laporan terfilter di peta, bukan hanya paginated */}
+              <LaporanMap data={sortedLaporan} />
+            </div>
+          ) : (
+            <div className="reports-grid">
+              {paginatedLaporan.length > 0 ? (
+                paginatedLaporan.map((laporan) => {
+                  const distance = (coords && laporan.latitude != null && laporan.longitude != null)
+                    ? haversineDistance(coords.lat, coords.lon, parseFloat(laporan.latitude), parseFloat(laporan.longitude))
+                    : null;
+                  return (
+                    <Link 
+                      to={`/laporan/${laporan.id_laporan}`} 
+                      key={laporan.id_laporan} 
+                      style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+                    >
+                      <LaporanCard 
+                        laporan={laporan} 
+                        distance={sortBy === 'jarak' ? distance : null}
+                      />
+                    </Link>
+                  );
+                })
+              ) : (
+                <div className="empty-state">
+                  <p>Tidak ada laporan yang sesuai dengan kriteria filter.</p>
+                  <button className="reset-btn" onClick={handleReset}>Reset Semua Filter</button>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Pagination Controls */}
-          {totalPages > 1 && (
+          {viewMode === 'list' && totalPages > 1 && (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', marginTop: '24px', paddingBottom: '24px' }}>
               <button 
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}

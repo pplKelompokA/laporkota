@@ -20,8 +20,8 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 
 -- Index untuk mempercepat query per user
-CREATE INDEX IF NOT EXISTS idx_notifications_user
+CREATE INDEX idx_notifications_user
   ON notifications (id_user, created_at DESC);
 
-CREATE INDEX IF NOT EXISTS idx_notifications_unread
+CREATE INDEX idx_notifications_unread
   ON notifications (id_user, status_baca);

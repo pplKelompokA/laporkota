@@ -12,7 +12,8 @@ const getAllLaporan = async () => {
       p.id_penugasan,
       p.tanggal_claim,
       p.status_penugasan,
-      u.nama AS nama_petugas
+      u.nama AS nama_petugas,
+      p.id_user AS id_petugas
     FROM laporan l
     LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
     LEFT JOIN penugasan p ON l.id_laporan = p.id_laporan

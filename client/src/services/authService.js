@@ -33,10 +33,14 @@ export const logoutUser = async () => {
   const token = localStorage.getItem('token');
   if (!token) return;
 
-  await fetch(`${API_URL}/api/auth/logout`, {
-    method:  'POST',
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  try {
+    await fetch(`${API_URL}/api/auth/logout`, {
+      method:  'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch (error) {
+    console.error('Failed to logout from server, but clearing local session:', error);
+  }
 
   localStorage.removeItem('token');
   localStorage.removeItem('user');

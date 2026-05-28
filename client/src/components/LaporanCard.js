@@ -3,10 +3,12 @@ import { MapPin, ThumbsUp, Calendar, Tag, Navigation } from 'lucide-react';
 import './LaporanCard.css';
 
 const statusConfig = {
-  menunggu: { label: 'Menunggu',  className: 'status-menunggu' },
-  diproses: { label: 'Diproses',  className: 'status-diproses' },
-  selesai:  { label: 'Selesai',   className: 'status-selesai'  },
-  ditolak:  { label: 'Ditolak',   className: 'status-ditolak'  },
+  pending:     { label: 'Menunggu',  className: 'status-menunggu' },
+  menunggu:    { label: 'Menunggu',  className: 'status-menunggu' },
+  in_progress: { label: 'Diproses',  className: 'status-diproses' },
+  diproses:    { label: 'Diproses',  className: 'status-diproses' },
+  selesai:     { label: 'Selesai',   className: 'status-selesai'  },
+  ditolak:     { label: 'Ditolak',   className: 'status-ditolak'  },
 };
 
 const LaporanCard = ({ laporan, distance }) => {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { MapPin, Calendar, Tag, ThumbsUp, ArrowLeft, ImageOff, Navigation, Share2 } from 'lucide-react';
-import '../../components/LaporanCard.css';
+import '../components/LaporanCard.css';
 
 const DetailLaporanPage = () => {
   const { id } = useParams();
@@ -104,8 +104,8 @@ const DetailLaporanPage = () => {
           <div>
             <h1 style={{ margin: '0 0 12px 0', fontSize: '24px', color: '#333333' }}>{detail.judul_laporan}</h1>
             <div className="laporan-meta">
-              <span className={`status-badge status-${detail.status_laporan.toLowerCase()}`}>
-                {detail.status_laporan}
+              <span className={`status-badge status-${detail.status_laporan === 'in_progress' || detail.status_laporan === 'diproses' ? 'diproses' : detail.status_laporan === 'pending' || detail.status_laporan === 'menunggu' ? 'menunggu' : detail.status_laporan.toLowerCase()}`}>
+                {detail.status_laporan === 'in_progress' || detail.status_laporan === 'diproses' ? 'Diproses' : detail.status_laporan === 'pending' || detail.status_laporan === 'menunggu' ? 'Menunggu' : detail.status_laporan === 'selesai' ? 'Selesai' : detail.status_laporan === 'ditolak' ? 'Ditolak' : detail.status_laporan}
               </span>
               <span className="kategori-badge">
                 <Tag size={12} /> {detail.nama_kategori || 'Umum'}
