@@ -1,136 +1,214 @@
 const Laporan = require("../models/Laporan");
-const LaporanModel = require("../models/LaporanModel");
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
 
-const getStats = async (req, res) => {
-  try {
-    const stats = await Laporan.findStats();
-    res.json(stats);
-  } catch (error) {
-    console.error("Error getStats:", error.message);
-    res.status(500).json({ message: "Gagal mengambil statistik laporan" });
-  }
-};
+// Konfigurasi Multer
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const dir = "./public/uploads";
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
+        }
+        cb(null, dir);
+    },
+    filename: (req, file, cb) => {
+        cb(null, Date.now() + path.extname(file.originalname));
+    }
+});
+
+const upload = multer({ storage: storage }).single("foto");
 
 const getAllLaporan = async (req, res) => {
-  try {
-    const laporan = await Laporan.findAll();
-    res.json(laporan);
-  } catch (error) {
-    console.error("Error getAllLaporan:", error.message);
-    res.status(500).json({ message: "Gagal mengambil data laporan" });
-  }
+    try {
+        const data = await Laporan.findAll();
+        res.json(data);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 };
 
 const getLaporanById = async (req, res) => {
-  const { id } = req.params;
-  try {
-    const laporan = await Laporan.findById(id);
-    if (!laporan) {
-      return res.status(404).json({ message: "Laporan tidak ditemukan" });
+    try {
+        const data = await Laporan.findById(req.params.id);
+        if (!data) return res.status(404).json({ message: "Laporan tidak ditemukan" });
+        res.json(data);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
-    res.json(laporan);
-  } catch (error) {
-    console.error("Error getLaporanById:", error.message);
-    res.status(500).json({ message: "Gagal mengambil detail laporan" });
-  }
 };
 
-const createLaporan = async (req, res) => {
-  const { id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude } = req.body;
-  try {
-    const laporan = await Laporan.create({ id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude });
-    res.status(201).json(laporan);
-  } catch (error) {
-    console.error("Error createLaporan:", error.message);
-    res.status(500).json({ message: "Gagal menyimpan laporan" });
-  }
-};
+const validateLaporanInput = (data) => {
+    const errors = {};
 
-// ── Petugas: Ambil Tugas ──────────────────────────────────────
-const ambilTugas = async (req, res) => {
-  const { id } = req.params;
-  const { id_user } = req.body;
-
-  if (!id_user) {
-    return res.status(400).json({ success: false, message: "id_user diperlukan" });
-  }
-
-  try {
-    const idPenugasan = `PEN-${Date.now()}`;
-    await LaporanModel.ambilTugasTransaction(id, id_user, idPenugasan);
-    res.json({ success: true, message: "Tugas berhasil diambil" });
-  } catch (error) {
-    console.error("Error ambilTugas:", error.message);
-    if (error.message === "Laporan ini sudah diambil petugas lain") {
-      return res.status(409).json({ success: false, message: error.message });
+    if (!data.kategori || data.kategori.trim() === "") {
+        errors.kategori = "Kategori laporan wajib diisi.";
     }
-    res.status(500).json({ success: false, message: "Gagal mengambil tugas" });
-  }
+    if (!data.deskripsi || data.deskripsi.trim() === "") {
+        errors.deskripsi = "Deskripsi keluhan wajib diisi.";
+    }
+    if (!data.no_whatsapp || data.no_whatsapp.trim() === "") {
+        errors.no_whatsapp = "Nomor WhatsApp wajib diisi.";
+    }
+    if (!data.latitude || !data.longitude) {
+        errors.lokasi = "Lokasi GPS wajib diisi.";
+    }
+
+    return errors;
 };
 
-// ── Petugas: Update Status Laporan (selesaikan) ───────────────
-const updateStatusLaporan = async (req, res) => {
-  const { id } = req.params;
-  const { status_laporan } = req.body;
+const createLaporan = (req, res) => {
+    console.log("🔵 Request received at createLaporan");
+    console.log("REQ PARAMS:", req.params);
 
-  if (!status_laporan) {
-    return res.status(400).json({ success: false, message: "status_laporan diperlukan" });
-  }
+    upload(req, res, async (err) => {
+        if (err) {
+            console.error("❌ Multer error:", err);
+            return res.status(500).json({ 
+                success: false,
+                message: "File upload gagal: " + err.message,
+                fullError: err 
+            });
+        }
 
-  try {
-    await LaporanModel.updateStatusLaporan(id, status_laporan);
-    res.json({ success: true, message: "Status laporan berhasil diperbarui" });
-  } catch (error) {
-    console.error("Error updateStatusLaporan:", error.message);
-    res.status(500).json({ success: false, message: "Gagal memperbarui status laporan" });
-  }
-};
+        console.log("REQ BODY:", req.body);
+        console.log("REQ FILE:", req.file);
 
-// ── Petugas: Upload Foto Bukti Perbaikan ─────────────────────
-const uploadBuktiFoto = async (req, res) => {
-  const { id } = req.params;
-  const { id_user, catatan } = req.body;
+        try {
+            const { kategori, deskripsi, no_whatsapp, latitude, longitude } = req.body;
+            const nama_pelapor = req.user.nama || req.user.username || "Anonim"; // Ambil dari token
+            const foto = req.file ? req.file.filename : null;
 
-  if (!req.file) {
-    return res.status(400).json({ success: false, message: "File foto diperlukan" });
-  }
+            // Validasi foto upload
+            if (!req.file) {
+                console.warn("⚠️ File foto tidak di-upload");
+                return res.status(400).json({ 
+                    success: false,
+                    message: "File foto wajib di-upload" 
+                });
+            }
 
-  try {
-    const idFoto = `FOTO-${Date.now()}`;
-    const filePath = `/uploads/bukti/${req.file.filename}`;
-    const userId = id_user || "USR-UNKNOWN";
+            // Validasi input
+            const errors = validateLaporanInput({ kategori, deskripsi, no_whatsapp, latitude, longitude });
+            if (Object.keys(errors).length > 0) {
+                console.warn("❌ Validation errors:", errors);
+                return res.status(400).json({ 
+                    success: false,
+                    message: "Validasi gagal",
+                    errors 
+                });
+            }
 
-    await LaporanModel.saveFotoBukti(idFoto, id, userId, filePath, catatan);
+            const id_laporan = "LP-" + Date.now();
+            console.log("✅ Generated ID Laporan:", id_laporan);
 
-    res.json({
-      success: true,
-      message: "Foto bukti perbaikan dan catatan berhasil diunggah",
-      data: { id_foto: idFoto, file_path: filePath, catatan: catatan || null },
+            const newLaporan = await Laporan.create({
+                id_laporan,
+                nama_pelapor,
+                kategori,
+                deskripsi,
+                no_whatsapp,
+                latitude,
+                longitude,
+                foto
+            });
+
+            console.log("✅ Laporan created successfully:", newLaporan);
+            return res.status(201).json({
+                success: true,
+                message: "Laporan berhasil dikirim",
+                data: newLaporan
+            });
+        } catch (error) {
+            console.error("ERROR ASLI:", error);
+
+            return res.status(500).json({
+                success: false,
+                message: error.message,
+                fullError: error
+            });
+        }
     });
-  } catch (error) {
-    console.error("Error uploadBuktiFoto:", error.message);
-    res.status(500).json({ success: false, message: "Gagal menyimpan foto bukti" });
-  }
 };
 
-const getRiwayatPetugas = async (req, res) => {
-  const { id } = req.params;
-  try {
-    const riwayat = await Laporan.findHistoryByPetugas(id);
-    res.json({ success: true, data: riwayat });
-  } catch (error) {
-    console.error("Error getRiwayatPetugas:", error.message);
-    res.status(500).json({ success: false, message: "Gagal mengambil riwayat tugas petugas" });
-  }
+const getStats = async (req, res) => {
+    try {
+        const stats = await Laporan.getStats();
+        res.json(stats);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+const getLaporanHistory = async (req, res) => {
+    try {
+        const { wa } = req.query;
+
+        if (!wa || wa.trim() === "") {
+            return res.status(400).json({ error: "Nomor WhatsApp wajib diisi." });
+        }
+
+        const laporan = await Laporan.findAll({ where: { no_whatsapp: wa } });
+
+        if (laporan.length === 0) {
+            return res.status(404).json({ message: "Riwayat laporan tidak ditemukan." });
+        }
+
+        res.json(laporan);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+const updateDeskripsi = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { deskripsi } = req.body;
+
+        if (!deskripsi || deskripsi.trim() === "") {
+            return res.status(400).json({ 
+                success: false, 
+                message: "Deskripsi tidak boleh kosong." 
+            });
+        }
+
+        // Cari laporan berdasarkan ID
+        const laporan = await Laporan.findById(id);
+        if (!laporan) {
+            return res.status(404).json({ 
+                success: false, 
+                message: "Laporan tidak ditemukan." 
+            });
+        }
+
+        // Cek status laporan
+        if (laporan.status !== "menunggu") {
+            return res.status(403).json({ 
+                success: false, 
+                message: "Laporan tidak dapat diedit karena sudah diverifikasi." 
+            });
+        }
+
+        // Update deskripsi
+        await Laporan.updateDeskripsi(id, deskripsi);
+
+        res.json({
+            success: true,
+            message: "Deskripsi laporan berhasil diperbarui."
+        });
+    } catch (err) {
+        res.status(500).json({ 
+            success: false, 
+            message: err.message 
+        });
+    }
 };
 
 module.exports = {
-  getStats,
-  getAllLaporan,
-  getLaporanById,
-  createLaporan,
-  ambilTugas,
-  updateStatusLaporan,
-  uploadBuktiFoto,
-  getRiwayatPetugas,
+    getAllLaporan,
+    getLaporanById,
+    createLaporan,
+    getStats,
+    getLaporanHistory,
+    updateDeskripsi
 };
