@@ -338,7 +338,7 @@ export default function PetugasDashboard() {
       const data = await response.json();
 
       if (data.success || response.ok) {
-        showToast("Foto bukti perbaikan berhasil diunggah!", "success");
+        showToast("Bukti perbaikan berhasil diunggah!", "success");
 
         // Update data laporan secara lokal agar tombol langsung hilang & foto + catatan masuk ke detail
         setReportsData((prev) =>
