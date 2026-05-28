@@ -15,6 +15,7 @@ const findAll = async () => {
       COUNT(DISTINCT d.id_dukungan) AS jumlah_dukungan,
       u.nama AS nama_petugas,
       p.id_user AS id_petugas,
+      p.catatan_petugas AS catatan,
       (SELECT fb.file_path FROM foto_laporan fb 
        WHERE fb.id_laporan = l.id_laporan AND fb.jenis_foto = 'bukti_perbaikan' 
        LIMIT 1) AS foto_bukti
@@ -24,7 +25,7 @@ const findAll = async () => {
     LEFT JOIN dukungan_laporan d ON l.id_laporan = d.id_laporan
     LEFT JOIN penugasan p ON l.id_laporan = p.id_laporan
     LEFT JOIN users u ON p.id_user = u.id_user
-    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori, f.file_path, u.nama, p.id_user
+    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori, f.file_path, u.nama, p.id_user, p.catatan_petugas
     ORDER BY l.tanggal_laporan DESC
   `);
   return rows;
@@ -98,6 +99,7 @@ const findHistoryByPetugas = async (idPetugas) => {
       COUNT(DISTINCT d.id_dukungan) AS jumlah_dukungan,
       u.nama AS nama_petugas,
       p.id_user AS id_petugas,
+      p.catatan_petugas AS catatan,
       (SELECT fb.file_path FROM foto_laporan fb 
        WHERE fb.id_laporan = l.id_laporan AND fb.jenis_foto = 'bukti_perbaikan' 
        LIMIT 1) AS foto_bukti
@@ -108,7 +110,7 @@ const findHistoryByPetugas = async (idPetugas) => {
     INNER JOIN penugasan p ON l.id_laporan = p.id_laporan
     LEFT JOIN users u ON p.id_user = u.id_user
     WHERE p.id_user = ? AND l.status_laporan = 'selesai'
-    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori, f.file_path, u.nama, p.id_user
+    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori, f.file_path, u.nama, p.id_user, p.catatan_petugas
     ORDER BY l.tanggal_laporan DESC
   `, [idPetugas]);
   return rows;
