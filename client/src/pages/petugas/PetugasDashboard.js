@@ -125,6 +125,7 @@ export default function PetugasDashboard() {
   const [toast, setToast] = useState({ show: false, message: "", type: "" });
   const [loadingSelesai, setLoadingSelesai] = useState(null); // menyimpan id laporan yang sedang diproses
   const [uploadModal, setUploadModal] = useState({ show: false, reportId: null, reportTitle: "" });
+  const [catatanText, setCatatanText] = useState("");
   const [previewUrl, setPreviewUrl] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [loadingUpload, setLoadingUpload] = useState(false);
@@ -768,6 +769,7 @@ export default function PetugasDashboard() {
           setUploadModal({ show: false, reportId: null, reportTitle: "" });
           setPreviewUrl(null);
           setSelectedFile(null);
+          setCatatanText("");
         }}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
@@ -781,10 +783,11 @@ export default function PetugasDashboard() {
                 setUploadModal({ show: false, reportId: null, reportTitle: "" });
                 setPreviewUrl(null);
                 setSelectedFile(null);
+                setCatatanText("");
               }}>✕</button>
             </div>
 
-            <div className="modal-body">
+            <div className="modal-body" style={{ gap: 14 }}>
               {/* Area Pilih Foto */}
               <label className="upload-area" htmlFor="file-input">
                 {previewUrl ? (
@@ -849,6 +852,28 @@ export default function PetugasDashboard() {
                   Gunakan Foto Simulasi (Demo/Test)
                 </button>
               )}
+
+              {/* Input Catatan Perbaikan */}
+              <div className="catatan-input-group" style={{ display: "flex", flexDirection: "column", gap: "6px", width: "100%" }}>
+                <label htmlFor="catatan-text" style={{ fontSize: "12px", fontWeight: "600", color: "var(--text-secondary)" }}>Catatan Hasil Perbaikan</label>
+                <textarea
+                  id="catatan-text"
+                  className="catatan-textarea"
+                  placeholder="Jelaskan tindakan perbaikan yang telah dilakukan secara detail..."
+                  value={catatanText}
+                  onChange={(e) => setCatatanText(e.target.value)}
+                  style={{
+                    width: "100%",
+                    height: "80px",
+                    padding: "10px",
+                    borderRadius: "8px",
+                    border: "1px solid var(--border)",
+                    fontSize: "13px",
+                    resize: "none",
+                    fontFamily: "inherit"
+                  }}
+                />
+              </div>
             </div>
 
             <div className="modal-footer">
@@ -856,6 +881,7 @@ export default function PetugasDashboard() {
                 setUploadModal({ show: false, reportId: null, reportTitle: "" });
                 setPreviewUrl(null);
                 setSelectedFile(null);
+                setCatatanText("");
               }}>Batal</button>
               <button
                 className="modal-submit-btn"
