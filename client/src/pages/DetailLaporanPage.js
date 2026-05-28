@@ -44,22 +44,30 @@ const DetailLaporanPage = () => {
     const shareData = {
       title: `Laporan LaporKota: ${detail?.judul_laporan}`,
       text: `Mari bantu dukung penyelesaian laporan infrastruktur ini di LaporKota!`,
-      url: window.location.href, // Mengambil URL halaman web saat ini otomatis
+      url: window.location.href,
+    };
+
+    const copyToClipboard = async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        alert('Tautan laporan berhasil disalin ke clipboard! Silakan paste (tempel) di WhatsApp atau media sosial Anda.');
+      } catch (clipErr) {
+        console.error('Gagal menyalin tautan:', clipErr);
+        alert('Gagal menyalin tautan laporan.');
+      }
     };
 
     try {
-      // 1. Coba gunakan Web Share API (Sukses di HP / Mobile Browser)
       if (navigator.share) {
         await navigator.share(shareData);
       } else {
-        // 2. Fallback untuk Desktop: Salin link ke clipboard
-        await navigator.clipboard.writeText(window.location.href);
-        alert('Tautan laporan berhasil disalin ke clipboard! Silakan paste (tempel) di WhatsApp atau media sosial Anda.');
+        await copyToClipboard();
       }
     } catch (err) {
-      // Abaikan error jika user sengaja menekan tombol batal/close pada pop-up share HP
       if (err.name !== 'AbortError') {
-        console.error('Gagal membagikan tautan:', err);
+        console.error('Web Share API gagal:', err);
+        // Fallback langsung ke copy clipboard jika Web Share error (seperti InvalidStateError)
+        await copyToClipboard();
       }
     }
   };
