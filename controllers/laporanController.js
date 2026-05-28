@@ -140,6 +140,9 @@ const getStats = async (req, res) => {
     }
 };
 
+const uploadBuktiFoto = async (req, res) => {
+  const { id } = req.params;
+  const { id_user } = req.body;
 const getLaporanHistory = async (req, res) => {
     try {
         const { wa } = req.query;
