@@ -12,7 +12,7 @@ Aplikasi pelaporan fasilitas kota berbasis web. Aplikasi ini memungkinkan warga 
 - `/database` : Berisi file SQL untuk inisialisasi tabel (`init.sql`) dan data awal/dummy (`seed.sql`).
 - `/public` : Tempat penyimpanan file statis (seperti foto bukti laporan yang diupload).
 
-## 🛠️ Persiapan (Prerequisites)
+## 🛠️ Persiapan
 
 Sebelum menjalankan project ini, pastikan Anda telah menginstal:
 1. **Node.js** (versi 16 atau lebih baru)
