@@ -1,14 +1,17 @@
 const express = require("express");
 const router = express.Router();
-const { verifyToken } = require("../middleware/auth");
-const { getAllLaporan, getLaporanById, createLaporan, getStats, getLaporanHistory, updateDeskripsi } = require("../controllers/laporanController");
+const LaporanController = require("../controllers/LaporanController");
 
-// URUTAN PENTING: Route spesifik harus SEBELUM route generic!
-router.post("/", verifyToken, createLaporan);  // POST /api/laporan
-router.get("/stats", getStats);    // GET /api/laporan/stats
-router.get("/history", getLaporanHistory);  // GET /api/laporan/history (HARUS SEBELUM /:id)
-router.get("/:id", getLaporanById);  // GET /api/laporan/:id (paling generic)
-router.put("/:id/deskripsi", updateDeskripsi); // PUT /api/laporan/:id/deskripsi
-router.get("/", getAllLaporan);    // GET /api/laporan
+// GET all laporan with filters
+router.get("/", LaporanController.getAll);
+
+// GET status options
+router.get("/options/status", LaporanController.getStatusOptions);
+
+// GET kategori options
+router.get("/options/kategori", LaporanController.getKategoriOptions);
+
+// GET laporan by ID
+router.get("/:id", LaporanController.getById);
 
 module.exports = router;

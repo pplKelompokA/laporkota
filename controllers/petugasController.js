@@ -1,40 +1,82 @@
-const db = require("../config/db");
+const petugasModel = require("../models/petugasModel");
 
-// GET /api/petugas - Ambil semua petugas
-const getAllPetugas = async (req, res) => {
-  try {
-    const [rows] = await db.query(
-      `SELECT u.id_user, u.nama, u.email, u.no_hp, u.alamat, u.status_akun
-       FROM users u
-       JOIN roles r ON u.id_role = r.id_role
-       WHERE r.nama_role = 'petugas'
-       ORDER BY u.nama ASC`
-    );
-    return res.json({ success: true, data: rows });
-  } catch (err) {
-    console.error("Get petugas error:", err);
-    return res.status(500).json({ success: false, message: "Terjadi kesalahan server." });
-  }
+// GET semua petugas
+const getAllPetugas = (req, res) => {
+    petugasModel.getAllPetugas((err, results) => {
+        if (err) {
+            return res.status(500).json({ success: false, message: "Gagal mengambil data petugas", error: err.message });
+        }
+        res.json({ success: true, data: results });
+    });
 };
 
-// GET /api/petugas/:id/tugas - Ambil tugas yang sedang dikerjakan petugas
-const getTugasPetugas = async (req, res) => {
-  const { id } = req.params;
-  try {
-    const [rows] = await db.query(
-      `SELECT l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.status_laporan,
-              p.tanggal_claim, p.status_penugasan
-       FROM penugasan p
-       JOIN laporan l ON p.id_laporan = l.id_laporan
-       WHERE p.id_user = ?
-       ORDER BY p.tanggal_claim DESC`,
-      [id]
-    );
-    return res.json({ success: true, data: rows });
-  } catch (err) {
-    console.error("Get tugas petugas error:", err);
-    return res.status(500).json({ success: false, message: "Terjadi kesalahan server." });
-  }
+// GET petugas by ID
+const getPetugasById = (req, res) => {
+    const { id } = req.params;
+    petugasModel.getPetugasById(id, (err, results) => {
+        if (err) {
+            return res.status(500).json({ success: false, message: "Gagal mengambil data petugas" });
+        }
+        if (results.length === 0) {
+            return res.status(404).json({ success: false, message: "Petugas tidak ditemukan" });
+        }
+        res.json({ success: true, data: results[0] });
+    });
 };
 
-module.exports = { getAllPetugas, getTugasPetugas };
+// POST tambah petugas
+const createPetugas = (req, res) => {
+    const { nama, email, no_hp, bidang, status } = req.body;
+    if (!nama || !email) {
+        return res.status(400).json({ success: false, message: "Nama dan email wajib diisi" });
+    }
+    petugasModel.createPetugas({ nama, email, no_hp, bidang, status }, (err, result) => {
+        if (err) {
+            if (err.code === "ER_DUP_ENTRY") {
+                return res.status(400).json({ success: false, message: "Email sudah terdaftar" });
+            }
+            return res.status(500).json({ success: false, message: "Gagal menambah petugas" });
+        }
+        res.status(201).json({ success: true, message: "Petugas berhasil ditambahkan", id: result.insertId });
+    });
+};
+
+// PUT update petugas
+const updatePetugas = (req, res) => {
+    const { id } = req.params;
+    const { nama, email, no_hp, bidang, status } = req.body;
+    if (!nama || !email) {
+        return res.status(400).json({ success: false, message: "Nama dan email wajib diisi" });
+    }
+    petugasModel.updatePetugas(id, { nama, email, no_hp, bidang, status }, (err, result) => {
+        if (err) {
+            return res.status(500).json({ success: false, message: "Gagal mengupdate petugas" });
+        }
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ success: false, message: "Petugas tidak ditemukan" });
+        }
+        res.json({ success: true, message: "Petugas berhasil diupdate" });
+    });
+};
+
+// DELETE hapus petugas
+const deletePetugas = (req, res) => {
+    const { id } = req.params;
+    petugasModel.deletePetugas(id, (err, result) => {
+        if (err) {
+            return res.status(500).json({ success: false, message: "Gagal menghapus petugas" });
+        }
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ success: false, message: "Petugas tidak ditemukan" });
+        }
+        res.json({ success: true, message: "Petugas berhasil dihapus" });
+    });
+};
+
+module.exports = {
+    getAllPetugas,
+    getPetugasById,
+    createPetugas,
+    updatePetugas,
+    deletePetugas
+};

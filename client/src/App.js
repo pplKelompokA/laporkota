@@ -1,85 +1,64 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import './App.css';
-import Sidebar from './components/Sidebar';
-import TopBar from './components/TopBar';
-import UserDashboard from './pages/UserDashboard';
-import LaporanPage from './pages/LaporanPage';
-import BuatLaporan from './pages/BuatLaporan';
-import DetailLaporan from './pages/DetailLaporan';
-import EditLaporan from './pages/EditLaporan';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import { AuthProvider } from './context/AuthContext';
-import ProtectedRoute from './components/ProtectedRoute';
-
-function AppLayout({ children, title }) {
-  return (
-    <div className="layout-container">
-      <Sidebar />
-      <div className="main-content">
-        <TopBar pageTitle={title} />
-        <div className="page-content">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
+import React, { useState } from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import Sidebar from "./components/Sidebar";
+import Dashboard from "./pages/Dashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import ManajemenLaporan from "./pages/ManajemenLaporan";
+import ManajemenPetugas from "./pages/ManajemenPetugas";
+import KategoriManagement from "./pages/KategoriManagement";
+import FormLaporan from "./pages/FormLaporan";
+import "./App.css";
 
 function App() {
-  return (
-    <AuthProvider>
-      <Router>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          
-          <Route path="/" element={<Navigate to="/dashboard" />} />
-          
-          <Route path="/dashboard" element={
-            <ProtectedRoute>
-              <AppLayout title="Dashboard">
-                <UserDashboard />
-              </AppLayout>
-            </ProtectedRoute>
-          } />
-          
-          <Route path="/laporan" element={
-            <ProtectedRoute>
-              <AppLayout title="Daftar Laporan">
-                <LaporanPage />
-              </AppLayout>
-            </ProtectedRoute>
-          } />
-          
-          <Route path="/buat-laporan" element={
-            <ProtectedRoute>
-              <AppLayout title="Buat Laporan">
-                <BuatLaporan />
-              </AppLayout>
-            </ProtectedRoute>
-          } />
-          
-          <Route path="/laporan/:id" element={
-            <ProtectedRoute>
-              <AppLayout title="Detail Laporan">
-                <DetailLaporan />
-              </AppLayout>
-            </ProtectedRoute>
-          } />
-          
-          <Route path="/laporan/:id/edit" element={
-            <ProtectedRoute>
-              <AppLayout title="Edit Laporan">
-                <EditLaporan />
-              </AppLayout>
-            </ProtectedRoute>
-          } />
-        </Routes>
-      </Router>
-    </AuthProvider>
-  );
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+
+    const toggleSidebar = () => {
+        setSidebarOpen(!sidebarOpen);
+    };
+
+    return (
+        <Router>
+            <ToastContainer
+                position="top-right"
+                autoClose={3000}
+                hideProgressBar={false}
+                newestOnTop={true}
+                closeOnClick
+                rtl={false}
+                pauseOnFocusLoss
+                draggable
+                pauseOnHover
+                theme="light"
+            />
+            <div className="app-container">
+                <Sidebar isOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
+                <div className="app-main">
+                    <header className="app-header">
+                        <button className="menu-btn" onClick={toggleSidebar}>
+                            ☰
+                        </button>
+                        <h2>LaporKota - Sistem Pelaporan Kota</h2>
+                        <div className="header-actions">
+                            <button className="profile-btn">👤</button>
+                        </div>
+                    </header>
+                    <main className="app-content">
+                        <Routes>
+                            <Route path="/" element={<Dashboard />} />
+                            <Route path="/dashboard" element={<Dashboard />} />
+                            <Route path="/admin-dashboard" element={<AdminDashboard />} />
+                            <Route path="/manajemen-laporan" element={<ManajemenLaporan />} />
+                            <Route path="/manajemen-petugas" element={<ManajemenPetugas />} />
+                            <Route path="/kategori" element={<KategoriManagement />} />
+                            <Route path="/laporan/buat" element={<FormLaporan />} />
+                        </Routes>
+                    </main>
+                </div>
+            </div>
+        </Router>
+    );
 }
 
 export default App;

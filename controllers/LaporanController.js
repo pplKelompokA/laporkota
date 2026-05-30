@@ -1,93 +1,111 @@
-const laporanModel = require("../models/laporanModel");
+const LaporanModel = require("../models/Laporan");
 
-const getAllLaporan = async (req, res) => {
-  try {
-    const laporan = await laporanModel.getAllLaporan();
-    const statistik = await laporanModel.getDashboardStats();
+// Get all laporan dengan filter
+exports.getAll = (req, res) => {
+    const filters = {
+        search: req.query.search || "",
+        status: req.query.status || "semua",
+        kategori: req.query.kategori || "semua",
+        limit: parseInt(req.query.limit) || 10,
+        offset: parseInt(req.query.offset) || 0
+    };
 
-    res.status(200).json({
-      success: true,
-      message: "Data laporan berhasil diambil",
-      data: laporan,
-      statistik,
-    });
-  } catch (error) {
-    console.error("Error getAllLaporan:", error);
-    res.status(500).json({
-      success: false,
-      message: "Terjadi kesalahan pada server",
-    });
-  }
-};
+    LaporanModel.getAll(filters, (err, results) => {
+        if (err) {
+            return res.status(500).json({
+                success: false,
+                message: "Error mengambil data laporan",
+                error: err.message
+            });
+        }
 
-const ambilTugas = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { id_user } = req.body;
+        // Ambil total count
+        LaporanModel.getTotal(filters, (totalErr, totalResults) => {
+            if (totalErr) {
+                return res.status(500).json({
+                    success: false,
+                    message: "Error menghitung total",
+                    error: totalErr.message
+                });
+            }
 
-    if (!id_user) {
-      return res.status(400).json({
-        success: false,
-        message: "id_user petugas wajib diisi",
-      });
-    }
-
-    const idPenugasan = `PNG-${Date.now()}`;
-
-    try {
-      await laporanModel.ambilTugasTransaction(id, id_user, idPenugasan);
-      res.status(200).json({
-        success: true,
-        message: "Tugas berhasil diambil",
-      });
-    } catch (dbError) {
-      if (dbError.message === 'Laporan ini sudah diambil petugas lain') {
-        return res.status(400).json({
-          success: false,
-          message: dbError.message,
+            res.json({
+                success: true,
+                message: "Data laporan berhasil diambil",
+                data: results,
+                pagination: {
+                    total: totalResults[0].total,
+                    limit: filters.limit,
+                    offset: filters.offset,
+                    page: Math.floor(filters.offset / filters.limit) + 1
+                }
+            });
         });
-      }
-      throw dbError;
-    }
-  } catch (error) {
-    console.error("Error ambilTugas:", error);
-    res.status(500).json({
-      success: false,
-      message: "Terjadi kesalahan pada server",
     });
-  }
 };
 
-const updateStatusLaporan = async (req, res) => {
-  try {
+// Get laporan by ID
+exports.getById = (req, res) => {
     const { id } = req.params;
-    const { status_baru } = req.body;
 
-    const validStatus = ["pending", "in_progress", "selesai", "ditolak"];
-    if (!status_baru || !validStatus.includes(status_baru)) {
-      return res.status(400).json({
-        success: false,
-        message: `Status tidak valid. Gunakan salah satu: ${validStatus.join(", ")}`,
-      });
-    }
+    LaporanModel.getById(id, (err, results) => {
+        if (err) {
+            return res.status(500).json({
+                success: false,
+                message: "Error mengambil detail laporan",
+                error: err.message
+            });
+        }
 
-    await laporanModel.updateStatusLaporan(id, status_baru);
+        if (results.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Laporan tidak ditemukan"
+            });
+        }
 
-    res.status(200).json({
-      success: true,
-      message: `Status laporan berhasil diubah menjadi ${status_baru}`,
+        res.json({
+            success: true,
+            message: "Detail laporan berhasil diambil",
+            data: results[0]
+        });
     });
-  } catch (error) {
-    console.error("Error updateStatusLaporan:", error);
-    res.status(500).json({
-      success: false,
-      message: "Terjadi kesalahan pada server",
-    });
-  }
 };
 
-module.exports = {
-  getAllLaporan,
-  ambilTugas,
-  updateStatusLaporan,
-};
+// Get status options
+exports.getStatusOptions = (req, res) => {
+    LaporanModel.getStatusOptions((err, results) => {
+        if (err) {
+            return res.status(500).json({
+                success: false,
+                message: "Error mengambil status",
+                error: err.message
+            });
+        }
+
+        res.json({
+            success: true,
+            data: results.map(r => r.status)
+        });
+    });
+};
+
+// Get kategori options
+exports.getKategoriOptions = (req, res) => {
+    LaporanModel.getKategoriOptions((err, results) => {
+        if (err) {
+            return res.status(500).json({
+                success: false,
+                message: "Error mengambil kategori",
+                error: err.message
+            });
+        }
+
+        res.json({
+            success: true,
+            data: results.map(r => r.kategori)
+        });
+    });
+};
+
+module.exports = exports;
