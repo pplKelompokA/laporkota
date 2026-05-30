@@ -36,7 +36,7 @@ const UserDashboard = () => {
 
   return (
     <div className="dashboard-wrapper-v2">
-      <h1 className="dashboard-title-v2">Dashboard</h1>
+      <h1 className="dashboard-title-v2">Beranda</h1>
       
       <div className="stats-grid-v2">
         <div className="stat-card-v2 card-hari-ini">

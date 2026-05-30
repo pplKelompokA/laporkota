@@ -1,94 +1,68 @@
 const db = require("../config/db");
 
-const LaporanModel = {
-    // Get all laporan with filters
-    getAll: (filters = {}, callback) => {
-        let query = "SELECT * FROM laporan WHERE 1=1";
-        const params = [];
+const Laporan = {
+    findAll: async (filter = null) => {
+        let query = "SELECT * FROM laporan";
+        let params = [];
 
-        if (filters.search) {
-            query += " AND judul LIKE ?";
-            params.push(`%${filters.search}%`);
+        if (filter && filter.where) {
+            if (filter.where.no_whatsapp && filter.where.nama_pelapor) {
+                query += " WHERE no_whatsapp = ? OR nama_pelapor = ?";
+                params.push(filter.where.no_whatsapp, filter.where.nama_pelapor);
+            } else if (filter.where.no_whatsapp) {
+                query += " WHERE no_whatsapp = ?";
+                params.push(filter.where.no_whatsapp);
+            }
         }
 
-        if (filters.status && filters.status !== 'semua') {
-            query += " AND status = ?";
-            params.push(filters.status);
-        }
-
-        if (filters.kategori && filters.kategori !== 'semua') {
-            query += " AND kategori = ?";
-            params.push(filters.kategori);
-        }
-
-        query += " ORDER BY tanggal DESC";
-
-        if (filters.limit) {
-            query += " LIMIT ? OFFSET ?";
-            params.push(filters.limit, filters.offset || 0);
-        }
-
-        db.query(query, params, callback);
+        query += " ORDER BY created_at DESC";
+        const [rows] = await db.query(query, params);
+        return rows;
     },
 
-    // Get laporan by ID
-    getById: (id, callback) => {
-        const query = "SELECT * FROM laporan WHERE id = ?";
-        db.query(query, [id], callback);
+    findById: async (id) => {
+        const [rows] = await db.query("SELECT * FROM laporan WHERE id_laporan = ?", [id]);
+        return rows[0];
     },
 
-    // Get all status options
-    getStatusOptions: (callback) => {
-        const query = "SELECT DISTINCT status FROM laporan ORDER BY status";
-        db.query(query, callback);
+    create: async (data) => {
+        const { id_laporan, nama_pelapor, kategori, deskripsi, no_whatsapp, latitude, longitude, foto } = data;
+        const query = `
+            INSERT INTO laporan 
+            (id_laporan, nama_pelapor, kategori, deskripsi, no_whatsapp, latitude, longitude, foto, status) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'menunggu')
+        `;
+        const params = [id_laporan, nama_pelapor, kategori, deskripsi, no_whatsapp, latitude, longitude, foto];
+        await db.query(query, params);
+        return { id_laporan, ...data, status: 'menunggu' };
     },
 
-    // Get all kategori options
-    getKategoriOptions: (callback) => {
-        const query = "SELECT DISTINCT kategori FROM laporan ORDER BY kategori";
-        db.query(query, callback);
+    getStats: async () => {
+        const query = `
+            SELECT 
+                COUNT(*) as total,
+                SUM(CASE WHEN DATE(created_at) = CURDATE() THEN 1 ELSE 0 END) as hari_ini,
+                SUM(CASE WHEN status = 'menunggu' THEN 1 ELSE 0 END) as menunggu,
+                SUM(CASE WHEN status = 'diproses' THEN 1 ELSE 0 END) as diproses,
+                SUM(CASE WHEN status = 'selesai' THEN 1 ELSE 0 END) as selesai,
+                SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) as ditolak
+            FROM laporan
+        `;
+        const [rows] = await db.query(query);
+        return rows[0];
     },
 
-    // Get total count with filters
-    getTotal: (filters = {}, callback) => {
-        let query = "SELECT COUNT(*) as total FROM laporan WHERE 1=1";
-        const params = [];
-
-        if (filters.search) {
-            query += " AND judul LIKE ?";
-            params.push(`%${filters.search}%`);
-        }
-
-        if (filters.status && filters.status !== 'semua') {
-            query += " AND status = ?";
-            params.push(filters.status);
-        }
-
-        if (filters.kategori && filters.kategori !== 'semua') {
-            query += " AND kategori = ?";
-            params.push(filters.kategori);
-        }
-
-        db.query(query, params, callback);
+    updateDeskripsi: async (id, deskripsi) => {
+        const query = "UPDATE laporan SET deskripsi = ? WHERE id_laporan = ?";
+        const [result] = await db.query(query, [deskripsi, id]);
+        return result;
     },
 
-    // Assign petugas ke laporan
-    assignPetugas: (idLaporan, idPetugas, callback) => {
-        db.query(
-            "UPDATE laporan SET id_petugas = ?, status = 'Diproses' WHERE id = ?",
-            [idPetugas, idLaporan],
-            callback
-        );
-    },
-
-    // Unassign petugas dari laporan
-    unassignPetugas: (idLaporan, callback) => {
-        db.query(
-            "UPDATE laporan SET id_petugas = NULL WHERE id = ?",
-            [idLaporan],
-            callback
-        );
+    cancelLaporan: async (id, alasan) => {
+        const query = "UPDATE laporan SET status = 'dibatalkan', alasan_pembatalan = ? WHERE id_laporan = ?";
+        const [result] = await db.query(query, [alasan, id]);
+        return result;
     }
 };
 
-module.exports = LaporanModel;
+module.exports = Laporan;

@@ -185,3 +185,209 @@
   color: #94a3b8;
   font-style: italic;
 }
+
+/* Actions layout */
+.actions-right-group {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.btn-cancel-report-v2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn-cancel-report-v2:hover {
+  background-color: #dc2626;
+}
+
+.btn-cancel-report-v2:active {
+  transform: scale(0.98);
+}
+
+/* Badge Dibatalkan */
+.status-badge-mini.badge-dibatalkan {
+  background-color: #fee2e2;
+  color: #ef4444;
+}
+
+/* Cancel Reason Box */
+.cancel-reason-box {
+  background-color: #fef2f2;
+  border-left: 4px solid #ef4444;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+  margin-bottom: 25px;
+}
+
+.text-danger {
+  color: #ef4444 !important;
+}
+
+.reason-text-danger {
+  background-color: transparent !important;
+  padding: 0 !important;
+  color: #7f1d1d !important;
+  font-weight: 500;
+}
+
+/* Modal Styling */
+.cancel-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.25s ease-out;
+}
+
+.cancel-modal-card {
+  background: white;
+  width: 90%;
+  max-width: 500px;
+  border-radius: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  padding: 30px;
+  animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cancel-modal-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.cancel-warning-icon {
+  color: #ef4444;
+  margin-bottom: 15px;
+}
+
+.cancel-modal-header h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.cancel-modal-prompt {
+  color: #475569;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.cancel-reason-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.cancel-reason-input-group label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  text-align: left;
+}
+
+.cancel-reason-input-group textarea {
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #334155;
+  outline: none;
+  resize: none;
+  transition: border-color 0.2s;
+}
+
+.cancel-reason-input-group textarea:focus {
+  border-color: #ef4444;
+}
+
+.modal-error-message {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.cancel-modal-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 25px;
+}
+
+.btn-modal-back {
+  background-color: #f1f5f9;
+  color: #475569;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-modal-back:hover {
+  background-color: #e2e8f0;
+}
+
+.btn-modal-confirm {
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-modal-confirm:hover {
+  background-color: #dc2626;
+}
+
+.btn-modal-confirm:disabled, .btn-modal-back:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
