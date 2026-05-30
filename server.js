@@ -19,6 +19,7 @@ const laporanRoutes = require("./routes/laporan");
 const authRoutes = require("./routes/auth");
 
 app.use("/api/laporan", laporanRoutes);
+app.use("/api/reports", laporanRoutes); // Mendukung path /api/reports sesuai user story
 app.use("/api/auth", authRoutes);
 
 // Fallback to React App

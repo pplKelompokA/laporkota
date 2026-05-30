@@ -51,6 +51,12 @@ const Laporan = {
         const query = "UPDATE laporan SET deskripsi = ? WHERE id_laporan = ?";
         const [result] = await db.query(query, [deskripsi, id]);
         return result;
+    },
+
+    cancelLaporan: async (id, alasan) => {
+        const query = "UPDATE laporan SET status = 'dibatalkan', alasan_pembatalan = ? WHERE id_laporan = ?";
+        const [result] = await db.query(query, [alasan, id]);
+        return result;
     }
 };
 

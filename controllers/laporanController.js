@@ -1,4 +1,5 @@
 const Laporan = require("../models/Laporan");
+const User = require("../models/User");
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
@@ -181,8 +182,10 @@ const updateDeskripsi = async (req, res) => {
             });
         }
 
-        // Cek status laporan
-        if (laporan.status !== "menunggu") {
+        // Cek status laporan (case insensitive, support 'menunggu', 'belum_diverifikasi', 'belum diverifikasi')
+        const statusLower = laporan.status ? laporan.status.toLowerCase().replace(/_/g, ' ') : '';
+        const allowedStatuses = ['menunggu', 'belum diverifikasi'];
+        if (!allowedStatuses.includes(statusLower)) {
             return res.status(403).json({ 
                 success: false, 
                 message: "Laporan tidak dapat diedit karena sudah diverifikasi." 
@@ -204,11 +207,58 @@ const updateDeskripsi = async (req, res) => {
     }
 };
 
+const cancelLaporan = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { alasan } = req.body;
+
+        // Cari laporan berdasarkan ID
+        const laporan = await Laporan.findById(id);
+        if (!laporan) {
+            return res.status(404).json({ 
+                success: false, 
+                message: "Laporan tidak ditemukan." 
+            });
+        }
+
+        // Validasi status laporan sebelum dibatalkan (case insensitive, support 'menunggu', 'belum_diverifikasi', 'belum diverifikasi')
+        const statusLower = laporan.status ? laporan.status.toLowerCase().replace(/_/g, ' ') : '';
+        const allowedStatuses = ['menunggu', 'belum diverifikasi', 'menunggu verifikasi'];
+        if (!allowedStatuses.includes(statusLower)) {
+            return res.status(400).json({ 
+                success: false, 
+                message: `Laporan tidak bisa dibatalkan karena statusnya sudah '${laporan.status}'.` 
+            });
+        }
+
+        const alasanFinal = alasan || "Fasilitas sudah diperbaiki mandiri";
+
+        // Update status di DB
+        await Laporan.cancelLaporan(id, alasanFinal);
+
+        res.json({
+            success: true,
+            message: "Laporan berhasil dibatalkan.",
+            data: {
+                id_laporan: id,
+                status: "dibatalkan",
+                alasan_pembatalan: alasanFinal
+            }
+        });
+    } catch (err) {
+        res.status(500).json({ 
+            success: false, 
+            message: err.message 
+        });
+    }
+};
+
 module.exports = {
     getAllLaporan,
     getLaporanById,
     createLaporan,
     getStats,
     getLaporanHistory,
-    updateDeskripsi
+    updateDeskripsi,
+    cancelLaporan
 };

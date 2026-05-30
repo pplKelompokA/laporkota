@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, X, Info } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import './EditLaporan.css';
 
 const EditLaporan = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { token } = useAuth();
   const [deskripsi, setDeskripsi] = useState('');
   const [laporan, setLaporan] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -19,7 +21,9 @@ const EditLaporan = () => {
         if (!res.ok) throw new Error('Laporan tidak ditemukan');
         const data = await res.json();
         
-        if (data.status !== 'menunggu') {
+        const statusLower = data.status ? data.status.toLowerCase().replace(/_/g, ' ') : '';
+        const allowedStatuses = ['menunggu', 'belum diverifikasi'];
+        if (!allowedStatuses.includes(statusLower)) {
           setError('Laporan ini tidak dapat diedit karena sudah diverifikasi.');
         } else {
           setLaporan(data);
@@ -44,10 +48,11 @@ const EditLaporan = () => {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`http://localhost:5000/api/laporan/${id}/deskripsi`, {
+      const res = await fetch(`http://localhost:5000/api/laporan/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({ deskripsi }),
       });
