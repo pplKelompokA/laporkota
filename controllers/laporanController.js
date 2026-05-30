@@ -253,6 +253,51 @@ const cancelLaporan = async (req, res) => {
     }
 };
 
+const getLaporanku = async (req, res) => {
+    try {
+        if (!req.user || !req.user.id) {
+            console.log("getLaporanku: No user in req.user");
+            return res.status(401).json({ success: false, message: "Akses ditolak. Silakan login terlebih dahulu." });
+        }
+
+        console.log("=== getLaporanku DEBUG ===");
+        console.log("req.user from JWT:", req.user);
+
+        const user = await User.findById(req.user.id);
+        if (!user) {
+            console.log("getLaporanku: User not found in DB for ID", req.user.id);
+            return res.status(404).json({ success: false, message: "User tidak ditemukan." });
+        }
+
+        console.log("User retrieved from DB:", user);
+        console.log("Filtering reports for no_whatsapp:", user.nomor_whatsapp, "or nama_pelapor:", user.nama);
+
+        const allLaporan = await Laporan.findAll({ 
+            where: { 
+                no_whatsapp: user.nomor_whatsapp, 
+                nama_pelapor: user.nama 
+            } 
+        });
+
+        // Filter ketat agar HANYA menampilkan laporan milik user login (nama_pelapor harus sama dengan user.nama)
+        // Ini mencegah menampilkan laporan milik warga lain yang kebetulan memiliki no_whatsapp sama (karena testing data)
+        const filteredLaporan = allLaporan.filter(l => 
+            l.nama_pelapor && l.nama_pelapor.toLowerCase() === user.nama.toLowerCase()
+        );
+
+        console.log("Laporan count fetched (raw):", allLaporan.length, " (filtered):", filteredLaporan.length);
+        console.log("==========================");
+
+        res.json({
+            success: true,
+            data: filteredLaporan
+        });
+    } catch (err) {
+        console.error("getLaporanku Error:", err);
+        res.status(500).json({ success: false, message: err.message });
+    }
+};
+
 module.exports = {
     getAllLaporan,
     getLaporanById,
@@ -260,5 +305,6 @@ module.exports = {
     getStats,
     getLaporanHistory,
     updateDeskripsi,
-    cancelLaporan
+    cancelLaporan,
+    getLaporanku
 };

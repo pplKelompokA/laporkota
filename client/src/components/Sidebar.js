@@ -1,27 +1,27 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutGrid, FileText, PlusCircle } from 'lucide-react';
+import { Home, ClipboardList, PlusCircle } from 'lucide-react';
 import './Sidebar.css';
 
 const Sidebar = () => {
   return (
     <div className="sidebar">
       <div className="sidebar-logo">
-        <h2 className="logo-text">LOGO</h2>
+        <h2 className="logo-text">LaporKota</h2>
       </div>
       
       <div className="sidebar-nav">
         <NavLink to="/dashboard" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
-          <LayoutGrid size={20} className="nav-icon" />
-          <span>Dashboard</span>
+          <Home size={20} className="nav-icon" />
+          <span>Beranda</span>
         </NavLink>
-        <NavLink to="/laporan" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
-          <FileText size={20} className="nav-icon" />
-          <span>Laporan</span>
+        <NavLink to="/laporanku" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+          <ClipboardList size={20} className="nav-icon" />
+          <span>Riwayat Laporan</span>
         </NavLink>
         <NavLink to="/buat-laporan" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
           <PlusCircle size={20} className="nav-icon" />
-          <span>Pelaporan Warga</span>
+          <span>Buat Laporan</span>
         </NavLink>
       </div>
     </div>

@@ -11,7 +11,7 @@ const statusConfig = {
   dibatalkan: { label: 'DIBATALKAN', className: 'badge-dibatalkan' }
 };
 
-const LaporanCard = ({ laporan }) => {
+const LaporanCard = ({ laporan, isPrivate }) => {
   const navigate = useNavigate();
   const {
     id_laporan,
@@ -36,6 +36,7 @@ const LaporanCard = ({ laporan }) => {
     <div className="report-item-card">
       <div className="report-card-main">
         <div className="report-card-header">
+          <span className="report-id-text">{id_laporan}</span>
           <span className={`status-badge-mini ${currentStatus.className}`}>{currentStatus.label}</span>
           <span className="category-badge-mini">
             <Tag size={12} /> {kategori}
@@ -56,8 +57,8 @@ const LaporanCard = ({ laporan }) => {
         </div>
       </div>
 
-      <div className="report-card-side">
-        <span className="reporter-name">Pelapor: {nama_pelapor}</span>
+      <div className="report-card-side" style={isPrivate ? { justifyContent: 'center' } : {}}>
+        {!isPrivate && <span className="reporter-name">Pelapor: {nama_pelapor}</span>}
         <button 
           className="btn-detail-mini" 
           onClick={() => navigate(`/laporan/${id_laporan}`)}

@@ -5,9 +5,14 @@ const Laporan = {
         let query = "SELECT * FROM laporan";
         let params = [];
 
-        if (filter && filter.where && filter.where.no_whatsapp) {
-            query += " WHERE no_whatsapp = ?";
-            params.push(filter.where.no_whatsapp);
+        if (filter && filter.where) {
+            if (filter.where.no_whatsapp && filter.where.nama_pelapor) {
+                query += " WHERE no_whatsapp = ? OR nama_pelapor = ?";
+                params.push(filter.where.no_whatsapp, filter.where.nama_pelapor);
+            } else if (filter.where.no_whatsapp) {
+                query += " WHERE no_whatsapp = ?";
+                params.push(filter.where.no_whatsapp);
+            }
         }
 
         query += " ORDER BY created_at DESC";
