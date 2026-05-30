@@ -1,0 +1,137 @@
+/* ─── Banner Container ────────────────────────────────── */
+.location-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: #f0f7ff;
+  border: 1.5px solid #bfdbfe;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  animation: bannerSlideIn 0.25s ease;
+}
+
+@keyframes bannerSlideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Denied / error state */
+.location-banner.banner-denied {
+  background: #fff5f5;
+  border-color: #fecaca;
+}
+
+/* Requesting state */
+.location-banner.banner-requesting {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+/* ─── Icon ────────────────────────────────────────────── */
+.banner-icon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.banner-denied .banner-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.banner-requesting .banner-icon {
+  background: #fef9c3;
+  color: #b45309;
+}
+
+/* ─── Content ─────────────────────────────────────────── */
+.banner-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e3a5f;
+  margin: 0 0 3px;
+}
+
+.banner-denied .banner-title { color: #7f1d1d; }
+.banner-requesting .banner-title { color: #78350f; }
+
+.banner-desc {
+  font-size: 12.5px;
+  color: #4b6d8f;
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.banner-denied .banner-desc { color: #991b1b; }
+.banner-requesting .banner-desc { color: #92400e; }
+
+/* ─── Action Buttons ──────────────────────────────────── */
+.banner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.banner-allow-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  padding: 7px 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.banner-allow-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.banner-allow-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.banner-dismiss-btn {
+  background: transparent;
+  color: #64748b;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 20px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.banner-dismiss-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+/* Spinning loader icon */
+.banner-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}

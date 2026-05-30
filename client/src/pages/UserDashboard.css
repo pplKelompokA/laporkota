@@ -1,0 +1,116 @@
+.dashboard-wrapper-v2 {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.dashboard-title-v2 {
+  font-size: 26px;
+  font-weight: 800;
+  color: #1e3a5f;
+  margin-bottom: 25px;
+}
+
+.stats-grid-v2 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+@media (max-width: 1200px) {
+  .stats-grid-v2 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-grid-v2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.stat-card-v2 {
+  background: white;
+  padding: 25px 20px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+  border: 1px solid #f1f5f9;
+}
+
+.stat-icon-v2 {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-hari-ini .stat-icon-v2 { background-color: #f0f7ff; color: #3b82f6; }
+.card-menunggu .stat-icon-v2 { background-color: #fffbeb; color: #f59e0b; }
+.card-diproses .stat-icon-v2 { background-color: #f5f3ff; color: #8b5cf6; }
+.card-selesai .stat-icon-v2 { background-color: #f0fdf4; color: #22c55e; }
+.card-ditolak .stat-icon-v2 { background-color: #fef2f2; color: #ef4444; }
+
+.stat-content-v2 {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-value-v2 {
+  font-size: 24px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.stat-label-v2 {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+.latest-reports-section-v2 {
+  margin-top: 20px;
+}
+
+.section-title-v2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e3a5f;
+  margin-bottom: 20px;
+}
+
+.reports-column-v2 {
+  display: flex;
+  flex-direction: column;
+}
+
+.view-all-wrapper-v2 {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.btn-view-all-v2 {
+  text-decoration: none;
+  color: #72a1b5;
+  font-weight: 700;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.btn-view-all-v2:hover {
+  color: #1e3a5f;
+}
+
+.no-data-text {
+  text-align: center;
+  padding: 40px;
+  color: #94a3b8;
+}
