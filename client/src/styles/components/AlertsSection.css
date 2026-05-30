@@ -1,0 +1,147 @@
+/* Alerts Section */
+.alerts-section {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 25px;
+    border-top: 4px solid #e74c3c;
+}
+
+.alerts-section h2 {
+    margin: 0 0 20px 0;
+    color: #2c3e50;
+    font-size: 20px;
+}
+
+.alerts-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.alert-group {
+    border-radius: 10px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-left: 5px solid #e74c3c;
+}
+
+.alert-group h3 {
+    margin: 0 0 15px 0;
+    color: #2c3e50;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.alerts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.alert-item {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid;
+    transition: all 0.3s ease;
+}
+
+.alert-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateX(5px);
+}
+
+.alert-item.alert-danger {
+    border-left-color: #e74c3c;
+    background: #fadbd8;
+}
+
+.alert-item.alert-warning {
+    border-left-color: #f39c12;
+    background: #fdeaa8;
+}
+
+.alert-item.alert-info {
+    border-left-color: #3498db;
+    background: #d6eaf8;
+}
+
+.alert-item.alert-default {
+    border-left-color: #95a5a6;
+    background: #ecf0f1;
+}
+
+.alert-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.alert-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.alert-details h4 {
+    margin: 0 0 6px 0;
+    color: #2c3e50;
+    font-size: 15px;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.alert-details p {
+    margin: 0 0 6px 0;
+    color: #7f8c8d;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.alert-metric {
+    font-weight: 500;
+    color: #2c3e50;
+    font-size: 13px;
+}
+
+.alert-metric strong {
+    color: #e74c3c;
+}
+
+/* Alert Badge */
+.alert-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    background: #fff3cd;
+    color: #856404;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .alerts-section {
+        padding: 15px;
+    }
+
+    .alert-group {
+        padding: 15px;
+    }
+
+    .alert-item {
+        flex-direction: column;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .alert-icon {
+        font-size: 20px;
+    }
+}

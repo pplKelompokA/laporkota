@@ -1,0 +1,6 @@
+.chart-section { padding: 16px 0; }
+.charts-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.chart-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.chart-card.full-width { grid-column: 1 / -1; }
+.chart-wrapper { position: relative; height: 280px; }
+.chart-wrapper.tall { height: 320px; }

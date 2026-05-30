@@ -1,0 +1,155 @@
+/* Priority Reports */
+.priority-reports {
+    margin-top: 15px;
+}
+
+.reports-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.report-item {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-left: 4px solid #3498db;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.report-item:hover {
+    background: #ecf0f1;
+    transform: translateX(5px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.report-rank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.report-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.report-title {
+    margin: 0 0 8px 0;
+    color: #2c3e50;
+    font-size: 15px;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.report-id {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    background: #e8f4f8;
+    color: #2980b9;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.report-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.category-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #fff3cd;
+    color: #856404;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+    color: white;
+}
+
+.status-badge.badge-warning {
+    background: #ffc107;
+    color: #333;
+}
+
+.status-badge.badge-info {
+    background: #3498db;
+}
+
+.status-badge.badge-processing {
+    background: #2980b9;
+}
+
+.status-badge.badge-success {
+    background: #27ae60;
+}
+
+.status-badge.badge-danger {
+    background: #e74c3c;
+}
+
+.date-info {
+    display: inline-block;
+    color: #95a5a6;
+    font-size: 12px;
+}
+
+.report-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.vote-count {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    background: #ffe5e5;
+    border-radius: 8px;
+    font-weight: 600;
+    color: #c0392b;
+}
+
+.vote-icon {
+    font-size: 16px;
+}
+
+.vote-number {
+    font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .report-item {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .report-stats {
+        flex-direction: row-reverse;
+    }
+}
