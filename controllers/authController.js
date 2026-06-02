@@ -47,16 +47,25 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
     try {
-        const { nomor_whatsapp, nomorWhatsApp, password } = req.body;
+        const { nomor_whatsapp, nomorWhatsApp, email, password } = req.body;
         const final_whatsapp = nomor_whatsapp || nomorWhatsApp;
 
-        if (!final_whatsapp || !password) {
-            return res.status(400).json({ message: "Nomor WhatsApp dan password wajib diisi." });
+        if (!final_whatsapp && !email) {
+            return res.status(400).json({ message: "Email atau Nomor WhatsApp wajib diisi." });
+        }
+        if (!password) {
+            return res.status(400).json({ message: "Password wajib diisi." });
         }
 
-        const user = await User.findByWhatsApp(final_whatsapp);
+        let user = null;
+        if (email) {
+            user = await User.findByEmail(email);
+        } else {
+            user = await User.findByWhatsApp(final_whatsapp);
+        }
+
         if (!user) {
-            return res.status(400).json({ message: "Nomor WhatsApp tidak terdaftar." });
+            return res.status(400).json({ message: "Akun tidak terdaftar." });
         }
 
         const isMatch = await bcrypt.compare(password, user.password);

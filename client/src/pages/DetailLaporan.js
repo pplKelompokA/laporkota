@@ -1,9 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Calendar, Tag, User, Phone, Info, Edit2, XCircle } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, Tag, User, Phone, Info, Edit2, XCircle, Share2, Navigation } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import StatusTimeline from '../components/StatusTimeline';
+import { MapContainer, TileLayer, Marker } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import './DetailLaporan.css';
+
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
 
 const statusConfig = {
   menunggu: { label: 'MENUNGGU',    className: 'badge-menunggu' },
@@ -22,6 +36,7 @@ const DetailLaporan = () => {
   const [error, setError] = useState(null);
   const [history, setHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
+  const [distance, setDistance] = useState(null);
 
   // States untuk modal cancel
   const [showCancelModal, setShowCancelModal] = useState(false);
@@ -58,6 +73,46 @@ const DetailLaporan = () => {
     fetchDetail();
     fetchHistory();
   }, [id]);
+
+  useEffect(() => {
+    const calculateDistance = (lat1, lon1, lat2, lon2) => {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+        Math.sin(dLon/2) * Math.sin(dLon/2); 
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+      return R * c;
+    };
+
+    if (laporan?.latitude && laporan?.longitude && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((position) => {
+        const dist = calculateDistance(
+          position.coords.latitude, 
+          position.coords.longitude, 
+          parseFloat(laporan.latitude), 
+          parseFloat(laporan.longitude)
+        );
+        setDistance(dist.toFixed(2));
+      }, (err) => console.log('Geolocation error:', err));
+    }
+  }, [laporan]);
+
+  const handleShare = () => {
+    const text = `Lihat laporan ini: ${laporan.judul_laporan || laporan.deskripsi} \nStatus: ${laporan.status}\nDi: ${window.location.href}`;
+    if (navigator.share) {
+      navigator.share({
+        title: 'LaporKota',
+        text: text,
+        url: window.location.href,
+      }).catch(err => console.error(err));
+    } else {
+      navigator.clipboard.writeText(text);
+      alert('Link laporan berhasil disalin ke clipboard!');
+    }
+  };
 
   const handleCancelReport = async () => {
     setCancelling(true);
@@ -130,6 +185,14 @@ const DetailLaporan = () => {
               <XCircle size={18} /> Batalkan Laporan
             </button>
           )}
+
+          <button 
+            className="btn-edit-v2" 
+            onClick={handleShare}
+            style={{backgroundColor: '#3b82f6', color: 'white'}}
+          >
+            <Share2 size={18} /> Bagikan
+          </button>
         </div>
       </div>
 
@@ -189,7 +252,28 @@ const DetailLaporan = () => {
                   <span className="meta-value-v2">{laporan.latitude}, {laporan.longitude}</span>
                 </div>
               </div>
+              {distance && (
+                <div className="meta-item-v2">
+                  <Navigation size={16} className="meta-icon-v2" style={{color: '#3b82f6'}} />
+                  <div className="meta-text-v2">
+                    <span className="meta-label-v2">JARAK DARI LOKASI ANDA</span>
+                    <span className="meta-value-v2" style={{fontWeight: 'bold', color: '#3b82f6'}}>{distance} km</span>
+                  </div>
+                </div>
+              )}
             </div>
+
+            {laporan.latitude && laporan.longitude && (
+              <div style={{ height: '300px', width: '100%', marginTop: '20px', borderRadius: '8px', overflow: 'hidden', zIndex: 1, border: '1px solid #e2e8f0' }}>
+                <MapContainer center={[parseFloat(laporan.latitude), parseFloat(laporan.longitude)]} zoom={15} style={{ height: '100%', width: '100%' }}>
+                  <TileLayer
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    attribution='&copy; OpenStreetMap contributors'
+                  />
+                  <Marker position={[parseFloat(laporan.latitude), parseFloat(laporan.longitude)]} />
+                </MapContainer>
+              </div>
+            )}
           </div>
 
           {/* Kolom Kanan: Foto */}

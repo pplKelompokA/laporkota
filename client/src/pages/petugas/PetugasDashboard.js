@@ -392,9 +392,9 @@ export default function PetugasDashboard() {
   });
 
   return (
-    <div className="dashboard">
+    <div className="petugas-dashboard">
       {/* Sidebar */}
-      <aside className="sidebar">
+      <aside className="petugas-sidebar">
         <div className="logo-container">
           <span className="logo-text">L O G O</span>
         </div>
@@ -420,28 +420,28 @@ export default function PetugasDashboard() {
           </button>
         </nav>
 
-        <div className="sidebar-footer">
-          <div className="sidebar-user">
-            <div className="sidebar-avatar">{petugasInitials}</div>
-            <div className="sidebar-user-info">
-              <div className="sidebar-user-name">{petugasName}</div>
-              <div className="sidebar-user-role">Petugas</div>
+        <div className="petugas-sidebar-footer">
+          <div className="petugas-sidebar-user">
+            <div className="petugas-sidebar-avatar">{petugasInitials}</div>
+            <div className="petugas-sidebar-user-info">
+              <div className="petugas-sidebar-user-name">{petugasName}</div>
+              <div className="petugas-sidebar-user-role">Petugas</div>
             </div>
           </div>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="main-content">
+      <main className="petugas-main-content">
         {/* Topbar */}
-        <header className="topbar">
-          <div className="topbar-left">
+        <header className="petugas-topbar">
+          <div className="petugas-topbar-left">
             <h1>Dashboard</h1>
             <p>{today}</p>
           </div>
 
-          <div className="topbar-right">
-            <div className="search-box">
+          <div className="petugas-topbar-right">
+            <div className="petugas-search-box">
               <Search size={15} className="search-icon" />
               <input
                 type="text"
@@ -451,7 +451,7 @@ export default function PetugasDashboard() {
               />
             </div>
 
-            <div className="topbar-actions">
+            <div className="petugas-topbar-actions">
               <button className="icon-btn" title="Notifikasi">
                 <Bell size={17} />
                 <span className="notif-dot" />

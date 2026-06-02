@@ -1,8 +1,12 @@
 import React, { useState } from "react";
 import "./LoginAdminPetugas.css";
 import { Eye, EyeOff, LogIn, ShieldCheck } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 export default function LoginAdminPetugas({ onLogin }) {
+  const navigate = useNavigate();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -23,8 +27,17 @@ export default function LoginAdminPetugas({ onLogin }) {
       const data = await res.json();
 
       if (data.success) {
+        login(data.user, data.token); // Use AuthContext
         localStorage.setItem("petugas", JSON.stringify(data.user));
-        onLogin(data.user);
+        if (onLogin) onLogin(data.user);
+        
+        if (data.user.role === 'ROLE-03') {
+          navigate('/admin');
+        } else if (data.user.role === 'ROLE-02') {
+          navigate('/petugas');
+        } else {
+          navigate('/dashboard');
+        }
       } else {
         setError(data.message);
       }

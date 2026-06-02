@@ -70,3 +70,6 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.log  
+*.md
+
+!README.md

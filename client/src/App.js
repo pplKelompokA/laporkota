@@ -10,10 +10,13 @@ import DetailLaporan from './pages/DetailLaporan';
 import EditLaporan from './pages/EditLaporan';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import LoginAdminPetugas from './pages/auth/LoginAdminPetugas';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Laporanku from './pages/Laporanku';
 import PanduanFAQ from './pages/PanduanFAQ';
+import AdminDashboard from './pages/AdminDashboard';
+import PetugasDashboard from './pages/petugas/PetugasDashboard';
 
 function AppLayout({ children, title }) {
   return (
@@ -36,6 +39,8 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/login/petugas" element={<LoginAdminPetugas onLogin={(user) => console.log('Logged in as:', user)} />} />
+          <Route path="/login/admin" element={<LoginAdminPetugas onLogin={(user) => console.log('Logged in as:', user)} />} />
           
           <Route path="/" element={<Navigate to="/dashboard" />} />
           
@@ -92,6 +97,18 @@ function App() {
               <AppLayout title="Edit Laporan">
                 <EditLaporan />
               </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin" element={
+            <ProtectedRoute>
+              <AdminDashboard />
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/petugas" element={
+            <ProtectedRoute>
+              <PetugasDashboard />
             </ProtectedRoute>
           } />
         </Routes>
