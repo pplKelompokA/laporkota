@@ -2,17 +2,37 @@ const express = require("express");
 const router = express.Router();
 const { verifyToken } = require("../middleware/auth");
 const { getAllLaporan, getLaporanById, createLaporan, getStats, getLaporanHistory, updateDeskripsi, cancelLaporan, getLaporanku } = require("../controllers/laporanController");
+const db = require("../database/database");
 
 // URUTAN PENTING: Route spesifik harus SEBELUM route generic!
-router.post("/", verifyToken, createLaporan);  // POST /api/laporan
-router.get("/stats", getStats);    // GET /api/laporan/stats
-router.get("/history", getLaporanHistory);  // GET /api/laporan/history (HARUS SEBELUM /:id)
-router.get("/laporanku", verifyToken, getLaporanku); // GET /api/laporan/laporanku (specific)
-router.get("/:id", getLaporanById);  // GET /api/laporan/:id (paling generic)
-router.put("/:id", verifyToken, updateDeskripsi); // PUT /api/laporan/:id
-router.patch("/:id", verifyToken, updateDeskripsi); // PATCH /api/laporan/:id
-router.put("/:id/deskripsi", updateDeskripsi); // PUT /api/laporan/:id/deskripsi (legacy/backward compatibility)
-router.patch("/:id/cancel", verifyToken, cancelLaporan); // PATCH /api/laporan/:id/cancel
-router.get("/", getAllLaporan);    // GET /api/laporan
+router.post("/", verifyToken, createLaporan);
+router.get("/stats", getStats);
+router.get("/history", getLaporanHistory);
+router.get("/laporanku", verifyToken, getLaporanku);
+
+// GET /api/laporan/:id/history — timeline riwayat status
+router.get("/:id/history", async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT sh.id_history, sh.status, sh.keterangan, sh.changed_at,
+              u.nama AS changed_by
+       FROM status_history sh
+       LEFT JOIN users u ON sh.id_user = u.id_user
+       WHERE sh.id_laporan = ?
+       ORDER BY sh.changed_at ASC`,
+      [req.params.id]
+    );
+    res.json({ success: true, data: rows });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.get("/:id", getLaporanById);
+router.put("/:id", verifyToken, updateDeskripsi);
+router.patch("/:id", verifyToken, updateDeskripsi);
+router.put("/:id/deskripsi", updateDeskripsi);
+router.patch("/:id/cancel", verifyToken, cancelLaporan);
+router.get("/", getAllLaporan);
 
 module.exports = router;
