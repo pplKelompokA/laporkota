@@ -7,9 +7,9 @@ import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ManajemenLaporan from "./pages/ManajemenLaporan";
 import ManajemenPetugas from "./pages/ManajemenPetugas";
-import KategoriManagement from "./pages/KategoriManagement";
 import FormLaporan from "./pages/FormLaporan";
 import "./App.css";
+import ManajemenKategori from "./pages/ManajemenKategori";
 
 function App() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -51,8 +51,11 @@ function App() {
                             <Route path="/admin-dashboard" element={<AdminDashboard />} />
                             <Route path="/manajemen-laporan" element={<ManajemenLaporan />} />
                             <Route path="/manajemen-petugas" element={<ManajemenPetugas />} />
-                            <Route path="/kategori" element={<KategoriManagement />} />
+                            <Route path="/kategori" element={<ManajemenKategori />} />
                             <Route path="/laporan/buat" element={<FormLaporan />} />
+                            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                            <Route path="/admin/manajemen" element={<ManajemenLaporan />} />
+                            <Route path="/admin/kategori" element={<ManajemenKategori />} /> 
                         </Routes>
                     </main>
                 </div>

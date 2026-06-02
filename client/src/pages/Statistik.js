@@ -15,16 +15,64 @@ const BULAN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov'
 const CARD_COLORS = { Menunggu:'#3b82f6', Diproses:'#f59e0b', Selesai:'#10b981', Ditolak:'#ef4444' };
 const INIT = { status:'semua', periodeTren:'bulanan', dariTanggal:'', sampaiTanggal:'' };
 
+const API_BASE_URL = 'http://localhost:5000';
+
 export default function Statistik() {
 
   const [laporanData,    setLaporanData]    = useState([]);
   const [filters,        setFilters]        = useState(INIT);
   const [appliedFilters, setAppliedFilters] = useState(INIT);
+  const [loading, setLoading] = useState(false);
+  const [exportDropdownOpen, setExportDropdownOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
+  // Fetch laporan data dari API atau gunakan dummy
   useEffect(() => {
-    setLaporanData(dummyLaporan);
-    // Ganti dengan: axios.get('/api/laporan').then(res => setLaporanData(res.data))
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        // Coba fetch dari API, fallback ke dummy jika gagal
+        const response = await fetch(`${API_BASE_URL}/dashboard/filtered-reports?limit=1000`);
+        if (response.ok) {
+          const data = await response.json();
+          // Format data from API response
+          const formattedData = (data.data || data).map(item => ({
+            id_laporan: item.id,
+            judul: item.judul,
+            kategori: item.kategori,
+            status: item.status,
+            tanggal: item.tanggal,
+            lokasi: '',
+            pelapor: ''
+          }));
+          setLaporanData(formattedData);
+        } else {
+          throw new Error('API not available');
+        }
+      } catch (error) {
+        console.warn('Using dummy data:', error.message);
+        setLaporanData(dummyLaporan);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
   }, []);
+
+  // Close dropdown ketika click di luar
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (exportDropdownOpen && !e.target.closest('[data-export-container]')) {
+        setExportDropdownOpen(false);
+      }
+    };
+
+    if (exportDropdownOpen) {
+      document.addEventListener('click', handleClickOutside);
+      return () => document.removeEventListener('click', handleClickOutside);
+    }
+  }, [exportDropdownOpen]);
 
   const filteredData = useMemo(() => {
     return laporanData.filter(item => {
@@ -85,17 +133,176 @@ export default function Statistik() {
   const terapkanFilter = ()         => setAppliedFilters({ ...filters });
   const resetFilter    = ()         => { setFilters(INIT); setAppliedFilters(INIT); };
 
+  // ✅ Export handler — DIPERBAIKI: endpoint & parameter disesuaikan
+  const handleExport = async (format) => {
+    if (!['excel', 'pdf'].includes(format)) return;
+
+    setExporting(true);
+    setExportDropdownOpen(false);
+
+    try {
+      const params = new URLSearchParams();
+
+      // Kirim filter yang sedang aktif
+      if (appliedFilters.status && appliedFilters.status !== 'semua') {
+        params.append('status', appliedFilters.status);
+      }
+      if (appliedFilters.dariTanggal) {
+        params.append('dateFrom', appliedFilters.dariTanggal);
+      }
+      if (appliedFilters.sampaiTanggal) {
+        params.append('dateTo', appliedFilters.sampaiTanggal);
+      }
+
+      // ✅ URL yang benar — pisah endpoint per format
+      const qs  = params.toString();
+      const url = `${API_BASE_URL}/api/export/${format}${qs ? '?' + qs : ''}`;
+      console.log('Exporting:', url);
+
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        let errorMessage = `Export failed with status ${response.status}`;
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.message || errorMessage;
+        } catch (e) {
+          errorMessage = response.statusText || errorMessage;
+        }
+        throw new Error(errorMessage);
+      }
+
+      // Trigger download
+      const blob        = await response.blob();
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link        = document.createElement('a');
+      link.href         = downloadUrl;
+      const timestamp   = new Date().toISOString().slice(0, 10);
+      const ext         = format === 'excel' ? 'xlsx' : 'pdf';
+      link.download     = `laporkota-statistik-${timestamp}.${ext}`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(downloadUrl);
+
+      alert(`✅ Export ${format.toUpperCase()} berhasil! File sedang diunduh...`);
+    } catch (error) {
+      console.error('Export error:', error);
+      alert(`❌ Export gagal: ${error.message}`);
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  // Toggle export dropdown
+  const toggleExportDropdown = () => {
+    setExportDropdownOpen(!exportDropdownOpen);
+  };
+
   return (
     <div style={{ padding:24, background:'#f1f5f9', minHeight:'100vh' }}>
 
-      <div style={{ marginBottom:24 }}>
-        <h2 style={{ margin:0, fontSize:24 }}>Dashboard Statistik</h2>
-        <p style={{ margin:'4px 0 0', color:'#64748b' }}>Monitoring Laporan Fasilitas Umum Secara Real-Time</p>
+      <div style={{ marginBottom:24, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+        <div>
+          <h2 style={{ margin:0, fontSize:24 }}>Dashboard Statistik</h2>
+          <p style={{ margin:'4px 0 0', color:'#64748b' }}>Monitoring Laporan Fasilitas Umum Secara Real-Time</p>
+        </div>
+        {loading && <span style={{ color:'#64748b', fontSize:13 }}>📡 Memuat data...</span>}
       </div>
 
       {/* FILTER PANEL */}
       <div style={{ background:'white', padding:20, borderRadius:12, marginBottom:24, boxShadow:'0 1px 4px rgba(0,0,0,0.08)' }}>
-        <h4 style={{ margin:'0 0 16px' }}>🔍 Filter &amp; Analisis</h4>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:16 }}>
+          <h4 style={{ margin:0 }}>🔍 Filter &amp; Analisis</h4>
+          <div style={{ position:'relative', display:'inline-block' }} data-export-container="true">
+            <button
+              onClick={toggleExportDropdown}
+              disabled={exporting || filteredData.length === 0}
+              title={filteredData.length === 0 ? "Tidak ada data untuk di-export" : "Klik untuk pilih format export"}
+              style={{
+                padding:'10px 20px',
+                background:exporting || filteredData.length === 0 ? '#cbd5e1' : '#10b981',
+                color:'white',
+                border:'none',
+                borderRadius:8,
+                cursor:exporting || filteredData.length === 0 ? 'not-allowed' : 'pointer',
+                fontWeight:600,
+                fontSize:14,
+                transition:'all 0.3s ease'
+              }}
+            >
+              {exporting ? '⏳ Mengexport...' : '📥 Export Data'}
+            </button>
+
+            {exportDropdownOpen && !exporting && filteredData.length > 0 && (
+              <div style={{
+                position:'absolute',
+                top:'calc(100% + 8px)',
+                right:0,
+                background:'white',
+                border:'2px solid #10b981',
+                borderRadius:8,
+                boxShadow:'0 10px 25px rgba(0,0,0,0.2)',
+                zIndex:10000,
+                minWidth:200,
+                overflow:'hidden'
+              }}>
+                <button
+                  onClick={() => handleExport('excel')}
+                  style={{
+                    display:'block',
+                    width:'100%',
+                    padding:'14px 16px',
+                    border:'none',
+                    background:'white',
+                    textAlign:'left',
+                    cursor:'pointer',
+                    fontSize:14,
+                    fontWeight:500,
+                    transition:'all 0.2s ease',
+                    borderBottom:'1px solid #e2e8f0'
+                  }}
+                  onMouseEnter={e => {
+                    e.target.style.background = '#f0fdf4';
+                    e.target.style.color = '#10b981';
+                  }}
+                  onMouseLeave={e => {
+                    e.target.style.background = 'white';
+                    e.target.style.color = '#000000';
+                  }}
+                >
+                  📊 Export Excel (.xlsx)
+                </button>
+                <button
+                  onClick={() => handleExport('pdf')}
+                  style={{
+                    display:'block',
+                    width:'100%',
+                    padding:'14px 16px',
+                    border:'none',
+                    background:'white',
+                    textAlign:'left',
+                    cursor:'pointer',
+                    fontSize:14,
+                    fontWeight:500,
+                    transition:'all 0.2s ease'
+                  }}
+                  onMouseEnter={e => {
+                    e.target.style.background = '#f0fdf4';
+                    e.target.style.color = '#10b981';
+                  }}
+                  onMouseLeave={e => {
+                    e.target.style.background = 'white';
+                    e.target.style.color = '#000000';
+                  }}
+                >
+                  📄 Export PDF (.pdf)
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
         <div style={{ display:'flex', gap:16, flexWrap:'wrap', alignItems:'flex-end' }}>
 
           <div>

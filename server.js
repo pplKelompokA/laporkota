@@ -1,77 +1,150 @@
 const express = require("express");
-const mysql = require("mysql2");
 const cors = require("cors");
+const path = require("path");
+const http = require("http");
+const socketIO = require("socket.io");
+require("dotenv").config();
 
 const app = express();
+const server = http.createServer(app);
+const io = socketIO(server, {
+    cors: {
+        origin: "*",
+        methods: ["GET", "POST"]
+    }
+});
+
+// Middleware
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-const db = mysql.createConnection({
-    host: "localhost",
-    user: "root",
-    password: "",
-    database: "laporkota",
-});
+// Database Connection
+const db = require("./config/db");
 
+// Routes
+const laporanRoutes = require("./routes/laporan");
+const kategoriRoutes = require("./routes/kategori");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 const petugasRoutes = require("./routes/petugasRoutes");
-app.use("/petugas", petugasRoutes);
-
 const assignRoutes = require("./routes/assignRoutes");
-app.use("/laporan", assignRoutes);
+const laporanAdminRoutes = require("./routes/laporan-admin");
+const exportRoutes = require("./routes/exportRoutes");
 
-db.connect((err) => {
-    if (err) { console.log("Database gagal connect:", err); return; }
-    console.log("Database berhasil connect");
+// API Routes
+app.use("/laporan", laporanRoutes);
+app.use("/api/laporan", laporanRoutes);
+app.use("/api/kategori", kategoriRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/petugas", petugasRoutes);
+app.use("/api/petugas", petugasRoutes);
+app.use("/api/assign", assignRoutes);
+app.use("/api/laporan-admin", laporanAdminRoutes);
+app.use("/api/export", exportRoutes);
+
+// Health Check
+app.get("/api/health", (req, res) => {
+    res.json({ status: "Server is running", timestamp: new Date() });
 });
 
-// GET semua laporan
-app.get("/laporan", (req, res) => {
-    const { search = "", status = "", kategori = "" } = req.query;
-    let sql = `SELECT id AS id_laporan, judul, kategori, status AS status_laporan, tanggal FROM laporan WHERE 1=1`;
-    const values = [];
+// 404 Handler
+app.use((req, res) => {
+  res.status(404).json({ message: "Not Found" });
+});
 
-    if (search) { sql += " AND judul LIKE ?"; values.push(`%${search}%`); }
-    if (status && status !== "semua") { sql += " AND status = ?"; values.push(status); }
-    if (kategori && kategori !== "semua") { sql += " AND kategori = ?"; values.push(kategori); }
+// Socket.io for real-time updates
+io.on("connection", (socket) => {
+    console.log("🔗 New client connected:", socket.id);
 
-    sql += " ORDER BY tanggal DESC";
+    socket.on("subscribe:dashboard", () => {
+        socket.join("dashboard");
+        console.log(`📊 Client ${socket.id} subscribed to dashboard`);
+    });
 
-    db.query(sql, values, (err, results) => {
-        if (err) return res.status(500).json({ message: "Gagal mengambil data laporan" });
-        res.json(results);
+    socket.on("subscribe:report", (reportId) => {
+        socket.join(`report:${reportId}`);
+        console.log(`📄 Client ${socket.id} subscribed to report ${reportId}`);
+    });
+
+    socket.on("disconnect", () => {
+        console.log("❌ Client disconnected:", socket.id);
     });
 });
 
-// PATCH update status
-app.patch("/laporan/:id/status", (req, res) => {
-    const { id } = req.params;
-    const { status } = req.body;
-    const allowedStatus = ["Menunggu", "Valid", "Invalid", "Diproses", "Selesai", "Ditolak"];
+app.set("io", io);
 
-    if (!allowedStatus.includes(status)) {
-        return res.status(400).json({ message: "Status tidak valid" });
+// Error Handling Middleware
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(err.status || 500).json({
+        message: err.message || "Internal Server Error",
+        error: process.env.NODE_ENV === "development" ? err : {}
+    });
+});
+
+const PORT = process.env.PORT || 5000;
+
+// ===== API KATEGORI =====
+
+// GET semua kategori + hitung jumlah laporan dari tabel laporan
+app.get("/api/kategori", (req, res) => {
+  const sql = `
+    SELECT 
+      k.id, k.nama, k.deskripsi, k.icon, k.status, k.created_at,
+      COUNT(l.id) AS jumlah_laporan
+    FROM kategori k
+    LEFT JOIN laporan l ON l.kategori = k.nama
+    GROUP BY k.id
+    ORDER BY k.created_at ASC
+  `;
+  db.query(sql, (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(results);
+  });
+});
+
+// POST tambah kategori baru
+app.post("/api/kategori", (req, res) => {
+  const { nama, deskripsi, icon } = req.body;
+  if (!nama) return res.status(400).json({ error: "Nama wajib diisi" });
+  db.query(
+    "INSERT INTO kategori (nama, deskripsi, icon) VALUES (?, ?, ?)",
+    [nama, deskripsi || "", icon || "📋"],
+    (err, result) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ id: result.insertId, message: "Berhasil ditambahkan" });
     }
-
-    db.query("UPDATE laporan SET status = ? WHERE id = ?", [status, id], (err, result) => {
-        if (err) return res.status(500).json({ message: "Gagal update status laporan" });
-        if (result.affectedRows === 0) return res.status(404).json({ message: "Laporan tidak ditemukan" });
-        res.json({ message: "Status laporan berhasil diperbarui", id, status });
-    });
+  );
 });
 
-// GET options dropdown
-app.get("/laporan/options/status", (req, res) => {
-    db.query("SELECT DISTINCT status FROM laporan ORDER BY status", (err, results) => {
-        if (err) return res.status(500).json({ message: "Gagal mengambil status" });
-        res.json({ data: results.map(r => r.status) });
-    });
+// PUT edit kategori
+app.put("/api/kategori/:id", (req, res) => {
+  const { nama, deskripsi, icon } = req.body;
+  db.query(
+    "UPDATE kategori SET nama=?, deskripsi=?, icon=? WHERE id=?",
+    [nama, deskripsi, icon, req.params.id],
+    (err) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ message: "Berhasil diperbarui" });
+    }
+  );
 });
 
-app.get("/laporan/options/kategori", (req, res) => {
-    db.query("SELECT DISTINCT kategori FROM laporan ORDER BY kategori", (err, results) => {
-        if (err) return res.status(500).json({ message: "Gagal mengambil kategori" });
-        res.json({ data: results.map(r => r.kategori) });
-    });
+// PATCH ubah status
+app.patch("/api/kategori/:id/status", (req, res) => {
+  const { status } = req.body;
+  db.query(
+    "UPDATE kategori SET status=? WHERE id=?",
+    [status, req.params.id],
+    (err) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ message: "Status diperbarui" });
+    }
+  );
 });
 
-app.listen(5000, () => { console.log("Server jalan di http://localhost:5000"); });
+server.listen(PORT, () => {
+    console.log(`🚀 Server berjalan di http://localhost:${PORT}`);
+    console.log(`🔌 WebSocket ready`);
+    console.log(`Environment: ${process.env.NODE_ENV}`);
+});
