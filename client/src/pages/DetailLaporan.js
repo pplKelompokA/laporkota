@@ -219,7 +219,6 @@ const DetailLaporan = () => {
           </div>
         </div>
       </div>
-      </div>
 
       {/* Modal Konfirmasi Pembatalan */}
       {showCancelModal && (
