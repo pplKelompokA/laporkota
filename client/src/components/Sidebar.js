@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Home, ClipboardList, PlusCircle } from 'lucide-react';
+import { Home, ClipboardList, PlusCircle, BookOpen } from 'lucide-react';
 import './Sidebar.css';
 
 const Sidebar = () => {
@@ -22,6 +22,10 @@ const Sidebar = () => {
         <NavLink to="/buat-laporan" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
           <PlusCircle size={20} className="nav-icon" />
           <span>Buat Laporan</span>
+        </NavLink>
+        <NavLink to="/panduan" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+          <BookOpen size={20} className="nav-icon" />
+          <span>Panduan & FAQ</span>
         </NavLink>
       </div>
     </div>

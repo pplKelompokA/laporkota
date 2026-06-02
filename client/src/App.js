@@ -13,6 +13,7 @@ import Register from './pages/Register';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Laporanku from './pages/Laporanku';
+import PanduanFAQ from './pages/PanduanFAQ';
 
 function AppLayout({ children, title }) {
   return (
@@ -50,6 +51,14 @@ function App() {
             <ProtectedRoute>
               <AppLayout title="Riwayat Laporan">
                 <Laporanku />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/panduan" element={
+            <ProtectedRoute>
+              <AppLayout title="Panduan & FAQ">
+                <PanduanFAQ />
               </AppLayout>
             </ProtectedRoute>
           } />
