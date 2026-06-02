@@ -2,7 +2,7 @@
 // Model user — query ke tabel users & roles
 // Mencakup: autentikasi + manajemen user (create, read, update, delete)
 
-const db = require('../config/database'); // Sesuaikan jika namamu db.js: require('../config/db')
+const db = require('../config/db'); // Sesuaikan jika namamu db.js: require('../config/db')
 
 const User = {
 

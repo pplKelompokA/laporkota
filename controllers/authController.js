@@ -1,105 +1,226 @@
-const bcrypt = require('bcrypt');
+// controllers/authController.js
+// Handler untuk endpoint autentikasi: login, logout, getMe, changePassword
+
+const bcrypt = require('bcryptjs'); // Menggunakan bcryptjs agar seragam dengan package instalasi backend
 const jwt    = require('jsonwebtoken');
 const User   = require('../models/User');
-const { blacklistToken } = require('../middleware/Auth');
+const { blacklistToken } = require('../middleware/auth');
 
-// Helper: buat JWT (gunakan id_user jika ada, fallback ke _id)
+// ── Helper: buat JWT ──────────────────────────────────────────
 const signToken = (user) => {
-  const id_user = user.id_user || user._id || user.id;
-  const role = user.role || user.id_role || null;
   return jwt.sign(
-    { id_user, role },
+    {
+      id_user: user.id_user,
+      email:   user.email,
+      role:    user.role,
+    },
     process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
+    {
+      expiresIn: process.env.JWT_EXPIRES_IN || '8h', // sesi 8 jam
+    }
   );
 };
 
-// Helper: format user untuk response (toleran ke nama field berbeda)
+// ── Helper: format data user untuk response (tanpa password) ──
 const safeUser = (user) => ({
-  id_user:    user.id_user || user._id || user.id,
-  nama:       user.nama || user.name || null,
-  email:      user.email || null,
-  role:       user.role || user.id_role || null,
-  status_akun: user.status_akun || user.status || null,
+  id_user:    user.id_user,
+  nama:       user.nama,
+  email:      user.email,
+  role:       user.role,
+  status_akun: user.status_akun,
 });
 
-// Unified login handler
+// ─────────────────────────────────────────────────────────────
+// POST /api/auth/login
+// Body: { email, password }
+// Akses: publik (khusus admin & petugas yang punya akun)
+// ─────────────────────────────────────────────────────────────
 const login = async (req, res) => {
   try {
-    console.log('LOGIN REQ BODY:', req.body);
-    const email = (req.body.email || '').trim().toLowerCase();
-    const password = req.body.password || '';
+    const { email, password } = req.body;
 
+    // ── 1. Validasi input ──────────────────────────────────
     if (!email || !password) {
-      return res.status(400).json({ success: false, message: 'Email dan password wajib diisi.' });
+      return res.status(400).json({
+        success: false,
+        message: 'Email dan password wajib diisi.',
+      });
     }
 
-    // Try model helper findByEmail if exists, otherwise fallback to findOne
-    let user = null;
-    if (typeof User.findByEmail === 'function') {
-      user = await User.findByEmail(email);
-    } else {
-      user = await User.findOne({ email });
-    }
-
-    console.log('DB USER pw length:', user.password && user.password.length);
-
+    // ── 2. Cari user berdasarkan email ─────────────────────
+    const user = await User.findByEmail(email.trim().toLowerCase());
     if (!user) {
-      return res.status(401).json({ success: false, message: 'Email atau password salah.' });
+      // Pesan sengaja dibuat generik agar tidak bocorkan info
+      return res.status(401).json({
+        success: false,
+        message: 'Email atau password salah.',
+      });
     }
 
-    // Normalize role field (if your DB uses id_role, adapt mapping here if needed)
-    const role = user.role || user.id_role || null;
-
-    // Optionally enforce only admin/petugas access — comment out if not desired
-    if (!['admin', 'petugas'].includes(role)) {
-      return res.status(403).json({ success: false, message: 'Akses ditolak. Portal ini hanya untuk Admin dan Petugas.' });
+    // ── 3. Cek role — portal ini hanya untuk admin & petugas
+    if (!['admin', 'petugas'].includes(user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Akses ditolak. Portal ini hanya untuk Admin dan Petugas.',
+      });
     }
 
-    if (user.status_akun && user.status_akun !== 'aktif') {
-      return res.status(403).json({ success: false, message: 'Akun Anda dinonaktifkan. Hubungi administrator.' });
+    // ── 4. Cek status akun ─────────────────────────────────
+    if (user.status_akun !== 'aktif') {
+      return res.status(403).json({
+        success: false,
+        message: 'Akun Anda dinonaktifkan. Hubungi administrator.',
+      });
     }
 
+    // ── 5. Verifikasi password dengan bcrypt ───────────────
     const isMatch = await bcrypt.compare(password, user.password);
-    console.log('BCRYPT MATCH:', isMatch);
-
     if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Email atau password salah.' });
+      return res.status(401).json({
+        success: false,
+        message: 'Email atau password salah.',
+      });
     }
 
+    // ── 6. Buat JWT ────────────────────────────────────────
     const token = signToken(user);
 
-    return res.status(200).json({
+    res.status(200).json({
       success: true,
-      message: `Selamat datang, ${user.nama || user.name || 'User'}!`,
+      message: `Selamat datang, ${user.nama}!`,
       data: {
         token,
         user: safeUser(user),
       },
     });
-  } catch (err) {
-    console.error('[authController.login]', err);
-    return res.status(500).json({ success: false, message: 'Kesalahan server.' });
+
+  } catch (error) {
+    console.error('[authController.login]', error);
+    res.status(500).json({ success: false, message: 'Kesalahan server.' });
   }
 };
 
+// ─────────────────────────────────────────────────────────────
+// POST /api/auth/logout
+// Header: Authorization: Bearer <token>
+// Akses: admin, petugas (harus sudah login)
+// ─────────────────────────────────────────────────────────────
 const logout = async (req, res) => {
   try {
+    // req.token diset oleh middleware verifyToken
     blacklistToken(req.token);
-    return res.status(200).json({ success: true, message: 'Berhasil logout.' });
-  } catch (err) {
-    console.error('[authController.logout]', err);
-    return res.status(500).json({ success: false, message: 'Kesalahan server.' });
+
+    res.status(200).json({
+      success: true,
+      message: 'Berhasil logout.',
+    });
+  } catch (error) {
+    console.error('[authController.logout]', error);
+    res.status(500).json({ success: false, message: 'Kesalahan server.' });
   }
 };
 
+// ─────────────────────────────────────────────────────────────
+// GET /api/auth/me
+// Header: Authorization: Bearer <token>
+// Akses: admin, petugas (harus sudah login)
+// Kegunaan: frontend cek siapa user yang sedang login
+// ─────────────────────────────────────────────────────────────
 const getMe = async (req, res) => {
   try {
-    return res.status(200).json({ success: true, data: safeUser(req.user) });
-  } catch (err) {
-    console.error('[authController.getMe]', err);
-    return res.status(500).json({ success: false, message: 'Kesalahan server.' });
+    // req.user sudah diisi oleh middleware verifyToken
+    res.status(200).json({
+      success: true,
+      data: safeUser(req.user),
+    });
+  } catch (error) {
+    console.error('[authController.getMe]', error);
+    res.status(500).json({ success: false, message: 'Kesalahan server.' });
   }
 };
 
-module.exports = { login, logout, getMe };
+// ─────────────────────────────────────────────────────────────
+// PATCH /api/auth/change-password
+// Ganti password akun sendiri. Butuh verifikasi password lama.
+// Body : { current_password, new_password, confirm_password }
+// Akses: admin & petugas (sudah login)
+// ─────────────────────────────────────────────────────────────
+const changePassword = async (req, res) => {
+  try {
+    const { current_password, new_password, confirm_password } = req.body;
+    const { id_user } = req.user; // dari middleware verifyToken
+
+    // ── 1. Validasi semua field wajib ada ──────────────────
+    if (!current_password || !new_password || !confirm_password) {
+      return res.status(400).json({
+        success: false,
+        message: 'current_password, new_password, dan confirm_password wajib diisi.',
+      });
+    }
+
+    // ── 2. new_password & confirm_password harus cocok ─────
+    if (new_password !== confirm_password) {
+      return res.status(400).json({
+        success: false,
+        message: 'new_password dan confirm_password tidak cocok.',
+      });
+    }
+
+    // ── 3. Validasi kekuatan password baru ─────────────────
+    // Min 8 karakter, harus ada huruf dan angka
+    const isStrong = new_password.length >= 8
+      && /[a-zA-Z]/.test(new_password)
+      && /\d/.test(new_password);
+
+    if (!isStrong) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password baru minimal 8 karakter dan harus mengandung huruf serta angka.',
+      });
+    }
+
+    // ── 4. Ambil data user beserta hash password dari DB ───
+    // findById tidak menyertakan password, jadi kita panggil via email user aktif
+    const userWithPassword = await User.findByEmail(req.user.email);
+    if (!userWithPassword) {
+      return res.status(404).json({ success: false, message: 'User tidak ditemukan.' });
+    }
+
+    // ── 5. Verifikasi password lama ────────────────────────
+    const isCurrentValid = await bcrypt.compare(current_password, userWithPassword.password);
+    if (!isCurrentValid) {
+      return res.status(401).json({
+        success: false,
+        message: 'Password saat ini salah.',
+      });
+    }
+
+    // ── 6. Cek password baru tidak boleh sama dengan yang lama ───
+    const isSameAsOld = await bcrypt.compare(new_password, userWithPassword.password);
+    if (isSameAsOld) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password baru tidak boleh sama dengan password saat ini.',
+      });
+    }
+
+    // ── 7. Hash password baru & simpan ke DB ───────────────
+    const salt = await bcrypt.genSalt(10);
+    const hashedNew = await bcrypt.hash(new_password, salt);
+    await User.update(id_user, { password: hashedNew });
+
+    // ── 8. Blacklist token saat ini — paksa login ulang ────
+    blacklistToken(req.token);
+
+    res.status(200).json({
+      success: true,
+      message: 'Password berhasil diubah. Silakan login kembali.',
+    });
+
+  } catch (error) {
+    console.error('[authController.changePassword]', error);
+    res.status(500).json({ success: false, message: 'Kesalahan server.' });
+  }
+};
+
+module.exports = { login, logout, getMe, changePassword };
