@@ -106,6 +106,24 @@ npm run dev
 
 Akses di: **http://localhost:3000**
 
+### Menjalankan dengan Docker (Database & Seeder)
+Jika Anda tidak ingin menginstall MySQL secara manual, Anda dapat menggunakan Docker untuk menjalankan Database sekaligus script Seeder-nya (`migrate_auth.js`) secara otomatis:
+
+```bash
+# Jalankan Docker Compose
+docker-compose up --build -d
+```
+Perintah ini akan:
+1. Membangun dan menjalankan MySQL server.
+2. Mengeksekusi file seeding bawaan (`database/init.sql` dan `database/seed.sql`).
+3. Menjalankan sebuah kontainer `seeder` sementara (berbasis Node.js) yang akan mengeksekusi `database/migrate_auth.js` guna mengenkripsi seluruh password plain-text dan menyiapkan akun admin.
+4. Membuka [Adminer](http://localhost:8080) pada port 8080 untuk manajemen database visual.
+
+Setelah database menyala lewat Docker, Anda cukup menjalankan aplikasi secara lokal dengan:
+```bash
+npm run dev
+```
+
 ## 📚 API Documentation
 
 ### Base URL
@@ -253,7 +271,7 @@ const texts = {
 
 - [ ] Implement JWT Authentication
 - [ ] Add role-based access control (RBAC)
-- [ ] Hash passwords dengan bcrypt
+- [x] Hash passwords dengan bcrypt
 - [ ] Implement server-side input validation
 - [ ] Enable HTTPS/SSL
 - [ ] Configure CORS untuk domain production

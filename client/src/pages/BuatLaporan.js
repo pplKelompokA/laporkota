@@ -2,12 +2,41 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { MapPin, Send, AlertCircle } from 'lucide-react';
+import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import './BuatLaporan.css';
+
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
+
+const LocationPicker = ({ position, setPosition }) => {
+  useMapEvents({
+    click(e) {
+      setPosition({
+        latitude: e.latlng.lat.toFixed(8),
+        longitude: e.latlng.lng.toFixed(8)
+      });
+    }
+  });
+  return position && position.latitude ? (
+    <Marker position={[position.latitude, position.longitude]} />
+  ) : null;
+};
 
 const BuatLaporan = () => {
   const { user, token } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [mapCenter, setMapCenter] = useState([-6.200000, 106.816666]); // Default Jakarta
   const [kategoriList, setKategoriList] = useState([]);
   const [formData, setFormData] = useState({
     id_kategori: '',
@@ -55,11 +84,14 @@ const BuatLaporan = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
+          const lat = position.coords.latitude.toFixed(8);
+          const lng = position.coords.longitude.toFixed(8);
           setFormData({
             ...formData,
-            latitude: position.coords.latitude.toFixed(8),
-            longitude: position.coords.longitude.toFixed(8)
+            latitude: lat,
+            longitude: lng
           });
+          setMapCenter([lat, lng]);
           setErrors({ ...errors, lokasi: '' });
         },
         (err) => {
@@ -180,9 +212,22 @@ const BuatLaporan = () => {
 
           <div className="gps-section">
             <label>Lokasi GPS <span className="required">*</span></label>
+            <p style={{fontSize:'12px', color:'#64748b', marginBottom:'8px'}}>Geser peta atau klik tombol untuk mendapatkan lokasi Anda saat ini.</p>
             <button type="button" onClick={getLocation} className="gps-btn">
               <MapPin size={16} /> Ambil Lokasi Saya
             </button>
+            <div style={{ height: '300px', width: '100%', marginTop: '10px', marginBottom: '10px', borderRadius: '8px', overflow: 'hidden', zIndex: 1 }}>
+              <MapContainer center={mapCenter} zoom={13} style={{ height: '100%', width: '100%' }}>
+                <TileLayer
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  attribution='&copy; OpenStreetMap contributors'
+                />
+                <LocationPicker 
+                  position={{ latitude: formData.latitude, longitude: formData.longitude }} 
+                  setPosition={(pos) => setFormData({ ...formData, latitude: pos.latitude, longitude: pos.longitude })}
+                />
+              </MapContainer>
+            </div>
             <div className="gps-display">
               <div className="gps-box">
                 <span className="gps-label">LATITUDE</span>
