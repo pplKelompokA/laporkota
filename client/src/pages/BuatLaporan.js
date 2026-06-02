@@ -1,25 +1,50 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Camera, MapPin, Send, AlertCircle, Phone, X } from 'lucide-react';
+import { MapPin, Send, AlertCircle } from 'lucide-react';
 import './BuatLaporan.css';
 
 const BuatLaporan = () => {
   const { user, token } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [kategoriList, setKategoriList] = useState([]);
   const [formData, setFormData] = useState({
-    kategori: '',
-    deskripsi: '',
-    no_whatsapp: '',
+    id_kategori: '',
+    judul_laporan: '',
+    lokasi_alamat: '',
     latitude: '',
     longitude: ''
   });
   const [foto, setFoto] = useState(null);
   const [errors, setErrors] = useState({});
 
+  // Ambil daftar kategori dari DB
+  useEffect(() => {
+    fetch('http://localhost:5000/api/kategori')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && Array.isArray(data.data)) {
+          setKategoriList(data.data);
+        } else if (Array.isArray(data)) {
+          setKategoriList(data);
+        }
+      })
+      .catch(() => {
+        // Fallback statis jika API gagal
+        setKategoriList([
+          { id_kategori: 'KAT-01', nama_kategori: 'Infrastruktur' },
+          { id_kategori: 'KAT-02', nama_kategori: 'Penerangan' },
+          { id_kategori: 'KAT-03', nama_kategori: 'Kebersihan' },
+          { id_kategori: 'KAT-04', nama_kategori: 'Drainase' },
+          { id_kategori: 'KAT-05', nama_kategori: 'Fasilitas Umum' },
+        ]);
+      });
+  }, []);
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (errors[e.target.name]) setErrors({ ...errors, [e.target.name]: '' });
   };
 
   const handleFileChange = (e) => {
@@ -28,27 +53,29 @@ const BuatLaporan = () => {
 
   const getLocation = () => {
     if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition((position) => {
-        setFormData({
-          ...formData,
-          latitude: position.coords.latitude.toFixed(8),
-          longitude: position.coords.longitude.toFixed(8)
-        });
-      }, (err) => {
-        alert("Gagal mendapatkan lokasi: " + err.message);
-      });
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setFormData({
+            ...formData,
+            latitude: position.coords.latitude.toFixed(8),
+            longitude: position.coords.longitude.toFixed(8)
+          });
+          setErrors({ ...errors, lokasi: '' });
+        },
+        (err) => {
+          alert('Gagal mendapatkan lokasi: ' + err.message);
+        }
+      );
     } else {
-      alert("Geolocation tidak didukung oleh browser ini.");
+      alert('Geolocation tidak didukung oleh browser ini.');
     }
   };
 
   const validateForm = () => {
     const newErrors = {};
-    if (!formData.kategori.trim()) newErrors.kategori = "Kategori laporan wajib diisi.";
-    if (!formData.deskripsi.trim()) newErrors.deskripsi = "Deskripsi keluhan wajib diisi.";
-    if (!formData.no_whatsapp.trim()) newErrors.no_whatsapp = "Nomor WhatsApp wajib diisi.";
-    if (!formData.latitude || !formData.longitude) newErrors.lokasi = "Lokasi GPS wajib diisi.";
-    if (!foto) newErrors.foto = "Upload foto wajib.";
+    if (!formData.id_kategori) newErrors.id_kategori = 'Kategori laporan wajib dipilih.';
+    if (!formData.judul_laporan.trim()) newErrors.judul_laporan = 'Judul laporan wajib diisi.';
+    if (!formData.latitude || !formData.longitude) newErrors.lokasi = 'Lokasi GPS wajib diambil.';
     return newErrors;
   };
 
@@ -62,62 +89,31 @@ const BuatLaporan = () => {
 
     setLoading(true);
     const data = new FormData();
-    data.append('kategori', formData.kategori);
-    data.append('deskripsi', formData.deskripsi);
-    data.append('no_whatsapp', formData.no_whatsapp);
+    data.append('id_kategori', formData.id_kategori);
+    data.append('judul_laporan', formData.judul_laporan);
+    data.append('lokasi_alamat', formData.lokasi_alamat);
     data.append('latitude', formData.latitude);
     data.append('longitude', formData.longitude);
     if (foto) data.append('foto', foto);
 
-    console.log("✅ FormData sebelum submit:");
-    for (let [key, value] of data.entries()) {
-      console.log(`  ${key}:`, value);
-    }
-
     try {
-      console.log("📤 Mengirim POST ke http://localhost:5000/api/laporan");
       const res = await fetch('http://localhost:5000/api/laporan', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
+        headers: { 'Authorization': `Bearer ${token}` },
         body: data
       });
 
-      console.log("📥 Server response status:", res.status);
-      const responseText = await res.text();
-      console.log("📥 Server response text:", responseText);
+      const result = await res.json();
 
       if (res.ok) {
-        console.log("✅ Sukses! Data berhasil dikirim.");
-        const result = JSON.parse(responseText);
-        alert(result.message || "Laporan berhasil dikirim!");
-        navigate('/laporan');
+        alert(result.message || 'Laporan berhasil dikirim!');
+        navigate('/laporanku');
       } else {
-        try {
-          const errData = JSON.parse(responseText);
-          console.error("❌ Server error response:", errData);
-          
-          if (errData.message) {
-            alert("Gagal mengirim laporan: " + errData.message);
-          } else if (errData.error) {
-            alert("Gagal mengirim laporan: " + errData.error);
-          } else if (errData.errors && typeof errData.errors === 'object') {
-            const errorMessages = Object.values(errData.errors).join(", ");
-            alert("Gagal mengirim laporan: " + errorMessages);
-          } else {
-            alert("Gagal mengirim laporan: " + (res.statusText || "Server error"));
-          }
-        } catch (parseErr) {
-          console.error("❌ Cannot parse error response:", parseErr);
-          alert("Gagal mengirim laporan: Server error (Status " + res.status + ")");
-        }
+        alert('Gagal mengirim laporan: ' + (result.message || 'Server error'));
       }
     } catch (err) {
-      console.error("❌ Network error:", err);
-      alert("Terjadi kesalahan jaringan: " + err.message);
+      alert('Terjadi kesalahan jaringan: ' + err.message);
     } finally {
-      console.log("🔄 setLoading(false)");
       setLoading(false);
     }
   };
@@ -127,71 +123,65 @@ const BuatLaporan = () => {
       <div className="form-card">
         <h2 className="form-title">Buat Laporan Warga</h2>
         <p className="form-subtitle">Silakan lengkapi form di bawah ini untuk melaporkan kerusakan fasilitas umum</p>
-        
+
         <div className="user-display-info">
           <p><strong>Pelapor:</strong> {user?.nama || 'Memuat...'}</p>
         </div>
-        
+
         <form onSubmit={handleSubmit} className="laporan-form">
 
           <div className="form-group">
-            <label>Kategori Laporan</label>
-            <select 
-              name="kategori" 
-              value={formData.kategori} 
-              onChange={handleChange} 
+            <label>Kategori Laporan <span className="required">*</span></label>
+            <select
+              name="id_kategori"
+              value={formData.id_kategori}
+              onChange={handleChange}
               required
             >
               <option value="" disabled>Pilih Kategori Fasilitas Umum</option>
-              <option value="Jalan Rusak">Jalan Rusak</option>
-              <option value="Lampu Jalan">Lampu Jalan</option>
-              <option value="Rambu Lalu Lintas">Rambu Lalu Lintas</option>
-              <option value="Drainase / Selokan">Drainase / Selokan</option>
-              <option value="Jembatan">Jembatan</option>
-              <option value="Trotoar">Trotoar</option>
-              <option value="Taman / Ruang Terbuka">Taman / Ruang Terbuka</option>
-              <option value="Tempat Sampah">Tempat Sampah</option>
-              <option value="Fasilitas Umum Lainnya">Fasilitas Umum Lainnya</option>
+              {kategoriList.map(k => (
+                <option key={k.id_kategori} value={k.id_kategori}>
+                  {k.nama_kategori}
+                </option>
+              ))}
             </select>
-            {errors.kategori && <span className="error">{errors.kategori}</span>}
+            {errors.id_kategori && <span className="error">{errors.id_kategori}</span>}
           </div>
 
           <div className="form-group">
-            <label>Deskripsi Keluhan</label>
-            <textarea 
-              name="deskripsi" 
-              value={formData.deskripsi} 
-              onChange={handleChange} 
-              placeholder="Jelaskan detail kerusakan yang Anda temukan..." 
-              rows="5" 
-              required 
-            ></textarea>
-            {errors.deskripsi && <span className="error">{errors.deskripsi}</span>}
-          </div>
-
-          <div className="form-group">
-            <label>Nomor WhatsApp</label>
-            <input 
-              type="text" 
-              name="no_whatsapp" 
-              value={formData.no_whatsapp} 
-              onChange={handleChange} 
-              placeholder="08xxxxxxxxxx" 
-              required 
+            <label>Judul Laporan <span className="required">*</span></label>
+            <input
+              type="text"
+              name="judul_laporan"
+              value={formData.judul_laporan}
+              onChange={handleChange}
+              placeholder="Contoh: Jalan berlubang di depan SDN 01"
+              required
             />
-            {errors.no_whatsapp && <span className="error">{errors.no_whatsapp}</span>}
+            {errors.judul_laporan && <span className="error">{errors.judul_laporan}</span>}
           </div>
 
           <div className="form-group">
-            <label>Upload Foto Kerusakan</label>
+            <label>Alamat Lokasi <span style={{color:'#94a3b8', fontSize:'12px'}}>(opsional)</span></label>
+            <input
+              type="text"
+              name="lokasi_alamat"
+              value={formData.lokasi_alamat}
+              onChange={handleChange}
+              placeholder="Contoh: Jl. Merdeka No.10, Kel. Sukamaju"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Upload Foto Kerusakan <span style={{color:'#94a3b8', fontSize:'12px'}}>(opsional)</span></label>
             <input type="file" accept="image/*" onChange={handleFileChange} className="file-input" />
-            {errors.foto && <span className="error">{errors.foto}</span>}
+            {foto && <p className="file-name">📎 {foto.name}</p>}
           </div>
 
           <div className="gps-section">
-            <label>Lokasi GPS</label>
+            <label>Lokasi GPS <span className="required">*</span></label>
             <button type="button" onClick={getLocation} className="gps-btn">
-              📍 Ambil Lokasi Saya
+              <MapPin size={16} /> Ambil Lokasi Saya
             </button>
             <div className="gps-display">
               <div className="gps-box">
@@ -203,11 +193,13 @@ const BuatLaporan = () => {
                 <span className="gps-value">{formData.longitude || '-'}</span>
               </div>
             </div>
-            {errors.lokasi && <span className="error">{errors.lokasi}</span>}
+            {errors.lokasi && (
+              <span className="error"><AlertCircle size={14} /> {errors.lokasi}</span>
+            )}
           </div>
 
           <button type="submit" className="submit-btn" disabled={loading}>
-            {loading ? "Mengirim..." : "Kirim Laporan"}
+            <Send size={16} /> {loading ? 'Mengirim...' : 'Kirim Laporan'}
           </button>
         </form>
       </div>
