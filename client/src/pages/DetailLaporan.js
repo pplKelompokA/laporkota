@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin, Calendar, Tag, User, Phone, Info, Edit2, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import StatusTimeline from '../components/StatusTimeline';
 import './DetailLaporan.css';
 
 const statusConfig = {
@@ -19,6 +20,8 @@ const DetailLaporan = () => {
   const [laporan, setLaporan] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
 
   // States untuk modal cancel
   const [showCancelModal, setShowCancelModal] = useState(false);
@@ -32,14 +35,28 @@ const DetailLaporan = () => {
         const res = await fetch(`http://localhost:5000/api/laporan/${id}`);
         if (!res.ok) throw new Error('Laporan tidak ditemukan');
         const data = await res.json();
-        setLaporan(data);
+        setLaporan(data.data || data);
       } catch (err) {
         setError(err.message);
       } finally {
         setLoading(false);
       }
     };
+
+    const fetchHistory = async () => {
+      try {
+        const res = await fetch(`http://localhost:5000/api/laporan/${id}/history`);
+        const data = await res.json();
+        if (data.success) setHistory(data.data);
+      } catch (err) {
+        // biarkan kosong jika gagal
+      } finally {
+        setHistoryLoading(false);
+      }
+    };
+
     fetchDetail();
+    fetchHistory();
   }, [id]);
 
   const handleCancelReport = async () => {
@@ -189,8 +206,19 @@ const DetailLaporan = () => {
                 <div className="no-photo-v2">Tidak ada foto dilampirkan</div>
               )}
             </div>
+
+            {/* Timeline Riwayat Status */}
+            {historyLoading ? (
+              <p className="timeline-loading">Memuat riwayat status...</p>
+            ) : (
+              <StatusTimeline
+                history={history}
+                tanggalDibuat={laporan.tanggal_laporan || laporan.created_at}
+              />
+            )}
           </div>
         </div>
+      </div>
       </div>
 
       {/* Modal Konfirmasi Pembatalan */}
