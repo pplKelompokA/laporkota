@@ -10,7 +10,7 @@ const {
   markAllAsRead,
 } = require('../controllers/notificationController');
 
-const { verifyToken, authorizeRoles } = require('../middleware/Auth');
+const { verifyToken, authorizeRoles } = require('../middleware/auth');
 // verifyToken  — memastikan user sudah login (JWT)
 // authorizeRoles — membatasi akses berdasarkan role
 //   Hanya admin & petugas yang punya notifikasi web (PBI-07)
