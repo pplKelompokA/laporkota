@@ -13,6 +13,30 @@
     transition: margin-left 0.3s ease;
 }
 
+/* === Class yang digunakan App.js === */
+.layout-container {
+    display: flex;
+    height: 100vh;
+    background-color: var(--bg-color, #f8fafc);
+    overflow: hidden;
+}
+
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-left: 260px;
+    /* JANGAN pakai overflow: hidden di sini — akan mematikan position: sticky TopBar */
+    min-width: 0;
+    transition: margin-left 0.3s ease;
+}
+
+.page-content {
+    flex: 1;
+    overflow-y: auto;  /* Hanya bagian konten yang scroll, bukan TopBar */
+    background-color: var(--bg-color, #f8fafc);
+}
+
 .app-header {
     display: flex;
     align-items: center;
@@ -75,9 +99,14 @@
     overflow-y: auto;
 }
 
+
 /* Mobile Responsive */
 @media (max-width: 768px) {
     .app-main {
+        margin-left: 0;
+    }
+
+    .main-content {
         margin-left: 0;
     }
 

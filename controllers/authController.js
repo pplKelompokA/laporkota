@@ -18,7 +18,6 @@ const register = async (req, res) => {
         const final_whatsapp = nomor_whatsapp || nomorWhatsApp;
         const final_confirm = confirmPassword || konfirmasiPassword;
 
-        // Validasi
         if (!final_nama || !final_whatsapp || !password || !final_confirm) {
             return res.status(400).json({ message: "Semua field wajib diisi." });
         }
@@ -27,19 +26,16 @@ const register = async (req, res) => {
             return res.status(400).json({ message: "Konfirmasi password tidak cocok." });
         }
 
-        // Cek duplikat
         const existingUser = await User.findByWhatsApp(final_whatsapp);
         if (existingUser) {
             return res.status(400).json({ message: "Nomor WhatsApp sudah terdaftar." });
         }
 
-        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Simpan
         await User.create({
-            nama_lengkap: final_nama,
-            nomor_whatsapp: final_whatsapp,
+            nama: final_nama,
+            no_hp: final_whatsapp,
             password: hashedPassword
         });
 
@@ -68,9 +64,8 @@ const login = async (req, res) => {
             return res.status(400).json({ message: "Password salah." });
         }
 
-        // Buat token
         const token = jwt.sign(
-            { id: user.id, nama: user.nama_lengkap, role: user.role },
+            { id: user.id_user, nama: user.nama, role: user.id_role },
             process.env.JWT_SECRET || "secret",
             { expiresIn: "1d" }
         );
@@ -79,10 +74,10 @@ const login = async (req, res) => {
             success: true,
             token,
             user: {
-                id: user.id,
-                nama: user.nama_lengkap,
-                nomor_whatsapp: user.nomor_whatsapp,
-                role: user.role
+                id: user.id_user,
+                nama: user.nama,
+                nomor_whatsapp: user.no_hp,
+                role: user.id_role
             }
         });
     } catch (err) {

@@ -1,66 +1,90 @@
-const db = require("../config/db");
+const db = require("../database/database");
 
 const Laporan = {
     findAll: async (filter = null) => {
-        let query = "SELECT * FROM laporan";
+        let query = `
+            SELECT l.*, k.nama_kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp
+            FROM laporan l
+            LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+            LEFT JOIN users u ON l.id_user = u.id_user
+        `;
         let params = [];
 
         if (filter && filter.where) {
-            if (filter.where.no_whatsapp && filter.where.nama_pelapor) {
-                query += " WHERE no_whatsapp = ? OR nama_pelapor = ?";
-                params.push(filter.where.no_whatsapp, filter.where.nama_pelapor);
-            } else if (filter.where.no_whatsapp) {
-                query += " WHERE no_whatsapp = ?";
+            const conditions = [];
+            if (filter.where.no_whatsapp) {
+                conditions.push("u.no_hp = ?");
                 params.push(filter.where.no_whatsapp);
+            }
+            if (filter.where.nama_pelapor) {
+                conditions.push("u.nama = ?");
+                params.push(filter.where.nama_pelapor);
+            }
+            if (filter.where.id_user) {
+                conditions.push("l.id_user = ?");
+                params.push(filter.where.id_user);
+            }
+            if (conditions.length > 0) {
+                query += " WHERE " + conditions.join(" OR ");
             }
         }
 
-        query += " ORDER BY created_at DESC";
+        query += " ORDER BY l.tanggal_laporan DESC";
         const [rows] = await db.query(query, params);
         return rows;
     },
 
     findById: async (id) => {
-        const [rows] = await db.query("SELECT * FROM laporan WHERE id_laporan = ?", [id]);
+        const [rows] = await db.query(
+            `SELECT l.*, k.nama_kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp
+             FROM laporan l
+             LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+             LEFT JOIN users u ON l.id_user = u.id_user
+             WHERE l.id_laporan = ?`,
+            [id]
+        );
         return rows[0];
     },
 
     create: async (data) => {
-        const { id_laporan, nama_pelapor, kategori, deskripsi, no_whatsapp, latitude, longitude, foto } = data;
+        const { id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude } = data;
         const query = `
             INSERT INTO laporan 
-            (id_laporan, nama_pelapor, kategori, deskripsi, no_whatsapp, latitude, longitude, foto, status) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'menunggu')
+            (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'menunggu')
         `;
-        const params = [id_laporan, nama_pelapor, kategori, deskripsi, no_whatsapp, latitude, longitude, foto];
+        const params = [id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude];
         await db.query(query, params);
-        return { id_laporan, ...data, status: 'menunggu' };
+        return { id_laporan, ...data, status_laporan: 'menunggu' };
     },
 
     getStats: async () => {
-        const query = `
+        const [rows] = await db.query(`
             SELECT 
                 COUNT(*) as total,
-                SUM(CASE WHEN DATE(created_at) = CURDATE() THEN 1 ELSE 0 END) as hari_ini,
-                SUM(CASE WHEN status = 'menunggu' THEN 1 ELSE 0 END) as menunggu,
-                SUM(CASE WHEN status = 'diproses' THEN 1 ELSE 0 END) as diproses,
-                SUM(CASE WHEN status = 'selesai' THEN 1 ELSE 0 END) as selesai,
-                SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) as ditolak
+                SUM(CASE WHEN DATE(tanggal_laporan) = CURDATE() THEN 1 ELSE 0 END) as hari_ini,
+                SUM(CASE WHEN status_laporan = 'menunggu' THEN 1 ELSE 0 END) as menunggu,
+                SUM(CASE WHEN status_laporan = 'diproses' THEN 1 ELSE 0 END) as diproses,
+                SUM(CASE WHEN status_laporan = 'selesai' THEN 1 ELSE 0 END) as selesai,
+                SUM(CASE WHEN status_laporan = 'ditolak' THEN 1 ELSE 0 END) as ditolak
             FROM laporan
-        `;
-        const [rows] = await db.query(query);
+        `);
         return rows[0];
     },
 
-    updateDeskripsi: async (id, deskripsi) => {
-        const query = "UPDATE laporan SET deskripsi = ? WHERE id_laporan = ?";
-        const [result] = await db.query(query, [deskripsi, id]);
+    updateStatus: async (id, status, keterangan = null) => {
+        const [result] = await db.query(
+            "UPDATE laporan SET status_laporan = ? WHERE id_laporan = ?",
+            [status, id]
+        );
         return result;
     },
 
     cancelLaporan: async (id, alasan) => {
-        const query = "UPDATE laporan SET status = 'dibatalkan', alasan_pembatalan = ? WHERE id_laporan = ?";
-        const [result] = await db.query(query, [alasan, id]);
+        const [result] = await db.query(
+            "UPDATE laporan SET status_laporan = 'dibatalkan', alasan_pembatalan = ? WHERE id_laporan = ?",
+            [alasan, id]
+        );
         return result;
     }
 };
