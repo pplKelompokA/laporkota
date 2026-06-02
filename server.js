@@ -6,22 +6,26 @@ require("dotenv").config();
 const app = express();
 
 // Middleware
-app.use(cors());
+app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:3000", credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Serve Static Files
 app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
-app.use(express.static(path.join(__dirname, "client/build")));
+
+// Inisialisasi DB & tabel
+require("./config/db");
 
 // Routes
-const laporanRoutes = require("./routes/laporan");
-const authRoutes = require("./routes/auth");
+app.use("/api/auth",      require("./routes/auth"));
+app.use("/api/laporan",   require("./routes/laporan"));
+app.use("/api/reports",   require("./routes/laporan"));
+app.use("/api/kategori",  require("./routes/kategori"));
+app.use("/api/petugas",   require("./routes/petugas"));
+app.use("/api/notifikasi",require("./routes/notifikasi"));
 
-app.use("/api/laporan", laporanRoutes);
-app.use("/api/auth", authRoutes);
-
-// Fallback to React App
+// Fallback ke React build (production)
+app.use(express.static(path.join(__dirname, "client/build")));
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, "client/build", "index.html"));
 });

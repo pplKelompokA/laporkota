@@ -1,0 +1,39 @@
+/* src/styles/KategoriForm.css */
+.kategori-form {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.kategori-form .form-group {
+  margin-bottom: 16px;
+}
+
+.kategori-form label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.kategori-form input,
+.kategori-form textarea,
+.kategori-form select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.kategori-form button[type="submit"] {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.kategori-form button[type="submit"]:hover {
+  background-color: #0056b3;
+}

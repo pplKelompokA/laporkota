@@ -53,6 +53,17 @@ async function initializeDatabase() {
         `;
         await connection.query(createTableQuery);
         console.log("Tabel 'laporan' siap ✅");
+
+        // Tambahkan kolom 'alasan_pembatalan' secara dinamis jika belum ada
+        try {
+            await connection.query("ALTER TABLE laporan ADD COLUMN alasan_pembatalan VARCHAR(255) DEFAULT NULL");
+            console.log("Kolom 'alasan_pembatalan' berhasil ditambahkan ke tabel 'laporan' ✅");
+        } catch (alterErr) {
+            // Abaikan error jika kolom sudah ada (ER_DUP_FIELDNAME)
+            if (alterErr.code !== 'ER_DUP_FIELDNAME') {
+                console.error("Gagal memeriksa/menambahkan kolom 'alasan_pembatalan':", alterErr.message);
+            }
+        }
         
         connection.release();
     } catch (err) {

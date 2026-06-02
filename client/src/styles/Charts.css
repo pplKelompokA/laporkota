@@ -1,0 +1,30 @@
+.chart-container {
+    background: var(--white);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+    position: relative;
+    height: 400px;
+}
+
+.chart-container h3 {
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+    color: var(--gray-dark);
+}
+
+.chart-container canvas {
+    max-height: 300px;
+}
+
+@media (max-width: 768px) {
+    .chart-container {
+        height: auto;
+        margin-bottom: 1.5rem;
+    }
+
+    .chart-container canvas {
+        max-height: 200px !important;
+    }
+}

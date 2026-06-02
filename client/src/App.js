@@ -12,6 +12,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import Laporanku from './pages/Laporanku';
+import PanduanFAQ from './pages/PanduanFAQ';
 
 function AppLayout({ children, title }) {
   return (
@@ -39,8 +41,24 @@ function App() {
           
           <Route path="/dashboard" element={
             <ProtectedRoute>
-              <AppLayout title="Dashboard">
+              <AppLayout title="Beranda">
                 <UserDashboard />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/laporanku" element={
+            <ProtectedRoute>
+              <AppLayout title="Riwayat Laporan">
+                <Laporanku />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/panduan" element={
+            <ProtectedRoute>
+              <AppLayout title="Panduan & FAQ">
+                <PanduanFAQ />
               </AppLayout>
             </ProtectedRoute>
           } />
