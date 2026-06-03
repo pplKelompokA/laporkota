@@ -269,16 +269,17 @@ const updateUser = async (req, res) => {
 // Body: { status_akun: 'aktif' | 'nonaktif' }
 // Akses: admin only
 // =============================================================
+// =============================================================
+// PATCH /api/users/:id_user/status
+// Aktifkan atau nonaktifkan akun user.
+// =============================================================
 const updateUserStatus = async (req, res) => {
   try {
-    const { id_user }    = req.params;
+    const { id_user }     = req.params;
     const { status_akun } = req.body;
 
     if (!['aktif', 'nonaktif'].includes(status_akun)) {
-      return res.status(400).json({
-        success: false,
-        message: "status_akun harus 'aktif' atau 'nonaktif'.",
-      });
+      return res.status(400).json({ success: false, message: "status_akun harus 'aktif' atau 'nonaktif'." });
     }
 
     const existing = await User.findById(id_user);
@@ -286,12 +287,20 @@ const updateUserStatus = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User tidak ditemukan.' });
     }
 
-    // Admin tidak boleh menonaktifkan dirinya sendiri
+    // 1. Cegah admin menonaktifkan dirinya sendiri
     if (id_user === req.user.id_user && status_akun === 'nonaktif') {
-      return res.status(400).json({
-        success: false,
-        message: 'Anda tidak dapat menonaktifkan akun Anda sendiri.',
-      });
+      return res.status(400).json({ success: false, message: 'Anda tidak dapat menonaktifkan akun Anda sendiri.' });
+    }
+
+    // 2. CEGAH SISTEM TERKUNCI: Pastikan minimal ada 1 admin aktif tersisa
+    if (existing.role === 'admin' && status_akun === 'nonaktif') {
+      const activeAdmins = await User.getAll({ role: 'admin', status: 'aktif' });
+      if (activeAdmins.length <= 1) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'Tindakan ditolak. Harus ada minimal satu Admin aktif di dalam sistem.' 
+        });
+      }
     }
 
     await User.update(id_user, { status_akun });
@@ -351,16 +360,17 @@ const resetPassword = async (req, res) => {
 // Hapus user secara permanen.
 // Akses: admin only
 // =============================================================
+// =============================================================
+// DELETE /api/users/:id_user
+// Hapus user secara permanen.
+// =============================================================
 const deleteUser = async (req, res) => {
   try {
     const { id_user } = req.params;
 
-    // Admin tidak boleh hapus dirinya sendiri
+    // 1. Cegah admin hapus dirinya sendiri
     if (id_user === req.user.id_user) {
-      return res.status(400).json({
-        success: false,
-        message: 'Anda tidak dapat menghapus akun Anda sendiri.',
-      });
+      return res.status(400).json({ success: false, message: 'Anda tidak dapat menghapus akun Anda sendiri.' });
     }
 
     const existing = await User.findById(id_user);
@@ -369,10 +379,18 @@ const deleteUser = async (req, res) => {
     }
 
     if (!['admin', 'petugas'].includes(existing.role)) {
-      return res.status(403).json({
-        success: false,
-        message: 'User ini tidak dapat dihapus melalui endpoint ini.',
-      });
+      return res.status(403).json({ success: false, message: 'User ini tidak dapat dihapus melalui endpoint ini.' });
+    }
+
+    // 2. CEGAH SISTEM TERKUNCI: Cek jika yang dihapus adalah admin aktif terakhir
+    if (existing.role === 'admin' && existing.status_akun === 'aktif') {
+      const activeAdmins = await User.getAll({ role: 'admin', status: 'aktif' });
+      if (activeAdmins.length <= 1) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'Tindakan ditolak. Tidak dapat menghapus satu-satunya Admin aktif di sistem.' 
+        });
+      }
     }
 
     await User.delete(id_user);
