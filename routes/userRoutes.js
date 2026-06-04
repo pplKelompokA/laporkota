@@ -15,7 +15,7 @@ const {
   deleteUser,
 } = require('../controllers/userController');
 
-const { verifyToken, authorizeRoles } = require('../middleware/Auth');
+const { verifyToken, authorizeRoles } = require('../middleware/auth');
 
 // Semua route butuh login + hanya admin
 const adminOnly = [verifyToken, authorizeRoles('admin')];

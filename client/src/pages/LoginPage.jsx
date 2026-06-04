@@ -48,34 +48,31 @@ const SpinnerIcon = () => (
 );
 
 // ─────────────────────────────────────────────────────────────
-export default function LoginPage() {
-  const navigate   = useNavigate();
-  const { login }  = useAuth();
+export default function LoginPage({ type = 'admin' }) {
+  const navigate = useNavigate();
+  const { login } = useAuth();
 
-  const [email,       setEmail]       = useState('');
-  const [password,    setPassword]    = useState('');
-  const [showPass,    setShowPass]    = useState(false);
-  const [loading,     setLoading]     = useState(false);
-  const [error,       setError]       = useState('');
-  const [emailError,  setEmailError]  = useState(false);   
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [emailError, setEmailError] = useState(false);
 
-  // 🟢 PASTE DI SINI: State riwayat dan useRef
   const [loginHistory, setLoginHistory] = useState([]);
   const passwordInputRef = useRef(null);
 
-  // 🟢 PASTE DI SINI: useEffect
   useEffect(() => {
-    const savedHistory = JSON.parse(localStorage.getItem('lk_login_history')) || [];
+    let savedHistory = JSON.parse(localStorage.getItem('lk_login_history')) || [];
+    savedHistory = savedHistory.filter(item => ['admin', 'petugas'].includes(item.role?.toLowerCase()));
     setLoginHistory(savedHistory);
   }, []);
 
-  // Isi form otomatis dengan akun demo
   const fillFromHistory = (account) => {
     setEmail(account.email);
-    setPassword(''); // Kosongkan password demi keamanan
+    setPassword('');
     setError('');
     setEmailError(false);
-    // Otomatis fokus ke kolom password
     if (passwordInputRef.current) {
       passwordInputRef.current.focus();
     }
@@ -86,7 +83,6 @@ export default function LoginPage() {
     setError('');
     setEmailError(false);
 
-    // Validasi sisi client
     if (!email.trim()) {
       setError('Email wajib diisi.');
       setEmailError(true);
@@ -102,39 +98,37 @@ export default function LoginPage() {
       const authData = await loginUser(email.trim().toLowerCase(), password);
       login(authData);
 
-      // 🔴 TAMBAHKAN INI: Simpan ke riwayat login
-      const newHistoryItem = { 
-        email: authData.user.email, 
-        role: authData.user.role 
-      };
-      
-      // Filter agar tidak ada email duplikat, lalu gabungkan dengan yang baru
-      const updatedHistory = [
-        newHistoryItem,
-        ...loginHistory.filter(acc => acc.email !== newHistoryItem.email)
-      ].slice(0, 3); // Ambil 3 riwayat terakhir saja
-      
-      localStorage.setItem('lk_login_history', JSON.stringify(updatedHistory));
-      setLoginHistory(updatedHistory);
+      if (['admin', 'petugas'].includes(authData.user.role)) {
+        const newHistoryItem = {
+          email: authData.user.email,
+          role: authData.user.role
+        };
 
-      // Redirect berdasarkan role
+        const updatedHistory = [
+          newHistoryItem,
+          ...loginHistory.filter(acc => acc.email !== newHistoryItem.email)
+        ].slice(0, 3);
+
+        localStorage.setItem('lk_login_history', JSON.stringify(updatedHistory));
+        setLoginHistory(updatedHistory);
+      }
+
       if (authData.user.role === 'admin') {
         navigate('/admin/dashboard');
-      } else {
+      } else if (authData.user.role === 'petugas') {
         navigate('/petugas/dashboard');
+      } else {
+        navigate('/dashboard');
       }
     } catch (err) {
-      // Cek apakah error berasal dari balasan Backend (biasanya menggunakan Axios)
       if (err.response && err.response.data && err.response.data.message) {
         setError(err.response.data.message); // Akan memunculkan "Email atau password salah."
-      } 
-      // Jika error dari authService lemparan manual
+      }
       else if (err.message && err.message !== "Network Error") {
         setError(err.message);
-      } 
-      // Jika server benar-benar mati/koneksi putus
+      }
       else {
-        setError("Kesalahan server. Pastikan backend menyala.");
+        setError("Kesalahan pada Server.");
       }
       setEmailError(true);
     } finally {
@@ -144,7 +138,6 @@ export default function LoginPage() {
 
   return (
     <>
-      {/* ── Global styles ──────────────────────────────────── */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -535,9 +528,7 @@ export default function LoginPage() {
       `}</style>
 
       <div className="lk-login-root">
-        {/* ── Panel Kiri ─────────────────────────────────────── */}
         <div className="lk-left">
-          {/* Logo */}
           <div className="lk-logo">
             <div className="lk-logo-icon">
               <ShieldIcon />
@@ -545,37 +536,59 @@ export default function LoginPage() {
             <span className="lk-logo-text">LaporKota</span>
           </div>
 
-          {/* Konten tengah */}
           <div className="lk-left-body">
-            <span className="lk-portal-tag">Internal Panel</span>
-            <h1 className="lk-portal-title">Portal<br />Petugas</h1>
+            <span className="lk-portal-tag">{type === 'warga' ? 'Portal Publik' : 'Internal Panel'}</span>
+            <h1 className="lk-portal-title">{type === 'warga' ? 'Portal Warga' : <>Portal<br />Internal</>}</h1>
             <p className="lk-portal-desc">
-              Masuk untuk mengelola dan menindaklanjuti<br />
-              laporan warga secara efisien.
+              {type === 'warga'
+                ? <>Masuk untuk melaporkan fasilitas kota yang rusak<br />dan berikan dukungan terhadap laporan lainnya.</>
+                : <>Masuk sebagai Admin atau Petugas untuk mengelola<br />dan menindaklanjuti laporan warga secara efisien.</>
+              }
             </p>
           </div>
 
-          {/* Badge bawah */}
           <div className="lk-badge">
             <span className="lk-badge-dot" />
             Sistem Pelaporan Fasilitas Kota
           </div>
         </div>
 
-        {/* ── Panel Kanan ────────────────────────────────────── */}
         <div className="lk-right">
           <div style={{ maxWidth: 360, width: '100%', margin: '0 auto' }}>
 
-            {/* Header form */}
+            {type === 'warga' && (
+              <button
+                type="button"
+                onClick={() => navigate('/dashboard')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  marginBottom: '24px',
+                  padding: 0
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="19" y1="12" x2="5" y2="12"></line>
+                  <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Kembali ke Beranda
+              </button>
+            )}
+
             <div className="lk-form-header">
               <h2 className="lk-form-title">Masuk ke Akun</h2>
               <p className="lk-form-subtitle">Masukkan kredensial Anda</p>
             </div>
 
-            {/* Form */}
             <form onSubmit={handleSubmit} noValidate>
 
-              {/* Error banner */}
               {error && (
                 <div className="lk-error">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -588,7 +601,6 @@ export default function LoginPage() {
                 </div>
               )}
 
-              {/* Email */}
               <div className="lk-field">
                 <label className="lk-label" htmlFor="email">Email</label>
                 <div className="lk-input-wrap">
@@ -601,7 +613,7 @@ export default function LoginPage() {
                     onChange={(e) => {
                       setEmail(e.target.value);
                       if (emailError) setEmailError(false);
-                      if (error)      setError('');
+                      if (error) setError('');
                     }}
                     autoComplete="email"
                     autoFocus
@@ -609,7 +621,6 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Password */}
               <div className="lk-field" style={{ marginBottom: 24 }}>
                 <label className="lk-label" htmlFor="password">Password</label>
                 <div className="lk-input-wrap">
@@ -637,15 +648,13 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Submit */}
               <button type="submit" className="lk-btn" disabled={loading}>
                 {loading ? <SpinnerIcon /> : <LoginIcon />}
                 {loading ? 'Memverifikasi...' : 'Masuk'}
               </button>
             </form>
 
-            {/* Riwayat Login */}
-            {loginHistory.length > 0 && (
+            {type === 'admin' && loginHistory.length > 0 && (
               <div className="lk-demo">
                 <p className="lk-demo-title">Riwayat Login</p>
                 <div className="lk-demo-list">

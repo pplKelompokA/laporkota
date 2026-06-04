@@ -1,17 +1,38 @@
 const express = require("express");
 const router = express.Router();
-const { getStats, getAllLaporan, getLaporanById, createLaporan } = require("../controllers/laporanController");
+const { verifyToken } = require("../middleware/auth");
+const { getAllLaporan, getLaporanById, createLaporan, getStats, getLaporanHistory, updateDeskripsi, cancelLaporan, getLaporanku } = require("../controllers/laporanController");
+const db = require("../database/database");
 
-// GET /api/laporan/stats - statistik laporan (harus sebelum /:id)
+// URUTAN PENTING: Route spesifik harus SEBELUM route generic!
+router.post("/", verifyToken, createLaporan);
 router.get("/stats", getStats);
+router.get("/history", getLaporanHistory);
+router.get("/laporanku", verifyToken, getLaporanku);
 
-// GET /api/laporan - ambil semua laporan
-router.get("/", getAllLaporan);
+// GET /api/laporan/:id/history — timeline riwayat status
+router.get("/:id/history", async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT sh.id_history, sh.status, sh.keterangan, sh.changed_at,
+              u.nama AS changed_by
+       FROM status_history sh
+       LEFT JOIN users u ON sh.id_user = u.id_user
+       WHERE sh.id_laporan = ?
+       ORDER BY sh.changed_at ASC`,
+      [req.params.id]
+    );
+    res.json({ success: true, data: rows });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
 
-// GET /api/laporan/:id - ambil laporan berdasarkan ID
 router.get("/:id", getLaporanById);
-
-// POST /api/laporan - buat laporan baru
-router.post("/", createLaporan);
+router.put("/:id", verifyToken, updateDeskripsi);
+router.patch("/:id", verifyToken, updateDeskripsi);
+router.put("/:id/deskripsi", updateDeskripsi);
+router.patch("/:id/cancel", verifyToken, cancelLaporan);
+router.get("/", getAllLaporan);
 
 module.exports = router;

@@ -1,79 +1,92 @@
-const db = require("../config/db");
+const db = require("../database/database");
 
-const findAll = async () => {
-  const [rows] = await db.query(`
-    SELECT 
-      l.id_laporan,
-      l.judul_laporan,
-      l.lokasi_alamat,
-      l.latitude,
-      l.longitude,
-      l.status_laporan,
-      l.tanggal_laporan,
-      k.nama_kategori,
-      f.file_path AS foto,
-      COUNT(d.id_dukungan) AS jumlah_dukungan
-    FROM laporan l
-    LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
-    LEFT JOIN foto_laporan f ON l.id_laporan = f.id_laporan AND f.jenis_foto = 'bukti_awal'
-    LEFT JOIN dukungan_laporan d ON l.id_laporan = d.id_laporan
-    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori, f.file_path
-    ORDER BY l.tanggal_laporan DESC
-  `);
-  return rows;
+const Laporan = {
+    findAll: async (filter = null) => {
+        let query = `
+            SELECT l.*, k.nama_kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp
+            FROM laporan l
+            LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+            LEFT JOIN users u ON l.id_user = u.id_user
+        `;
+        let params = [];
+
+        if (filter && filter.where) {
+            const conditions = [];
+            if (filter.where.no_whatsapp) {
+                conditions.push("u.no_hp = ?");
+                params.push(filter.where.no_whatsapp);
+            }
+            if (filter.where.nama_pelapor) {
+                conditions.push("u.nama = ?");
+                params.push(filter.where.nama_pelapor);
+            }
+            if (filter.where.id_user) {
+                conditions.push("l.id_user = ?");
+                params.push(filter.where.id_user);
+            }
+            if (conditions.length > 0) {
+                query += " WHERE " + conditions.join(" OR ");
+            }
+        }
+
+        query += " ORDER BY l.tanggal_laporan DESC";
+        const [rows] = await db.query(query, params);
+        return rows;
+    },
+
+    findById: async (id) => {
+        const [rows] = await db.query(
+            `SELECT l.*, k.nama_kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp
+             FROM laporan l
+             LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+             LEFT JOIN users u ON l.id_user = u.id_user
+             WHERE l.id_laporan = ?`,
+            [id]
+        );
+        return rows[0];
+    },
+
+    create: async (data) => {
+        const { id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude } = data;
+        const query = `
+            INSERT INTO laporan 
+            (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'menunggu')
+        `;
+        const params = [id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude];
+        await db.query(query, params);
+        return { id_laporan, ...data, status_laporan: 'menunggu' };
+    },
+
+    getStats: async () => {
+        const [rows] = await db.query(`
+            SELECT 
+                COUNT(*) as total,
+                SUM(CASE WHEN DATE(tanggal_laporan) = CURDATE() THEN 1 ELSE 0 END) as hari_ini,
+                SUM(CASE WHEN status_laporan = 'menunggu' THEN 1 ELSE 0 END) as menunggu,
+                SUM(CASE WHEN status_laporan = 'diproses' THEN 1 ELSE 0 END) as diproses,
+                SUM(CASE WHEN status_laporan = 'selesai' THEN 1 ELSE 0 END) as selesai,
+                SUM(CASE WHEN status_laporan = 'ditolak' THEN 1 ELSE 0 END) as ditolak
+            FROM laporan
+        `);
+        return rows[0];
+    },
+
+    updateStatus: async (id, status, keterangan = null) => {
+        const [result] = await db.query(
+            "UPDATE laporan SET status_laporan = ? WHERE id_laporan = ?",
+            [status, id]
+        );
+        return result;
+    },
+
+    cancelLaporan: async (id, alasan) => {
+        const [result] = await db.query(
+            "UPDATE laporan SET status_laporan = 'dibatalkan', alasan_pembatalan = ? WHERE id_laporan = ?",
+            [alasan, id]
+        );
+        return result;
+    }
 };
 
-const findById = async (id) => {
-  const [rows] = await db.query(`
-    SELECT 
-      l.id_laporan,
-      l.judul_laporan,
-      l.lokasi_alamat,
-      l.latitude,
-      l.longitude,
-      l.status_laporan,
-      l.tanggal_laporan,
-      k.nama_kategori,
-      f.file_path AS foto,
-      COUNT(d.id_dukungan) AS jumlah_dukungan
-    FROM laporan l
-    LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
-    LEFT JOIN foto_laporan f ON l.id_laporan = f.id_laporan AND f.jenis_foto = 'bukti_awal'
-    LEFT JOIN dukungan_laporan d ON l.id_laporan = d.id_laporan
-    WHERE l.id_laporan = ?
-    GROUP BY l.id_laporan, l.judul_laporan, l.lokasi_alamat, l.latitude, l.longitude, l.status_laporan, l.tanggal_laporan, k.nama_kategori, f.file_path
-  `, [id]);
-  return rows[0];
-};
-
-const create = async ({ id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude }) => {
-  const id_laporan = 'RPT-' + Date.now();
-  const tanggal_laporan = new Date();
-  const status_laporan = 'menunggu';
-
-  await db.query(`
-    INSERT INTO laporan 
-      (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan, tanggal_laporan)
-    VALUES 
-      (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `, [id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude || null, longitude || null, status_laporan, tanggal_laporan]);
-
-  const [rows] = await db.query(`SELECT * FROM laporan WHERE id_laporan = ?`, [id_laporan]);
-  return rows[0];
-};
-
-const findStats = async () => {
-  const [rows] = await db.query(`
-    SELECT
-      SUM(CASE WHEN DATE(tanggal_laporan) = CURDATE() THEN 1 ELSE 0 END) AS hari_ini,
-      SUM(CASE WHEN status_laporan = 'menunggu'  THEN 1 ELSE 0 END)      AS menunggu,
-      SUM(CASE WHEN status_laporan = 'diproses'  THEN 1 ELSE 0 END)      AS diproses,
-      SUM(CASE WHEN status_laporan = 'selesai'   THEN 1 ELSE 0 END)      AS selesai,
-      SUM(CASE WHEN status_laporan = 'ditolak'   THEN 1 ELSE 0 END)      AS ditolak,
-      COUNT(*)                                                           AS total
-    FROM laporan
-  `);
-  return rows[0];
-};
-
-module.exports = { findAll, findById, create, findStats };
+module.exports = Laporan;
