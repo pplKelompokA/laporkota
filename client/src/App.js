@@ -23,6 +23,8 @@ import Laporanku from './pages/Laporanku';
 import PanduanFAQ from './pages/PanduanFAQ';
 import AdminDashboard from './pages/AdminDashboard';
 import PetugasDashboard from './pages/petugas/PetugasDashboard';
+import AddUserPage from './pages/admin/AddUser';
+import UserListPage from './pages/admin/UserList';
 
 function AppLayout({ children, title }) {
   return (
@@ -108,7 +110,26 @@ function App() {
           
           <Route path="/admin" element={
             <ProtectedRoute>
-              <AdminDashboard />
+              <AppLayout title="Admin Dashboard">
+                <AdminDashboard />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          {/* ── RUTE MANAJEMEN USER (Tombol Hapus akan ada di UserListPage) ── */}
+          <Route path="/admin/users" element={
+            <ProtectedRoute>
+              <AppLayout title="Daftar Admin & Petugas">
+                <UserListPage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/users/add" element={
+            <ProtectedRoute>
+              <AppLayout title="Tambah Akun Baru">
+                <AddUserPage />
+              </AppLayout>
             </ProtectedRoute>
           } />
           
