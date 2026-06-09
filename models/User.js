@@ -1,9 +1,8 @@
-<<<<<<< HEAD
 // models/User.js
 // Model user — query ke tabel users & roles
-// Mencakup: autentikasi + manajemen user (create, read, update, delete)
+// Mencakup: autentikasi + manajemen user (create, read, update, delete) + register warga
 
-const db = require('../config/db'); // Sesuaikan jika namamu db.js: require('../config/db')
+const db = require('../config/db'); 
 
 const User = {
 
@@ -11,10 +10,9 @@ const User = {
 
   findByEmail: async (email) => {
     const [[row]] = await db.query(
-      `SELECT u.id_user, u.nama, u.email, u.password, u.status_akun,
-              r.nama_role AS role
+      `SELECT u.*, r.nama_role AS role
        FROM   users u
-       JOIN   roles r ON u.id_role = r.id_role
+       LEFT JOIN roles r ON u.id_role = r.id_role
        WHERE  u.email = ?
        LIMIT  1`,
       [email]
@@ -22,12 +20,24 @@ const User = {
     return row || null;
   },
 
+  // Fitur dari branch main untuk mendukung login warga via WA
+  findByWhatsApp: async (no_hp) => {
+    const [[row]] = await db.query(
+      `SELECT u.*, r.nama_role AS role
+       FROM   users u
+       LEFT JOIN roles r ON u.id_role = r.id_role
+       WHERE  u.no_hp = ?
+       LIMIT  1`,
+      [no_hp]
+    );
+    return row || null;
+  },
+
   findById: async (id_user) => {
     const [[row]] = await db.query(
-      `SELECT u.id_user, u.nama, u.email, u.no_hp, u.status_akun,
-              r.nama_role AS role
+      `SELECT u.*, r.nama_role AS role
        FROM   users u
-       JOIN   roles r ON u.id_role = r.id_role
+       LEFT JOIN roles r ON u.id_role = r.id_role
        WHERE  u.id_user = ?
        LIMIT  1`,
       [id_user]
@@ -79,14 +89,26 @@ const User = {
 
   // ── CREATE ────────────────────────────────────────────────
 
-  create: async ({ id_user, id_role, nama, email, password, no_hp = null, alamat = null }) => {
+  create: async (data) => {
+    // Digabungkan: Bisa menerima format lengkap (tambah admin) atau format singkat (register warga)
+    const id_user = data.id_user || "USR-" + Date.now();
+    const id_role = data.id_role || null;
+    const nama = data.nama;
+    const email = data.email || null;
+    const password = data.password;
+    const no_hp = data.no_hp || null;
+    const alamat = data.alamat || null;
+    const status_akun = data.status_akun || 'aktif';
+
     const [result] = await db.query(
       `INSERT INTO users
          (id_user, id_role, nama, email, password, no_hp, alamat, status_akun)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'aktif')`,
-      [id_user, id_role, nama, email, password, no_hp, alamat]
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [id_user, id_role, nama, email, password, no_hp, alamat, status_akun]
     );
-    return result.affectedRows > 0;
+    
+    // Kembalikan objek data agar tidak merusak fungsi register bawaan tim
+    return result.affectedRows > 0 ? { id: id_user, nama, no_hp } : null;
   },
 
   // ── UPDATE ────────────────────────────────────────────────
@@ -121,36 +143,6 @@ const User = {
     );
     return result.affectedRows > 0;
   }
-=======
-const db = require("../database/database");
-
-const User = {
-    create: async (userData) => {
-        const { nama, no_hp, password } = userData;
-        const id_user = "USR-" + Date.now();
-        const query = "INSERT INTO users (id_user, nama, no_hp, password) VALUES (?, ?, ?, ?)";
-        await db.query(query, [id_user, nama, no_hp, password]);
-        return { id: id_user, nama, no_hp };
-    },
-
-    findByWhatsApp: async (no_hp) => {
-        const [rows] = await db.query("SELECT * FROM users WHERE no_hp = ?", [no_hp]);
-        return rows[0];
-    },
-
-    findByEmail: async (email) => {
-        const [rows] = await db.query("SELECT * FROM users WHERE email = ?", [email]);
-        return rows[0];
-    },
-
-    findById: async (id) => {
-        const [rows] = await db.query(
-            "SELECT id_user AS id, nama, no_hp, id_role AS role, created_at FROM users WHERE id_user = ?",
-            [id]
-        );
-        return rows[0];
-    }
->>>>>>> origin/main
 };
 
 module.exports = User;

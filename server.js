@@ -13,7 +13,8 @@ const server = http.createServer(app); // Menggunakan http server agar Socket.io
 const authRoutes = require('./routes/authRoutes');
 const laporanRoutes = require("./routes/laporan");
 const notificationRoutes = require('./routes/notifikasi');
-const userRoutes = require('./routes/userRoutes'); // Resmi kita aktifkan dari PROJ-162
+const userRoutes = require('./routes/userRoutes'); 
+const loginLogRoutes = require('./routes/loginLogRoutes');
 
 // ── Middleware ─────────────────────────────────────────────
 app.use(cors({
@@ -87,6 +88,7 @@ module.exports.userSocketMap = userSocketMap;
 // ── Routes Integration (Gabungan Lokal + Main) ───────────────
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes); // Rute manajemen user milikmu
+app.use('/api/login-logs', loginLogRoutes);
 app.use("/api/laporan", laporanRoutes);
 app.use("/api/reports", laporanRoutes); // Duplikasi fallback dari branch main
 app.use('/api/notifications', notificationRoutes);

@@ -3,7 +3,7 @@
 // edit data, ubah status akun, reset password, hapus user.
 // Semua endpoint hanya bisa diakses oleh admin (diproteksi di route).
 
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const User   = require('../models/User');
 
 // ── Helper: buat ID user unik ─────────────────────────────────

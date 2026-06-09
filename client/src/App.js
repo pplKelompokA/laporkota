@@ -18,7 +18,6 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import LoginAdminPetugas from './pages/auth/LoginAdminPetugas';
 import { AuthProvider } from './context/AuthContext';
-import ProtectedRoute from './components/ProtectedRoute';
 import Laporanku from './pages/Laporanku';
 import PanduanFAQ from './pages/PanduanFAQ';
 import AdminDashboard from './pages/AdminDashboard';

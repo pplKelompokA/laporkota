@@ -159,3 +159,17 @@ CREATE TABLE IF NOT EXISTS export_log (
   tanggal_export TIMESTAMP,
   FOREIGN KEY (id_user) REFERENCES users(id_user)
 );
+
+-- LOGIN LOGS
+CREATE TABLE IF NOT EXISTS login_logs (
+  id_log        VARCHAR(50)  PRIMARY KEY,
+  id_user       VARCHAR(50)  NULL,
+  email         VARCHAR(100) NOT NULL,
+  status        VARCHAR(20)  NOT NULL,
+  alasan_gagal  VARCHAR(50)  NULL,
+  ip_address    VARCHAR(50)  NULL,
+  user_agent    VARCHAR(255) NULL,
+  created_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE SET NULL
+);
