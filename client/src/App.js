@@ -24,6 +24,8 @@ import AdminDashboard from './pages/AdminDashboard';
 import PetugasDashboard from './pages/petugas/PetugasDashboard';
 import AddUserPage from './pages/admin/AddUser';
 import UserListPage from './pages/admin/UserList';
+import LoginLogPage from './pages/admin/LoginLog';
+
 
 function AppLayout({ children, title }) {
   return (
@@ -128,6 +130,14 @@ function App() {
             <ProtectedRoute>
               <AppLayout title="Tambah Akun Baru">
                 <AddUserPage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/admin/login-logs" element={
+            <ProtectedRoute>
+              <AppLayout title="Log Aktivitas Login">
+                <LoginLogPage />
               </AppLayout>
             </ProtectedRoute>
           } />
