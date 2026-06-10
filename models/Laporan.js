@@ -3,10 +3,11 @@ const db = require("../database/database");
 const Laporan = {
     findAll: async (filter = null) => {
         let query = `
-            SELECT l.*, k.nama_kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp
+            SELECT l.*, k.nama_kategori AS kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp, l.status_laporan AS status, f.file_path AS foto
             FROM laporan l
             LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
             LEFT JOIN users u ON l.id_user = u.id_user
+            LEFT JOIN foto_laporan f ON l.id_laporan = f.id_laporan AND f.jenis_foto = 'laporan'
         `;
         let params = [];
 
@@ -36,10 +37,11 @@ const Laporan = {
 
     findById: async (id) => {
         const [rows] = await db.query(
-            `SELECT l.*, k.nama_kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp
+            `SELECT l.*, k.nama_kategori AS kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp, l.status_laporan AS status, f.file_path AS foto
              FROM laporan l
              LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
              LEFT JOIN users u ON l.id_user = u.id_user
+             LEFT JOIN foto_laporan f ON l.id_laporan = f.id_laporan AND f.jenis_foto = 'laporan'
              WHERE l.id_laporan = ?`,
             [id]
         );
@@ -50,12 +52,12 @@ const Laporan = {
         const { id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude } = data;
         const query = `
             INSERT INTO laporan 
-            (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'menunggu')
+            (id_laporan, id_user, user_id, id_kategori, judul_laporan, judul, deskripsi, lokasi_alamat, latitude, longitude, status_laporan, status) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu', 'menunggu')
         `;
-        const params = [id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude];
+        const params = [id_laporan, id_user, id_user, id_kategori, judul_laporan, judul_laporan, judul_laporan, lokasi_alamat, latitude, longitude];
         await db.query(query, params);
-        return { id_laporan, ...data, status_laporan: 'menunggu' };
+        return { id_laporan, ...data, status_laporan: 'menunggu', status: 'menunggu', user_id: id_user, judul: judul_laporan, deskripsi: judul_laporan };
     },
 
     getStats: async () => {
@@ -74,15 +76,23 @@ const Laporan = {
 
     updateStatus: async (id, status, keterangan = null) => {
         const [result] = await db.query(
-            "UPDATE laporan SET status_laporan = ? WHERE id_laporan = ?",
-            [status, id]
+            "UPDATE laporan SET status_laporan = ?, status = ?, updated_at = NOW() WHERE id_laporan = ?",
+            [status, status, id]
+        );
+        return result;
+    },
+
+    updateLaporanWarga: async (id, judul, deskripsi) => {
+        const [result] = await db.query(
+            "UPDATE laporan SET judul_laporan = ?, judul = ?, deskripsi = ?, updated_at = NOW() WHERE id_laporan = ?",
+            [judul, judul, deskripsi, id]
         );
         return result;
     },
 
     cancelLaporan: async (id, alasan) => {
         const [result] = await db.query(
-            "UPDATE laporan SET status_laporan = 'dibatalkan', alasan_pembatalan = ? WHERE id_laporan = ?",
+            "UPDATE laporan SET status_laporan = 'dibatalkan', status = 'Dibatalkan', alasan_pembatalan = ?, updated_at = NOW() WHERE id_laporan = ?",
             [alasan, id]
         );
         return result;

@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { verifyToken } = require("../middleware/auth");
-const { getAllLaporan, getLaporanById, createLaporan, getStats, getLaporanHistory, updateDeskripsi, cancelLaporan, getLaporanku } = require("../controllers/laporanController");
+const { getAllLaporan, getLaporanById, createLaporan, getStats, getLaporanHistory, updateDeskripsi, cancelLaporan, getLaporanku, uploadBuktiFoto } = require("../controllers/laporanController");
 const db = require("../database/database");
 
 // URUTAN PENTING: Route spesifik harus SEBELUM route generic!
@@ -28,10 +28,11 @@ router.get("/:id/history", async (req, res) => {
   }
 });
 
+// POST /api/laporan/:id/bukti-perbaikan
+router.post("/:id/bukti-perbaikan", verifyToken, uploadBuktiFoto);
+
 router.get("/:id", getLaporanById);
 router.put("/:id", verifyToken, updateDeskripsi);
-router.patch("/:id", verifyToken, updateDeskripsi);
-router.put("/:id/deskripsi", updateDeskripsi);
 router.patch("/:id/cancel", verifyToken, cancelLaporan);
 router.get("/", getAllLaporan);
 

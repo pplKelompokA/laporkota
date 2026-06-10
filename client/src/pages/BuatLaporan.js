@@ -77,7 +77,11 @@ const BuatLaporan = () => {
   };
 
   const handleFileChange = (e) => {
-    setFoto(e.target.files[0]);
+    const selectedFile = e.target.files[0];
+    setFoto(selectedFile);
+    if (selectedFile && errors.foto) {
+      setErrors(prev => ({ ...prev, foto: '' }));
+    }
   };
 
   const getLocation = () => {
@@ -107,6 +111,7 @@ const BuatLaporan = () => {
     const newErrors = {};
     if (!formData.id_kategori) newErrors.id_kategori = 'Kategori laporan wajib dipilih.';
     if (!formData.judul_laporan.trim()) newErrors.judul_laporan = 'Judul laporan wajib diisi.';
+    if (!foto) newErrors.foto = 'Foto kerusakan wajib diunggah.';
     if (!formData.latitude || !formData.longitude) newErrors.lokasi = 'Lokasi GPS wajib diambil.';
     return newErrors;
   };
@@ -205,9 +210,10 @@ const BuatLaporan = () => {
           </div>
 
           <div className="form-group">
-            <label>Upload Foto Kerusakan <span style={{color:'#94a3b8', fontSize:'12px'}}>(opsional)</span></label>
+            <label>Upload Foto Kerusakan <span className="required">*</span></label>
             <input type="file" accept="image/*" onChange={handleFileChange} className="file-input" />
             {foto && <p className="file-name">📎 {foto.name}</p>}
+            {errors.foto && <span className="error">{errors.foto}</span>}
           </div>
 
           <div className="gps-section">
