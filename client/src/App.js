@@ -3,6 +3,12 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import './App.css';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
+import ProtectedRoute from './components/ProtectedRoute';
+import Navbar from './components/Navbar';
+import 'react-toastify/dist/ReactToastify.css';
+
+// ── Pages ─────────────────────────────────────────────────
+import LoginPage from './pages/LoginPage';
 import UserDashboard from './pages/UserDashboard';
 import LaporanPage from './pages/LaporanPage';
 import BuatLaporan from './pages/BuatLaporan';
@@ -12,11 +18,14 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import LoginAdminPetugas from './pages/auth/LoginAdminPetugas';
 import { AuthProvider } from './context/AuthContext';
-import ProtectedRoute from './components/ProtectedRoute';
 import Laporanku from './pages/Laporanku';
 import PanduanFAQ from './pages/PanduanFAQ';
 import AdminDashboard from './pages/AdminDashboard';
 import PetugasDashboard from './pages/petugas/PetugasDashboard';
+import AddUserPage from './pages/admin/AddUser';
+import UserListPage from './pages/admin/UserList';
+import LoginLogPage from './pages/admin/LoginLog';
+
 
 function AppLayout({ children, title }) {
   return (
@@ -102,7 +111,34 @@ function App() {
           
           <Route path="/admin" element={
             <ProtectedRoute>
-              <AdminDashboard />
+              <AppLayout title="Admin Dashboard">
+                <AdminDashboard />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          {/* ── RUTE MANAJEMEN USER (Tombol Hapus akan ada di UserListPage) ── */}
+          <Route path="/admin/users" element={
+            <ProtectedRoute>
+              <AppLayout title="Daftar Admin & Petugas">
+                <UserListPage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/users/add" element={
+            <ProtectedRoute>
+              <AppLayout title="Tambah Akun Baru">
+                <AddUserPage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/admin/login-logs" element={
+            <ProtectedRoute>
+              <AppLayout title="Log Aktivitas Login">
+                <LoginLogPage />
+              </AppLayout>
             </ProtectedRoute>
           } />
           
