@@ -1,4 +1,4 @@
-const db = require("../config/db");
+const db = require("../database/database");
 
 const Laporan = {
     findAll: async (filter = null) => {

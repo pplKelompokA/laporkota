@@ -17,8 +17,9 @@ const AdminDashboard = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const res = await fetch("http://localhost:5000/laporan");
-        const data = await res.json();
+        const res = await fetch("http://localhost:5000/api/laporan");
+        const json = await res.json();
+        const data = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
 
         const mapped = data.map(item => ({
           _id:      String(item.id_laporan),

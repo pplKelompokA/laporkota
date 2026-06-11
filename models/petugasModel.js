@@ -1,4 +1,4 @@
-const db = require("../config/db");
+const db = require("../database/database");
 
 // Ambil semua petugas
 const getAllPetugas = async (callback) => {

@@ -102,7 +102,6 @@ async function initializeDatabase() {
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
             )
         `);
-
         // 5. Buat tabel laporan
         await connection.query(`
             CREATE TABLE IF NOT EXISTS laporan (

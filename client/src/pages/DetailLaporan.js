@@ -1,59 +1,205 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Calendar, Tag, User, Phone, Info, Edit2 } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, Tag, User, Phone, Info, Edit2, XCircle, Share2, Navigation } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import StatusTimeline from '../components/StatusTimeline';
+import { MapContainer, TileLayer, Marker } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import './DetailLaporan.css';
 
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
+
 const statusConfig = {
-  menunggu: { label: 'MENUNGGU',  className: 'badge-menunggu' },
-  diproses: { label: 'DIPROSES',  className: 'badge-diproses' },
-  selesai:  { label: 'SELESAI',   className: 'badge-selesai'  },
-  ditolak:  { label: 'DITOLAK',   className: 'badge-ditolak'  },
+  menunggu: { label: 'MENUNGGU',    className: 'badge-menunggu' },
+  diproses: { label: 'DIPROSES',    className: 'badge-diproses' },
+  selesai:  { label: 'SELESAI',     className: 'badge-selesai'  },
+  ditolak:  { label: 'DITOLAK',     className: 'badge-ditolak'  },
+  dibatalkan: { label: 'DIBATALKAN', className: 'badge-dibatalkan' }
 };
 
 const DetailLaporan = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user, token } = useAuth();
   const [laporan, setLaporan] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [distance, setDistance] = useState(null);
+
+  // States untuk modal cancel
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelReason, setCancelReason] = useState('Fasilitas sudah diperbaiki mandiri');
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState('');
+
+  const fetchDetail = async () => {
+    try {
+      const res = await fetch(`http://localhost:5000/api/laporan/${id}`);
+      if (!res.ok) throw new Error('Laporan tidak ditemukan');
+      const data = await res.json();
+      setLaporan(data.data || data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchHistory = async () => {
+    try {
+      const res = await fetch(`http://localhost:5000/api/laporan/${id}/history`);
+      const data = await res.json();
+      if (data.success) setHistory(data.data);
+    } catch (err) {
+      // biarkan kosong jika gagal
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchDetail = async () => {
-      try {
-        const res = await fetch(`http://localhost:5000/api/laporan/${id}`);
-        if (!res.ok) throw new Error('Laporan tidak ditemukan');
-        const data = await res.json();
-        setLaporan(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchDetail();
+    fetchHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  useEffect(() => {
+    const calculateDistance = (lat1, lon1, lat2, lon2) => {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+        Math.sin(dLon/2) * Math.sin(dLon/2); 
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+      return R * c;
+    };
+
+    if (laporan?.latitude && laporan?.longitude && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((position) => {
+        const dist = calculateDistance(
+          position.coords.latitude, 
+          position.coords.longitude, 
+          parseFloat(laporan.latitude), 
+          parseFloat(laporan.longitude)
+        );
+        setDistance(dist.toFixed(2));
+      }, (err) => console.log('Geolocation error:', err));
+    }
+  }, [laporan]);
+
+  const handleShare = () => {
+    const text = `Lihat laporan ini: ${laporan.judul_laporan || laporan.deskripsi} \nStatus: ${laporan.status}\nDi: ${window.location.href}`;
+    if (navigator.share) {
+      navigator.share({
+        title: 'LaporKota',
+        text: text,
+        url: window.location.href,
+      }).catch(err => console.error(err));
+    } else {
+      navigator.clipboard.writeText(text);
+      alert('Link laporan berhasil disalin ke clipboard!');
+    }
+  };
+
+  const handleCancelReport = async () => {
+    setCancelling(true);
+    setCancelError('');
+    try {
+      const res = await fetch(`http://localhost:5000/api/laporan/${id}/cancel`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ alasan: cancelReason })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Gagal membatalkan laporan.');
+      }
+      
+      alert("Laporan berhasil dibatalkan.");
+      setShowCancelModal(false);
+      await fetchDetail();
+      await fetchHistory();
+    } catch (err) {
+      setCancelError(err.message);
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   if (loading) return <div className="detail-container-v2"><p>Memuat detail laporan...</p></div>;
   if (error) return <div className="detail-container-v2"><p>⚠️ Error: {error}</p></div>;
   if (!laporan) return null;
 
-  const currentStatus = statusConfig[laporan.status] || { label: laporan.status.toUpperCase(), className: '' };
+  const statusLower = laporan.status ? laporan.status.toLowerCase().replace(/_/g, ' ') : '';
+  const statusKey = laporan.status ? laporan.status.toLowerCase() : '';
+  const currentStatus = statusConfig[statusKey] || { label: laporan.status ? laporan.status.toUpperCase() : '', className: '' };
+  
+  // Periksa apakah user yang sedang login adalah warga (ROLE-01)
+  const isCitizen = user && user.role === 'ROLE-01';
+  
+  // Periksa kepemilikan laporan secara aman
+  const isOwner = user && (
+    (laporan.id_user && user.id === laporan.id_user) ||
+    (laporan.no_whatsapp && (user.no_hp === laporan.no_whatsapp || user.nomor_whatsapp === laporan.no_whatsapp))
+  );
+  
+  // Status laporan yang diperbolehkan (menunggu / belum diverifikasi)
+  const isPending = statusLower === 'menunggu' || statusLower === 'belum diverifikasi';
+  
+  // Tombol aksi hanya boleh muncul jika user adalah warga pemilik laporan dan status laporan masih pending
+  const showActions = isCitizen && isOwner && isPending;
 
   return (
     <div className="detail-container-v2">
       <div className="detail-actions-v2">
         <button className="btn-back-v2" onClick={() => navigate(-1)}>
-          <ArrowLeft size={18} /> Kembali ke Daftar
+          <ArrowLeft size={18} /> {isCitizen ? 'Kembali ke Riwayat Laporan' : 'Kembali ke Daftar'}
         </button>
         
-        {laporan.status === 'menunggu' && (
+        <div className="actions-right-group">
+          {showActions && (
+            <>
+              <button 
+                className="btn-edit-v2" 
+                onClick={() => navigate(`/laporan/${id}/edit`)}
+              >
+                <Edit2 size={18} /> Edit Laporan
+              </button>
+              
+              <button 
+                className="btn-cancel-report-v2" 
+                onClick={() => setShowCancelModal(true)}
+              >
+                <XCircle size={18} /> Batalkan Laporan
+              </button>
+            </>
+          )}
+
           <button 
             className="btn-edit-v2" 
-            onClick={() => navigate(`/laporan/${id}/edit`)}
+            onClick={handleShare}
+            style={{backgroundColor: '#3b82f6', color: 'white'}}
           >
-            <Edit2 size={18} /> Edit Laporan
+            <Share2 size={18} /> Bagikan
           </button>
-        )}
+        </div>
       </div>
 
       <div className="detail-card-v2">
@@ -73,6 +219,15 @@ const DetailLaporan = () => {
               </div>
               <p className="description-text-v2">{laporan.deskripsi}</p>
             </div>
+
+            {laporan.status === 'dibatalkan' && laporan.alasan_pembatalan && (
+              <div className="info-section-v2 cancel-reason-box">
+                <div className="section-head-v2 text-danger">
+                  <XCircle size={16} /> <span>Alasan Pembatalan</span>
+                </div>
+                <p className="description-text-v2 reason-text-danger">{laporan.alasan_pembatalan}</p>
+              </div>
+            )}
 
             <div className="info-meta-v2">
               <div className="meta-item-v2">
@@ -103,7 +258,28 @@ const DetailLaporan = () => {
                   <span className="meta-value-v2">{laporan.latitude}, {laporan.longitude}</span>
                 </div>
               </div>
+              {distance && (
+                <div className="meta-item-v2">
+                  <Navigation size={16} className="meta-icon-v2" style={{color: '#3b82f6'}} />
+                  <div className="meta-text-v2">
+                    <span className="meta-label-v2">JARAK DARI LOKASI ANDA</span>
+                    <span className="meta-value-v2" style={{fontWeight: 'bold', color: '#3b82f6'}}>{distance} km</span>
+                  </div>
+                </div>
+              )}
             </div>
+
+            {laporan.latitude && laporan.longitude && (
+              <div style={{ height: '300px', width: '100%', marginTop: '20px', borderRadius: '8px', overflow: 'hidden', zIndex: 1, border: '1px solid #e2e8f0' }}>
+                <MapContainer center={[parseFloat(laporan.latitude), parseFloat(laporan.longitude)]} zoom={15} style={{ height: '100%', width: '100%' }}>
+                  <TileLayer
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    attribution='&copy; OpenStreetMap contributors'
+                  />
+                  <Marker position={[parseFloat(laporan.latitude), parseFloat(laporan.longitude)]} />
+                </MapContainer>
+              </div>
+            )}
           </div>
 
           {/* Kolom Kanan: Foto */}
@@ -120,9 +296,69 @@ const DetailLaporan = () => {
                 <div className="no-photo-v2">Tidak ada foto dilampirkan</div>
               )}
             </div>
+
+            {/* Timeline Riwayat Status */}
+            {historyLoading ? (
+              <p className="timeline-loading">Memuat riwayat status...</p>
+            ) : (
+              <StatusTimeline
+                history={history}
+                tanggalDibuat={laporan.tanggal_laporan || laporan.created_at}
+              />
+            )}
           </div>
         </div>
       </div>
+
+      {/* Modal Konfirmasi Pembatalan */}
+      {showCancelModal && (
+        <div className="cancel-modal-overlay">
+          <div className="cancel-modal-card">
+            <div className="cancel-modal-header">
+              <XCircle size={36} className="cancel-warning-icon" />
+              <h2>Konfirmasi Pembatalan</h2>
+            </div>
+            
+            <div className="cancel-modal-body">
+              <p className="cancel-modal-prompt">Apakah Anda yakin ingin membatalkan laporan ini karena fasilitas sudah diperbaiki mandiri?</p>
+              
+              <div className="cancel-reason-input-group">
+                <label htmlFor="cancel-reason">Alasan Pembatalan:</label>
+                <textarea
+                  id="cancel-reason"
+                  rows="3"
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="Contoh: Fasilitas sudah diperbaiki mandiri"
+                  required
+                />
+              </div>
+
+              {cancelError && <div className="modal-error-message">⚠️ {cancelError}</div>}
+            </div>
+
+            <div className="cancel-modal-footer">
+              <button 
+                className="btn-modal-back" 
+                onClick={() => {
+                  setShowCancelModal(false);
+                  setCancelError('');
+                }}
+                disabled={cancelling}
+              >
+                Kembali
+              </button>
+              <button 
+                className="btn-modal-confirm" 
+                onClick={handleCancelReport}
+                disabled={cancelling}
+              >
+                {cancelling ? 'Membatalkan...' : 'Ya, Batalkan'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

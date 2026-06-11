@@ -3,6 +3,7 @@
   height: 70px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
   padding: 0 24px;
   background-color: white;
@@ -34,8 +35,8 @@
   border: 1px solid transparent;
   border-radius: 8px;
   padding: 8px 14px;
-  flex: 1;
-  max-width: 480px;
+  flex: 0 1 480px;
+  margin: 0 20px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 

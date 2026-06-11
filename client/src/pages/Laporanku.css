@@ -1,0 +1,95 @@
+.laporanku-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 16px;
+}
+
+.laporanku-greeting-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f1f5f9;
+}
+
+.laporanku-greeting-card h1 {
+  font-size: 24px;
+  color: #1e3a5f;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.laporanku-greeting-card p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.laporanku-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 992px) {
+  .laporanku-metrics-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 576px) {
+  .laporanku-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.metric-badge-card {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+  border: 1px solid #f1f5f9;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.metric-badge-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(30, 58, 95, 0.08);
+}
+
+.metric-badge-card .metric-count {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.metric-badge-card .metric-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #64748b;
+}
+
+/* Status colors for metrics */
+.metric-menunggu { border-left: 4px solid #eab308; }
+.metric-menunggu .metric-count { color: #854d0e; }
+
+.metric-diproses { border-left: 4px solid #3b82f6; }
+.metric-diproses .metric-count { color: #1e40af; }
+
+.metric-selesai { border-left: 4px solid #10b981; }
+.metric-selesai .metric-count { color: #2e7d32; }
+
+.metric-ditolak { border-left: 4px solid #ef4444; }
+.metric-ditolak .metric-count { color: #991b1b; }
+
+.metric-dibatalkan { border-left: 4px solid #94a3b8; }
+.metric-dibatalkan .metric-count { color: #475569; }

@@ -1,0 +1,13 @@
+FROM node:18-alpine
+WORKDIR /app
+
+# Install dependencies
+COPY package*.json ./
+RUN npm install --omit=dev
+
+# Copy necessary files
+COPY database/ ./database/
+COPY .env ./
+
+# Wait for DB and run migration
+CMD ["node", "database/migrate_auth.js"]

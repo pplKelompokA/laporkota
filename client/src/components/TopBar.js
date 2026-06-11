@@ -5,7 +5,7 @@ import { Search, ChevronDown, User, Settings, LogOut, MapPin, Phone } from 'luci
 import './TopBar.css';
 
 
-const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
+const TopBar = ({ pageTitle = 'Dashboard', showSearch = true, onToggleSidebar }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -24,9 +24,20 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
 
   return (
     <div className="topbar">
-      {/* Page Title */}
-      <div className="topbar-title">
-        <h1 className="page-title">{pageTitle}</h1>
+      <div className="topbar-left-group" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        {onToggleSidebar && (
+          <button className="menu-btn" onClick={onToggleSidebar} aria-label="Toggle Sidebar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        )}
+        {/* Page Title */}
+        <div className="topbar-title">
+          <h1 className="page-title">{pageTitle}</h1>
+        </div>
       </div>
 
       {/* Search */}

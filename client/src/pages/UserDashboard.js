@@ -12,8 +12,8 @@ const UserDashboard = () => {
     const fetchStats = async () => {
       try {
         const res = await fetch('http://localhost:5000/api/laporan/stats');
-        const data = await res.json();
-        setStats(data);
+        const json = await res.json();
+        setStats(json.data || json);
       } catch (err) {
         console.error('Gagal fetch stats:', err.message);
       }
@@ -22,9 +22,10 @@ const UserDashboard = () => {
     const fetchLaporan = async () => {
       try {
         const res = await fetch('http://localhost:5000/api/laporan');
-        const data = await res.json();
+        const json = await res.json();
+        const dataList = json.data || json;
         // Ambil 3 laporan terbaru
-        setLaporanList(data.slice(0, 3));
+        setLaporanList(Array.isArray(dataList) ? dataList.slice(0, 3) : []);
       } catch (err) {
         console.error('Gagal fetch laporan:', err.message);
       }
@@ -36,7 +37,7 @@ const UserDashboard = () => {
 
   return (
     <div className="dashboard-wrapper-v2">
-      <h1 className="dashboard-title-v2">Dashboard</h1>
+      <h1 className="dashboard-title-v2">Beranda</h1>
       
       <div className="stats-grid-v2">
         <div className="stat-card-v2 card-hari-ini">

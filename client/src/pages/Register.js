@@ -33,23 +33,41 @@ const Register = () => {
       return;
     }
 
+    // Pemetaan data ke format request backend dengan nama field lama dan baru
+    const payload = {
+      nama: formData.nama_lengkap,
+      nomorWhatsApp: formData.nomor_whatsapp,
+      password: formData.password,
+      konfirmasiPassword: formData.confirmPassword,
+      // Dukungan kompatibilitas legacy
+      nama_lengkap: formData.nama_lengkap,
+      nomor_whatsapp: formData.nomor_whatsapp,
+      confirmPassword: formData.confirmPassword
+    };
+
     try {
       const res = await fetch('http://localhost:5000/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      let data;
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        throw new Error('Format response dari server tidak valid.');
+      }
 
-      if (data.success) {
-        setSuccess(data.message);
+      if (res.ok && data.success) {
+        setSuccess(data.message || 'Registrasi berhasil! Silakan login.');
         setTimeout(() => navigate('/login'), 2000);
       } else {
-        setError(data.message || 'Registrasi gagal.');
+        setError(data.message || data.error || 'Registrasi gagal.');
       }
     } catch (err) {
-      setError('Terjadi kesalahan koneksi.');
+      console.error('Register API Error:', err);
+      setError('Terjadi kesalahan koneksi. Pastikan server backend LaporKota Anda sudah berjalan di port 5000 dan terhubung ke database.');
     } finally {
       setLoading(false);
     }

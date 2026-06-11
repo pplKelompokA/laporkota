@@ -1,4 +1,4 @@
-const db = require("../config/db");
+const db = require("../database/database");
 const { generateId } = require("../utils/helper");
 
 const KategoriModel = {
