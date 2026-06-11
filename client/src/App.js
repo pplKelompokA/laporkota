@@ -4,7 +4,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Sidebar from "./components/Sidebar";
 import Dashboard from "./pages/Dashboard";
-import AdminDashboard from "./pages/AdminDashboard";
+import Statistik from "./pages/Statistik";
 import ManajemenLaporan from "./pages/ManajemenLaporan";
 import ManajemenPetugas from "./pages/ManajemenPetugas";
 import FormLaporan from "./pages/FormLaporan";
@@ -39,21 +39,23 @@ function App() {
                         <button className="menu-btn" onClick={toggleSidebar}>
                             ☰
                         </button>
-                        <h2>LaporKota - Sistem Pelaporan Kota</h2>
+                        <h2 className="app-header-title">LaporKota - Sistem Pelaporan Kota</h2>
                         <div className="header-actions">
-                            <button className="profile-btn">👤</button>
+                            <div className="admin-avatar" title="Admin Account">
+                                AD
+                            </div>
                         </div>
                     </header>
                     <main className="app-content">
                         <Routes>
                             <Route path="/" element={<Dashboard />} />
                             <Route path="/dashboard" element={<Dashboard />} />
-                            <Route path="/admin-dashboard" element={<AdminDashboard />} />
+                            <Route path="/admin-dashboard" element={<Statistik />} />
                             <Route path="/manajemen-laporan" element={<ManajemenLaporan />} />
                             <Route path="/manajemen-petugas" element={<ManajemenPetugas />} />
                             <Route path="/kategori" element={<ManajemenKategori />} />
                             <Route path="/laporan/buat" element={<FormLaporan />} />
-                            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                            <Route path="/admin/dashboard" element={<Statistik />} />
                             <Route path="/admin/manajemen" element={<ManajemenLaporan />} />
                             <Route path="/admin/kategori" element={<ManajemenKategori />} /> 
                         </Routes>

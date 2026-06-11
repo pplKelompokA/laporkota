@@ -4,30 +4,38 @@ const jwt = require("jsonwebtoken");
 
 const register = async (req, res) => {
     try {
-        const { nama_lengkap, nomor_whatsapp, password, confirmPassword } = req.body;
+        const { 
+            nama_lengkap, 
+            nomor_whatsapp, 
+            password, 
+            confirmPassword,
+            nama,
+            nomorWhatsApp,
+            konfirmasiPassword
+        } = req.body;
 
-        // Validasi
-        if (!nama_lengkap || !nomor_whatsapp || !password || !confirmPassword) {
+        const final_nama = nama_lengkap || nama;
+        const final_whatsapp = nomor_whatsapp || nomorWhatsApp;
+        const final_confirm = confirmPassword || konfirmasiPassword;
+
+        if (!final_nama || !final_whatsapp || !password || !final_confirm) {
             return res.status(400).json({ message: "Semua field wajib diisi." });
         }
 
-        if (password !== confirmPassword) {
+        if (password !== final_confirm) {
             return res.status(400).json({ message: "Konfirmasi password tidak cocok." });
         }
 
-        // Cek duplikat
-        const existingUser = await User.findByWhatsApp(nomor_whatsapp);
+        const existingUser = await User.findByWhatsApp(final_whatsapp);
         if (existingUser) {
             return res.status(400).json({ message: "Nomor WhatsApp sudah terdaftar." });
         }
 
-        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Simpan
         await User.create({
-            nama_lengkap,
-            nomor_whatsapp,
+            nama: final_nama,
+            no_hp: final_whatsapp,
             password: hashedPassword
         });
 
@@ -39,15 +47,25 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
     try {
-        const { nomor_whatsapp, password } = req.body;
+        const { nomor_whatsapp, nomorWhatsApp, email, password } = req.body;
+        const final_whatsapp = nomor_whatsapp || nomorWhatsApp;
 
-        if (!nomor_whatsapp || !password) {
-            return res.status(400).json({ message: "Nomor WhatsApp dan password wajib diisi." });
+        if (!final_whatsapp && !email) {
+            return res.status(400).json({ message: "Email atau Nomor WhatsApp wajib diisi." });
+        }
+        if (!password) {
+            return res.status(400).json({ message: "Password wajib diisi." });
         }
 
-        const user = await User.findByWhatsApp(nomor_whatsapp);
+        let user = null;
+        if (email) {
+            user = await User.findByEmail(email);
+        } else {
+            user = await User.findByWhatsApp(final_whatsapp);
+        }
+
         if (!user) {
-            return res.status(400).json({ message: "Nomor WhatsApp tidak terdaftar." });
+            return res.status(400).json({ message: "Akun tidak terdaftar." });
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
@@ -55,9 +73,8 @@ const login = async (req, res) => {
             return res.status(400).json({ message: "Password salah." });
         }
 
-        // Buat token
         const token = jwt.sign(
-            { id: user.id, nama: user.nama_lengkap, role: user.role },
+            { id: user.id_user, nama: user.nama, role: user.id_role },
             process.env.JWT_SECRET || "secret",
             { expiresIn: "1d" }
         );
@@ -66,10 +83,10 @@ const login = async (req, res) => {
             success: true,
             token,
             user: {
-                id: user.id,
-                nama: user.nama_lengkap,
-                nomor_whatsapp: user.nomor_whatsapp,
-                role: user.role
+                id: user.id_user,
+                nama: user.nama,
+                nomor_whatsapp: user.no_hp,
+                role: user.id_role
             }
         });
     } catch (err) {
@@ -86,8 +103,17 @@ const getMe = async (req, res) => {
     }
 };
 
+const logout = async (req, res) => {
+    try {
+        res.json({ success: true, message: "Logout berhasil." });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
 module.exports = {
     register,
     login,
-    getMe
+    getMe,
+    logout
 };

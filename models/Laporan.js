@@ -1,94 +1,142 @@
 const db = require("../config/db");
 
-const LaporanModel = {
-    // Get all laporan with filters
-    getAll: (filters = {}, callback) => {
-        let query = "SELECT * FROM laporan WHERE 1=1";
-        const params = [];
+const Laporan = {
+    findAll: async (filter = null) => {
+        let query = `
+            SELECT l.*, l.tanggal_laporan AS tanggal, k.nama_kategori AS kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp, l.status_laporan AS status, f.file_path AS foto
+            FROM laporan l
+            LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+            LEFT JOIN users u ON l.id_user = u.id_user
+            LEFT JOIN foto_laporan f ON l.id_laporan = f.id_laporan AND f.jenis_foto = 'laporan'
+        `;
+        let params = [];
 
-        if (filters.search) {
-            query += " AND judul LIKE ?";
-            params.push(`%${filters.search}%`);
+        if (filter && filter.where) {
+            const conditions = [];
+            if (filter.where.no_whatsapp) {
+                conditions.push("u.no_hp = ?");
+                params.push(filter.where.no_whatsapp);
+            }
+            if (filter.where.nama_pelapor) {
+                conditions.push("u.nama = ?");
+                params.push(filter.where.nama_pelapor);
+            }
+            if (filter.where.id_user) {
+                conditions.push("l.id_user = ?");
+                params.push(filter.where.id_user);
+            }
+            if (conditions.length > 0) {
+                query += " WHERE " + conditions.join(" OR ");
+            }
         }
 
-        if (filters.status && filters.status !== 'semua') {
-            query += " AND status = ?";
-            params.push(filters.status);
-        }
-
-        if (filters.kategori && filters.kategori !== 'semua') {
-            query += " AND kategori = ?";
-            params.push(filters.kategori);
-        }
-
-        query += " ORDER BY tanggal DESC";
-
-        if (filters.limit) {
-            query += " LIMIT ? OFFSET ?";
-            params.push(filters.limit, filters.offset || 0);
-        }
-
-        db.query(query, params, callback);
+        query += " ORDER BY l.tanggal_laporan DESC";
+        const [rows] = await db.query(query, params);
+        return rows;
     },
 
-    // Get laporan by ID
-    getById: (id, callback) => {
-        const query = "SELECT * FROM laporan WHERE id = ?";
-        db.query(query, [id], callback);
-    },
-
-    // Get all status options
-    getStatusOptions: (callback) => {
-        const query = "SELECT DISTINCT status FROM laporan ORDER BY status";
-        db.query(query, callback);
-    },
-
-    // Get all kategori options
-    getKategoriOptions: (callback) => {
-        const query = "SELECT DISTINCT kategori FROM laporan ORDER BY kategori";
-        db.query(query, callback);
-    },
-
-    // Get total count with filters
-    getTotal: (filters = {}, callback) => {
-        let query = "SELECT COUNT(*) as total FROM laporan WHERE 1=1";
-        const params = [];
-
-        if (filters.search) {
-            query += " AND judul LIKE ?";
-            params.push(`%${filters.search}%`);
-        }
-
-        if (filters.status && filters.status !== 'semua') {
-            query += " AND status = ?";
-            params.push(filters.status);
-        }
-
-        if (filters.kategori && filters.kategori !== 'semua') {
-            query += " AND kategori = ?";
-            params.push(filters.kategori);
-        }
-
-        db.query(query, params, callback);
-    },
-
-    // Assign petugas ke laporan
-    assignPetugas: (idLaporan, idPetugas, callback) => {
-        db.query(
-            "UPDATE laporan SET id_petugas = ?, status = 'Diproses' WHERE id = ?",
-            [idPetugas, idLaporan],
-            callback
+    findById: async (id) => {
+        const [rows] = await db.query(
+            `SELECT l.*, l.tanggal_laporan AS tanggal, k.nama_kategori AS kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp, l.status_laporan AS status, f.file_path AS foto
+             FROM laporan l
+             LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
+             LEFT JOIN users u ON l.id_user = u.id_user
+             LEFT JOIN foto_laporan f ON l.id_laporan = f.id_laporan AND f.jenis_foto = 'laporan'
+             WHERE l.id_laporan = ?`,
+            [id]
         );
+        return rows[0];
     },
 
-    // Unassign petugas dari laporan
-    unassignPetugas: (idLaporan, callback) => {
-        db.query(
-            "UPDATE laporan SET id_petugas = NULL WHERE id = ?",
-            [idLaporan],
-            callback
+    create: async (data) => {
+        const { id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude } = data;
+        const query = `
+            INSERT INTO laporan 
+            (id_laporan, id_user, user_id, id_kategori, judul_laporan, judul, deskripsi, lokasi_alamat, latitude, longitude, status_laporan, status) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu', 'menunggu')
+        `;
+        const params = [id_laporan, id_user, id_user, id_kategori, judul_laporan, judul_laporan, judul_laporan, lokasi_alamat, latitude, longitude];
+        await db.query(query, params);
+        return { id_laporan, ...data, status_laporan: 'menunggu', status: 'menunggu', user_id: id_user, judul: judul_laporan, deskripsi: judul_laporan };
+    },
+
+    getStats: async () => {
+        const [rows] = await db.query(`
+            SELECT 
+                COUNT(*) as total,
+                SUM(CASE WHEN DATE(tanggal_laporan) = CURDATE() THEN 1 ELSE 0 END) as hari_ini,
+                SUM(CASE WHEN status_laporan = 'menunggu' THEN 1 ELSE 0 END) as menunggu,
+                SUM(CASE WHEN status_laporan = 'diproses' THEN 1 ELSE 0 END) as diproses,
+                SUM(CASE WHEN status_laporan = 'selesai' THEN 1 ELSE 0 END) as selesai,
+                SUM(CASE WHEN status_laporan = 'ditolak' THEN 1 ELSE 0 END) as ditolak
+            FROM laporan
+        `);
+        return rows[0];
+    },
+
+    updateStatus: async (id, status, keterangan = null) => {
+        const [result] = await db.query(
+            "UPDATE laporan SET status_laporan = ?, status = ?, updated_at = NOW() WHERE id_laporan = ?",
+            [status, status, id]
         );
+        return result;
+    },
+
+    updateLaporanWarga: async (id, judul, deskripsi) => {
+        const [result] = await db.query(
+            "UPDATE laporan SET judul_laporan = ?, judul = ?, deskripsi = ?, updated_at = NOW() WHERE id_laporan = ?",
+            [judul, judul, deskripsi, id]
+        );
+        return result;
+    },
+
+    cancelLaporan: async (id, alasan) => {
+        const [result] = await db.query(
+            "UPDATE laporan SET status_laporan = 'dibatalkan', status = 'Dibatalkan', alasan_pembatalan = ?, updated_at = NOW() WHERE id_laporan = ?",
+            [alasan, id]
+        );
+        return result;
+    },
+
+    assignPetugas: async (id, id_petugas, callback) => {
+        try {
+            const [result] = await db.query(
+                "UPDATE laporan SET id_petugas = ?, status_laporan = 'diproses', status = 'Diproses', updated_at = NOW() WHERE id_laporan = ?",
+                [id_petugas, id]
+            );
+
+            // Simpan history status
+            const id_history = "HST-" + Date.now();
+            await db.query(
+                `INSERT INTO status_history (id_history, id_laporan, id_user, status, keterangan) VALUES (?, ?, 'USR-ADMIN-001', 'diproses', ?)`,
+                [id_history, id, `Laporan ditugaskan ke petugas dengan ID ${id_petugas}`]
+            );
+
+            callback(null, result);
+        } catch (err) {
+            callback(err, null);
+        }
+    },
+
+    unassignPetugas: async (id, callback) => {
+        try {
+            const [result] = await db.query(
+                "UPDATE laporan SET id_petugas = NULL, status_laporan = 'menunggu', status = 'menunggu', updated_at = NOW() WHERE id_laporan = ?",
+                [id]
+            );
+
+            // Simpan history status
+            const id_history = "HST-" + Date.now();
+            await db.query(
+                `INSERT INTO status_history (id_history, id_laporan, id_user, status, keterangan) VALUES (?, ?, 'USR-ADMIN-001', 'menunggu', 'Petugas dilepas dari laporan')`,
+                [id_history, id]
+            );
+
+            callback(null, result);
+        } catch (err) {
+            callback(err, null);
+        }
     }
 };
 
-module.exports = LaporanModel;
+module.exports = Laporan;

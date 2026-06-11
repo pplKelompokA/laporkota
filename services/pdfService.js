@@ -3,29 +3,20 @@ const PDFDocument = require("pdfkit");
 
 // ── Konstanta warna & ukuran ────────────────────────────────────────────────
 const C = {
-  primary: "#1E40AF",
-  primaryLight: "#DBEAFE",
-  accent: "#7C3AED",
-  success: "#16A34A",
-  successBg: "#DCFCE7",
-  danger: "#DC2626",
-  dangerBg: "#FEE2E2",
-  warning: "#CA8A04",
-  warningBg: "#FEF9C3",
-  info: "#2563EB",
-  infoBg: "#DBEAFE",
-  gray100: "#F3F4F6",
-  gray200: "#E5E7EB",
-  gray600: "#6B7280",
-  gray900: "#111827",
+  primary: "#1E293B",      // Navy / Dark Slate
+  gray100: "#F9FAFB",      // Zebra striping
+  gray200: "#E5E7EB",      // Border
+  gray600: "#6B7280",      // Subtitle / Muted text
+  gray900: "#1E293B",      // Main text
   white: "#FFFFFF",
 };
 
 const STATUS_COLORS = {
-  menunggu: { bg: C.warningBg, text: "#713F12" },
-  valid: { bg: C.infoBg, text: "#1E3A8A" },
-  invalid: { bg: C.dangerBg, text: "#7F1D1D" },
-  selesai: { bg: C.successBg, text: "#14532D" },
+  menunggu: "#D97706",     // Amber / Yellow dark
+  valid: "#2563EB",        // Blue
+  invalid: "#DC2626",      // Red
+  diproses: "#EA580C",     // Orange
+  selesai: "#16A34A",      // Green
 };
 
 // ── Helper: hex -> r,g,b ────────────────────────────────────────────────────
@@ -56,6 +47,19 @@ function hLine(doc, x1, x2, y, color = C.gray200, width = 0.5) {
   doc.save().moveTo(x1, y).lineTo(x2, y).strokeColor([r, g, b]).lineWidth(width).stroke().restore();
 }
 
+// ── Helper: border untuk baris/kolom tabel ───────────────────────────────────
+function drawRowBorders(doc, x, y, w, h, color) {
+  const [r, g, b] = hex(color);
+  doc.save().strokeColor([r, g, b]).lineWidth(0.5);
+  // Bottom line
+  doc.moveTo(x, y + h).lineTo(x + w, y + h).stroke();
+  // Left line
+  doc.moveTo(x, y).lineTo(x, y + h).stroke();
+  // Right line
+  doc.moveTo(x + w, y).lineTo(x + w, y + h).stroke();
+  doc.restore();
+}
+
 /**
  * Membuat stream PDF dari data statistik dan detail laporan.
  * @returns {PDFDocument} stream yang bisa di-pipe
@@ -63,257 +67,354 @@ function hLine(doc, x1, x2, y, color = C.gray200, width = 0.5) {
 function buildPDFDocument(stats, rows, filters) {
   const doc = new PDFDocument({
     size: "A4",
-    layout: "landscape",
-    margins: { top: 40, bottom: 40, left: 40, right: 40 },
+    layout: "portrait",
+    margins: { top: 24, bottom: 24, left: 24, right: 24 },
     info: {
-      Title: "LaporKota – Laporan Statistik",
+      Title: "Laporan Data LaporKota",
       Author: "LaporKota Admin",
-      Subject: "Export Data Statistik",
+      Subject: "Export Data Laporan Warga",
     },
     bufferPages: true,
   });
 
-  const PW = doc.page.width;   // 841.89
-  const ML = 40;               // margin left
-  const MR = 40;               // margin right
-  const CW = PW - ML - MR;    // content width
+  const PW = doc.page.width;   // A4 Width = 595.27 pt
+  const ML = 24;               // margin left (24 pt)
+  const MR = 24;               // margin right (24 pt)
+  const CW = PW - ML - MR;     // content width (547.27 pt)
 
-  // ── HALAMAN 1: Header + Filter + Statistik ──────────────────────────────
-  _drawHeader(doc, PW, ML, CW);
-  _drawFilterBox(doc, ML, CW, filters);
-  _drawStatCards(doc, ML, CW, stats);
-
-  // ── HALAMAN 2+: Tabel detail ────────────────────────────────────────────
-  doc.addPage();
-  _drawTableHeader(doc, ML, MR, CW);
-  _drawTable(doc, rows, ML, MR, CW, PW);
-
-  // ── Nomor halaman di setiap halaman ─────────────────────────────────────
-  const totalPages = doc.bufferedPageRange().count;
-  for (let i = 0; i < totalPages; i++) {
-    doc.switchToPage(i);
-    const PH = doc.page.height;
-    doc.fontSize(8).fillColor(hex(C.gray600));
-    doc
-      .fillColor(hex(C.gray600))
-      .fontSize(8)
-      .text(
-        `Halaman ${i + 1} dari ${totalPages}  ·  LaporKota  ·  Dicetak: ${new Date().toLocaleString("id-ID")}`,
-        ML,
-        PH - 25,
-        { width: CW, align: "center" }
-      );
-    hLine(doc, ML, ML + CW, PH - 30, C.gray200);
-  }
-
-  doc.end();
-  return doc;
-}
-
-// ── Sub-fungsi: Header halaman ─────────────────────────────────────────────
-function _drawHeader(doc, PW, ML, CW) {
-  // Background strip biru
-  fillRect(doc, 0, 0, PW, 64, C.primary);
-
-  // Logo placeholder (lingkaran + L)
-  fillRect(doc, ML, 12, 40, 40, "#FFFFFF", 8);
-  colorText(doc, "L", ML + 13, 18, C.primary, { fontSize: 22, continued: false });
-
-  // Judul
-  doc.font("Helvetica-Bold").fontSize(20);
-  colorText(doc, "LaporKota", ML + 52, 14, C.white);
-  doc.font("Helvetica").fontSize(10);
-  colorText(doc, "Laporan Statistik & Detail Pengaduan", ML + 52, 38, "#BFDBFE");
-
-  // Tanggal di kanan
-  doc.font("Helvetica").fontSize(9);
-  const dateStr = new Date().toLocaleDateString("id-ID", {
-    weekday: "long", year: "numeric", month: "long", day: "numeric",
-  });
-  colorText(doc, dateStr, 0, 24, C.white, { width: PW - ML - 10, align: "right" });
-
-  doc.y = 80;
-}
-
-// ── Sub-fungsi: Kotak filter aktif ─────────────────────────────────────────
-function _drawFilterBox(doc, ML, CW, filters) {
-  const startY = doc.y;
-  const boxH = 90;
-
-  fillRect(doc, ML, startY, CW, boxH, "#F0F9FF", 6);
-  doc.rect(ML, startY, CW, boxH).strokeColor(hex("#BFDBFE")).lineWidth(0.5).stroke();
-
-  doc.font("Helvetica-Bold").fontSize(10);
-  colorText(doc, "Filter Aktif", ML + 10, startY + 10, C.primary);
-
-  const filterList = [
-    { label: "Tanggal", value: `${filters.dateFrom || "Semua"} – ${filters.dateTo || "Semua"}` },
-    { label: "Status", value: filters.status || "Semua" },
-    { label: "Kategori", value: filters.kategori || "Semua" },
-    { label: "Lokasi", value: filters.lokasi || "Semua" },
-    { label: "Kata Kunci", value: filters.keyword || "-" },
-  ];
-
-  // 2 baris × kolom
-  const colW = CW / 3;
-  filterList.forEach((f, i) => {
-    const col = i % 3;
-    const row = Math.floor(i / 3);
-    const fx = ML + 10 + col * colW;
-    const fy = startY + 28 + row * 26;
-
-    doc.font("Helvetica-Bold").fontSize(8);
-    colorText(doc, f.label + ": ", fx, fy, C.gray600);
-    doc.font("Helvetica").fontSize(8);
-    colorText(doc, f.value, fx + 60, fy, C.gray900);
-  });
-
-  doc.y = startY + boxH + 14;
-}
-
-// ── Sub-fungsi: Kartu statistik ─────────────────────────────────────────────
-function _drawStatCards(doc, ML, CW, stats) {
-  const startY = doc.y;
-  const cardDefs = [
-    { label: "Total Laporan", value: stats.total, bg: C.primary, fg: C.white },
-    { label: "Menunggu", value: stats.menunggu, bg: C.warningBg, fg: "#713F12" },
-    { label: "Valid", value: stats.valid, bg: C.infoBg, fg: "#1E3A8A" },
-    { label: "Invalid", value: stats.invalid, bg: C.dangerBg, fg: "#7F1D1D" },
-    { label: "Selesai", value: stats.selesai, bg: C.successBg, fg: "#14532D" },
-    { label: "Completion Rate", value: `${stats.completionRate}%`, bg: "#EDE9FE", fg: "#4C1D95" },
-  ];
-
-  const n = cardDefs.length;
-  const gap = 10;
-  const cardW = (CW - gap * (n - 1)) / n;
-  const cardH = 70;
-
-  cardDefs.forEach((card, i) => {
-    const cx = ML + i * (cardW + gap);
-    fillRect(doc, cx, startY, cardW, cardH, card.bg, 8);
-    doc.rect(cx, startY, cardW, cardH).strokeColor(hex(C.gray200)).lineWidth(0.5).stroke();
-
-    doc.font("Helvetica-Bold").fontSize(22);
-    colorText(doc, String(card.value), cx, startY + 12, card.fg, {
-      width: cardW,
-      align: "center",
-    });
-
-    doc.font("Helvetica").fontSize(8);
-    colorText(doc, card.label, cx, startY + 46, card.fg, {
-      width: cardW,
-      align: "center",
-    });
-  });
-
-  doc.y = startY + cardH + 20;
-}
-
-// ── Sub-fungsi: Header tabel (halaman 2+) ───────────────────────────────────
-function _drawTableHeader(doc, ML, MR, CW) {
-  fillRect(doc, 0, 0, doc.page.width, 64, C.primary);
-
+  // ── 1. HEADER FORMAL ──
+  // Left: LaporKota
   doc.font("Helvetica-Bold").fontSize(16);
-  colorText(doc, "Detail Laporan", ML, 20, C.white);
-  doc.font("Helvetica").fontSize(9);
-  colorText(doc, "Data laporan sesuai filter yang diterapkan", ML, 42, "#BFDBFE");
+  colorText(doc, "LaporKota", ML, 24, C.primary);
 
-  doc.y = 76;
-}
+  // Right: Total Data
+  doc.font("Helvetica").fontSize(9.5);
+  colorText(doc, "Total Data: ", ML, 24, C.gray600, { width: CW, align: "right" });
+  doc.font("Helvetica-Bold");
+  colorText(doc, `${stats.total} Laporan`, ML, 24, C.primary, { width: CW, align: "right" });
 
-// ── Sub-fungsi: Tabel data ───────────────────────────────────────────────────
-const COL_DEFS = [
-  { key: "id",             label: "ID",           w: 48  },
-  { key: "judul",          label: "Judul",         w: 180 },
-  { key: "kategori",       label: "Kategori",      w: 90  },
-  { key: "lokasi",         label: "Lokasi",        w: 100 },
-  { key: "status",         label: "Status",        w: 65  },
-  { key: "tanggal_dibuat", label: "Tgl. Dibuat",   w: 70  },
-  { key: "nama_pelapor",   label: "Pelapor",       w: 100 },
-];
+  // Left: Laporan Data Pengaduan Fasilitas Umum
+  doc.font("Helvetica-Bold").fontSize(11);
+  colorText(doc, "Laporan Data Pengaduan Fasilitas Umum", ML, 42, C.primary);
 
-function _drawTable(doc, rows, ML, MR, CW, PW) {
-  const ROW_H = 22;
-  const HEADER_H = 26;
+  // Right: Tanggal Cetak
+  const printDateStr = new Date().toLocaleString("id-ID", {
+    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+  });
+  doc.font("Helvetica").fontSize(8.5);
+  colorText(doc, `Tanggal Cetak: ${printDateStr}`, ML, 42, C.gray600, { width: CW, align: "right" });
 
-  // Hitung offset X per kolom (center jika total < CW)
-  const totalColW = COL_DEFS.reduce((s, c) => s + c.w, 0);
-  const startX = ML + (CW - totalColW) / 2;
+  // Periode filter
+  const formatPeriod = () => {
+    const from = filters.dateFrom ? new Date(filters.dateFrom).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : null;
+    const to = filters.dateTo ? new Date(filters.dateTo).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : null;
+    if (from && to) return `${from} - ${to}`;
+    if (from) return `Mulai ${from}`;
+    if (to) return `Sampai ${to}`;
+    return "Semua Periode";
+  };
 
-  // Gambar header tabel
-  const drawColHeaders = (y) => {
-    let cx = startX;
-    fillRect(doc, startX, y, totalColW, HEADER_H, C.primary);
-    COL_DEFS.forEach((col) => {
+  doc.font("Helvetica").fontSize(8.5);
+  colorText(doc, `Periode: ${formatPeriod()}`, ML, 56, C.gray600);
+
+  // Thin line under header
+  hLine(doc, ML, ML + CW, 70, C.gray200, 1);
+
+  // ── 2. RINGKASAN STATISTIK & PARAMETER PENYARINGAN ──
+  const summaryY = 80;
+
+  // Left: Summary Table
+  const drawSummaryTable = (doc, x, y) => {
+    const tableW = 250;
+    const rowH = 15;
+    const col1W = 175;
+    const col2W = 75;
+
+    // Header row
+    fillRect(doc, x, y, tableW, rowH, C.primary);
+
+    // Draw borders for header row
+    const [r, g, b] = hex(C.primary);
+    doc.save().strokeColor([r, g, b]).lineWidth(0.5);
+    doc.moveTo(x, y).lineTo(x + tableW, y).stroke();
+    doc.moveTo(x, y + rowH).lineTo(x + tableW, y + rowH).stroke();
+    doc.moveTo(x, y).lineTo(x, y + rowH).stroke();
+    doc.moveTo(x + tableW, y).lineTo(x + tableW, y + rowH).stroke();
+    doc.restore();
+
+    doc.font("Helvetica-Bold").fontSize(8.5);
+    colorText(doc, "Metrik Ringkasan", x + 6, y + 3.5, C.white);
+    colorText(doc, "Jumlah", x + col1W, y + 3.5, C.white, { width: col2W - 6, align: "right" });
+
+    const statsRows = [
+      { label: "Total Laporan", val: String(stats.total) },
+      { label: "Menunggu", val: String(stats.menunggu) },
+      { label: "Valid", val: String(stats.valid) },
+      { label: "Invalid", val: String(stats.invalid) },
+      { label: "Diproses", val: String(stats.diproses || 0) },
+      { label: "Selesai", val: String(stats.selesai) },
+      { label: "Persentase Penyelesaian", val: `${stats.completionRate}%` },
+    ];
+
+    let cy = y + rowH;
+    statsRows.forEach((row, idx) => {
+      const bg = idx % 2 === 0 ? C.white : C.gray100;
+      fillRect(doc, x, cy, tableW, rowH, bg);
+      drawRowBorders(doc, x, cy, tableW, rowH, C.gray200);
+
+      doc.font("Helvetica").fontSize(8.5);
+      colorText(doc, row.label, x + 6, cy + 3.5, C.gray900);
+      doc.font("Helvetica-Bold").fontSize(8.5);
+      colorText(doc, row.val, x + col1W, cy + 3.5, C.primary, { width: col2W - 6, align: "right" });
+      cy += rowH;
+    });
+  };
+
+  drawSummaryTable(doc, ML, summaryY);
+
+  // Right: Filter Box
+  const drawFilterBox = (doc, x, y) => {
+    const boxW = 282;
+    const boxH = 120;
+
+    fillRect(doc, x, y, boxW, boxH, C.gray100, 4);
+    doc.save().roundedRect(x, y, boxW, boxH, 4).strokeColor(hex(C.gray200)).lineWidth(0.5).stroke().restore();
+
+    doc.font("Helvetica-Bold").fontSize(8.5);
+    colorText(doc, "PARAMETER PENYARINGAN", x + 10, y + 8, C.primary);
+    hLine(doc, x + 10, x + boxW - 10, y + 20, C.gray200, 0.5);
+
+    const startTextY = y + 26;
+    const rowHeight = 16;
+
+    const statusFilter = filters.status && filters.status !== "semua" ? filters.status.toUpperCase() : "SEMUA";
+    const kategoriFilter = filters.kategori && filters.kategori !== "semua" ? filters.kategori : "SEMUA";
+    const dateFromFilter = filters.dateFrom ? new Date(filters.dateFrom).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "Semua Tanggal";
+    const dateToFilter = filters.dateTo ? new Date(filters.dateTo).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "Semua Tanggal";
+
+    const filterList = [
+      { label: "Status Laporan", val: statusFilter },
+      { label: "Kategori Kerusakan", val: kategoriFilter },
+      { label: "Tanggal Mulai", val: dateFromFilter },
+      { label: "Tanggal Selesai", val: dateToFilter }
+    ];
+
+    filterList.forEach((item, idx) => {
+      const itemY = startTextY + idx * rowHeight;
+      doc.font("Helvetica").fontSize(8);
+      colorText(doc, item.label, x + 10, itemY, C.gray600);
       doc.font("Helvetica-Bold").fontSize(8);
-      colorText(doc, col.label, cx, y + 8, C.white, {
-        width: col.w,
-        align: "center",
+      colorText(doc, item.val, x + 120, itemY, C.primary, { width: boxW - 130, ellipsis: true });
+    });
+  };
+
+  drawFilterBox(doc, ML + 250 + 15, summaryY);
+
+  // ── 3. DETAIL TABLE ────────────────────────────────────────────────────────
+  const COL_DEFS = [
+    { key: "no",       label: "No",            w: 25 },
+    { key: "id",       label: "ID Laporan",    w: 90 },
+    { key: "judul",    label: "Judul Laporan", w: 177 },
+    { key: "kategori", label: "Kategori",      w: 70 },
+    { key: "status",   label: "Status",        w: 50 },
+    { key: "petugas",  label: "Petugas",       w: 85 },
+    { key: "tanggal",  label: "Tanggal",       w: 50 },
+  ];
+
+  const ROW_H = rows.length < 10 ? 22 : 18;
+  const textPaddingY = ROW_H === 22 ? 7 : 5;
+  const HEADER_H = 20;
+  const startTableX = ML;
+  const bottomMarginY = doc.page.height - 35; // 841.89 - 35 = 806.89 pt
+
+  const drawColHeaders = (y) => {
+    let cx = startTableX;
+    fillRect(doc, startTableX, y, CW, HEADER_H, C.primary);
+
+    // Draw borders for header row
+    const [r, g, b] = hex(C.primary);
+    doc.save().strokeColor([r, g, b]).lineWidth(0.5);
+    doc.moveTo(startTableX, y).lineTo(startTableX + CW, y).stroke();
+    doc.moveTo(startTableX, y + HEADER_H).lineTo(startTableX + CW, y + HEADER_H).stroke();
+    doc.moveTo(startTableX, y).lineTo(startTableX, y + HEADER_H).stroke();
+    doc.moveTo(startTableX + CW, y).lineTo(startTableX + CW, y + HEADER_H).stroke();
+    doc.restore();
+
+    COL_DEFS.forEach((col) => {
+      doc.font("Helvetica-Bold").fontSize(8.5);
+      const isCenter = col.key === "no" || col.key === "id" || col.key === "status" || col.key === "tanggal";
+      colorText(doc, col.label, cx + (isCenter ? 0 : 6), y + 6, C.white, {
+        width: col.w - (isCenter ? 0 : 12),
+        align: isCenter ? "center" : "left",
       });
       cx += col.w;
     });
     return y + HEADER_H;
   };
 
-  let curY = drawColHeaders(doc.y);
+  function formatTableDate(dateStr) {
+    if (!dateStr) return "-";
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return "-";
+    return date.toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  let curY = drawColHeaders(215);
 
   rows.forEach((laporan, idx) => {
-    // Page break
-    if (curY + ROW_H > doc.page.height - 50) {
+    if (curY + ROW_H > bottomMarginY) {
       doc.addPage();
-      _drawTableHeader(doc, ML, MR, CW);
-      curY = drawColHeaders(doc.y);
+      doc.font("Helvetica-Bold").fontSize(9);
+      colorText(doc, "Laporan Data Pengaduan Fasilitas Umum - LaporKota", ML, 20, C.primary);
+      hLine(doc, ML, ML + CW, 32, C.gray200, 0.5);
+
+      curY = drawColHeaders(40);
     }
 
-    const bgColor = idx % 2 === 0 ? C.white : C.gray100;
-    fillRect(doc, startX, curY, totalColW, ROW_H, bgColor);
+    const bg = idx % 2 === 0 ? C.white : C.gray100;
+    fillRect(doc, startTableX, curY, CW, ROW_H, bg);
+    drawRowBorders(doc, startTableX, curY, CW, ROW_H, C.gray200);
 
-    // Border bawah baris
-    hLine(doc, startX, startX + totalColW, curY + ROW_H, C.gray200);
-
-    const statusKey = (laporan.status || "").toLowerCase();
-    const sc = STATUS_COLORS[statusKey] || { bg: C.gray100, text: C.gray600 };
-
-    let cx = startX;
+    let cx = startTableX;
     COL_DEFS.forEach((col) => {
-      let val = laporan[col.key] ?? "-";
-
-      if (col.key === "tanggal_dibuat" && val !== "-") {
-        val = new Date(val).toLocaleDateString("id-ID");
+      let val = "-";
+      if (col.key === "no") {
+        val = String(idx + 1);
+      } else if (col.key === "id") {
+        val = laporan.id || "-";
+      } else if (col.key === "judul") {
+        val = laporan.judul || "-";
+      } else if (col.key === "kategori") {
+        val = laporan.kategori || "-";
+      } else if (col.key === "petugas") {
+        val = laporan.nama_petugas || "Belum Ditugaskan";
+      } else if (col.key === "tanggal") {
+        val = formatTableDate(laporan.tanggal_dibuat);
       }
 
-      // Badge khusus untuk status
       if (col.key === "status") {
-        const badgeW = col.w - 8;
-        const badgeX = cx + 4;
-        const badgeY = curY + 4;
-        fillRect(doc, badgeX, badgeY, badgeW, ROW_H - 8, sc.bg, 4);
-        doc.font("Helvetica-Bold").fontSize(7);
-        colorText(doc, String(val).toUpperCase(), badgeX, badgeY + 4, sc.text, {
-          width: badgeW,
+        const statusKey = (laporan.status || "").toLowerCase().trim();
+        const textColor = STATUS_COLORS[statusKey] || C.gray900;
+        doc.font("Helvetica-Bold").fontSize(8.5);
+        colorText(doc, statusKey.toUpperCase(), cx, curY + textPaddingY, textColor, {
+          width: col.w,
           align: "center",
         });
       } else {
-        doc.font("Helvetica").fontSize(8);
-        colorText(doc, String(val), cx + 4, curY + 7, C.gray900, {
-          width: col.w - 8,
+        const isCenter = col.key === "no" || col.key === "id" || col.key === "tanggal";
+        const isPetugasBelumAssign = col.key === "petugas" && val === "Belum Ditugaskan";
+
+        doc.font(col.key === "id" ? "Helvetica-Bold" : (isPetugasBelumAssign ? "Helvetica-Oblique" : "Helvetica"))
+           .fontSize(8.5);
+
+        const textColor = isPetugasBelumAssign ? C.gray600 : C.gray900;
+
+        colorText(doc, String(val), cx + (isCenter ? 0 : 6), curY + textPaddingY, textColor, {
+          width: col.w - (isCenter ? 0 : 12),
+          align: isCenter ? "center" : "left",
           ellipsis: true,
           lineBreak: false,
         });
       }
-
       cx += col.w;
     });
-
     curY += ROW_H;
   });
 
-  // Border luar tabel
-  doc
-    .rect(startX, doc.y + HEADER_H, totalColW, curY - (doc.y + HEADER_H))
-    .strokeColor(hex(C.gray200))
-    .lineWidth(0.5)
-    .stroke();
+  // ── Section Ringkasan Tambahan (jika data < 10 baris) ──
+  if (rows.length < 10) {
+    const summaryUnderY = curY + 20;
+    const cardH = 96;
+
+    // Card 1: Status Breakdown
+    const card1X = ML;
+    const card1W = 250;
+
+    fillRect(doc, card1X, summaryUnderY, card1W, cardH, C.white);
+    doc.save().roundedRect(card1X, summaryUnderY, card1W, cardH, 4).strokeColor(hex(C.gray200)).lineWidth(0.5).stroke().restore();
+
+    doc.font("Helvetica-Bold").fontSize(8.5);
+    colorText(doc, "RINGKASAN STATUS PENGADUAN", card1X + 10, summaryUnderY + 8, C.primary);
+    hLine(doc, card1X + 10, card1X + card1W - 10, summaryUnderY + 20, C.gray200, 0.5);
+
+    const statusItems = [
+      { label: "Menunggu", val: String(stats.menunggu) },
+      { label: "Valid", val: String(stats.valid) },
+      { label: "Invalid", val: String(stats.invalid) },
+      { label: "Diproses", val: String(stats.diproses || 0) },
+      { label: "Selesai", val: String(stats.selesai) }
+    ];
+
+    let sY = summaryUnderY + 25;
+    statusItems.forEach((item, idx) => {
+      if (idx % 2 === 1) {
+        fillRect(doc, card1X + 8, sY - 2, card1W - 16, 12, C.gray100, 2);
+      }
+      doc.font("Helvetica").fontSize(8);
+      colorText(doc, item.label, card1X + 12, sY, C.gray600);
+      doc.font("Helvetica-Bold").fontSize(8);
+      colorText(doc, item.val, card1X + card1W - 42, sY, C.primary, { width: 30, align: "right" });
+      sY += 13;
+    });
+
+    // Card 2: Kategori Breakdown
+    const card2X = ML + 250 + 15;
+    const card2W = 282;
+
+    fillRect(doc, card2X, summaryUnderY, card2W, cardH, C.white);
+    doc.save().roundedRect(card2X, summaryUnderY, card2W, cardH, 4).strokeColor(hex(C.gray200)).lineWidth(0.5).stroke().restore();
+
+    doc.font("Helvetica-Bold").fontSize(8.5);
+    colorText(doc, "RINGKASAN KATEGORI KERUSAKAN", card2X + 10, summaryUnderY + 8, C.primary);
+    hLine(doc, card2X + 10, card2X + card2W - 10, summaryUnderY + 20, C.gray200, 0.5);
+
+    const categoryCounts = {};
+    rows.forEach(r => {
+      const cat = r.kategori || "Fasilitas Umum";
+      categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+    });
+
+    let cY = summaryUnderY + 25;
+    Object.entries(categoryCounts).forEach(([catName, count], idx) => {
+      if (idx % 2 === 1) {
+        fillRect(doc, card2X + 8, cY - 2, card2W - 16, 12, C.gray100, 2);
+      }
+      doc.font("Helvetica").fontSize(8);
+      colorText(doc, catName, card2X + 12, cY, C.gray600);
+      doc.font("Helvetica-Bold").fontSize(8);
+      colorText(doc, String(count), card2X + card2W - 42, cY, C.primary, { width: 30, align: "right" });
+      cY += 13;
+    });
+  }
+
+  // ── Penulisan Footer di Setiap Halaman ──
+  const totalPages = doc.bufferedPageRange().count;
+  for (let i = 0; i < totalPages; i++) {
+    doc.switchToPage(i);
+    const PH = doc.page.height;
+
+    // Temporarily set bottom margin to 0 to prevent automatic page-break when drawing near the bottom
+    const oldBottomMargin = doc.page.margins.bottom;
+    doc.page.margins.bottom = 0;
+
+    hLine(doc, ML, ML + CW, PH - 26, C.gray200, 0.5);
+
+    doc.font("Helvetica").fontSize(7.5);
+    colorText(doc, `LaporKota | Dicetak otomatis oleh sistem | Halaman ${i + 1} dari ${totalPages}`, ML, PH - 20, C.gray600, {
+      width: CW,
+      align: "center"
+    });
+
+    // Restore original bottom margin
+    doc.page.margins.bottom = oldBottomMargin;
+  }
+
+  doc.end();
+  return doc;
 }
 
 module.exports = { buildPDFDocument };

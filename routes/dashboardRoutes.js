@@ -30,6 +30,6 @@ router.get('/overview', DashboardController.getDashboardOverview);
 router.get('/recent-reports', DashboardController.getRecentReports);
 
 // EXPORT reports to Excel or PDF
-router.get('/export', DashboardController.exportReportStatistics);
+router.get('/export', DashboardController.exportData);
 
 module.exports = router;

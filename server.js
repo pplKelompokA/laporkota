@@ -29,28 +29,36 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 const petugasRoutes = require("./routes/petugasRoutes");
 const assignRoutes = require("./routes/assignRoutes");
 const laporanAdminRoutes = require("./routes/laporan-admin");
+const statistikRoutes = require("./routes/statistikRoutes");
 const exportRoutes = require("./routes/exportRoutes");
+const authRoutes = require("./routes/auth");
+const authAdminRoutes = require("./routes/authRoutes");
 
 // API Routes
+app.use("/api/auth", authRoutes);
+app.use("/api/auth-admin", authAdminRoutes);
 app.use("/laporan", laporanRoutes);
 app.use("/api/laporan", laporanRoutes);
+app.use("/kategori", kategoriRoutes);
 app.use("/api/kategori", kategoriRoutes);
+app.use("/dashboard", dashboardRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/petugas", petugasRoutes);
 app.use("/api/petugas", petugasRoutes);
 app.use("/api/assign", assignRoutes);
 app.use("/api/laporan-admin", laporanAdminRoutes);
 app.use("/api/export", exportRoutes);
+app.use("/api/statistik", statistikRoutes);
+app.use("/statistik", statistikRoutes);
 
 // Health Check
 app.get("/api/health", (req, res) => {
     res.json({ status: "Server is running", timestamp: new Date() });
 });
 
-// 404 Handler
-app.use((req, res) => {
-  res.status(404).json({ message: "Not Found" });
-});
+// Static serving of uploads
+app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
+app.use("/public", express.static(path.join(__dirname, "public")));
 
 // Socket.io for real-time updates
 io.on("connection", (socket) => {
@@ -73,6 +81,11 @@ io.on("connection", (socket) => {
 
 app.set("io", io);
 
+// 404 Handler
+app.use((req, res) => {
+  res.status(404).json({ message: "Not Found" });
+});
+
 // Error Handling Middleware
 app.use((err, req, res, next) => {
     console.error(err.stack);
@@ -83,65 +96,6 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-
-// ===== API KATEGORI =====
-
-// GET semua kategori + hitung jumlah laporan dari tabel laporan
-app.get("/api/kategori", (req, res) => {
-  const sql = `
-    SELECT 
-      k.id, k.nama, k.deskripsi, k.icon, k.status, k.created_at,
-      COUNT(l.id) AS jumlah_laporan
-    FROM kategori k
-    LEFT JOIN laporan l ON l.kategori = k.nama
-    GROUP BY k.id
-    ORDER BY k.created_at ASC
-  `;
-  db.query(sql, (err, results) => {
-    if (err) return res.status(500).json({ error: err.message });
-    res.json(results);
-  });
-});
-
-// POST tambah kategori baru
-app.post("/api/kategori", (req, res) => {
-  const { nama, deskripsi, icon } = req.body;
-  if (!nama) return res.status(400).json({ error: "Nama wajib diisi" });
-  db.query(
-    "INSERT INTO kategori (nama, deskripsi, icon) VALUES (?, ?, ?)",
-    [nama, deskripsi || "", icon || "📋"],
-    (err, result) => {
-      if (err) return res.status(500).json({ error: err.message });
-      res.json({ id: result.insertId, message: "Berhasil ditambahkan" });
-    }
-  );
-});
-
-// PUT edit kategori
-app.put("/api/kategori/:id", (req, res) => {
-  const { nama, deskripsi, icon } = req.body;
-  db.query(
-    "UPDATE kategori SET nama=?, deskripsi=?, icon=? WHERE id=?",
-    [nama, deskripsi, icon, req.params.id],
-    (err) => {
-      if (err) return res.status(500).json({ error: err.message });
-      res.json({ message: "Berhasil diperbarui" });
-    }
-  );
-});
-
-// PATCH ubah status
-app.patch("/api/kategori/:id/status", (req, res) => {
-  const { status } = req.body;
-  db.query(
-    "UPDATE kategori SET status=? WHERE id=?",
-    [status, req.params.id],
-    (err) => {
-      if (err) return res.status(500).json({ error: err.message });
-      res.json({ message: "Status diperbarui" });
-    }
-  );
-});
 
 server.listen(PORT, () => {
     console.log(`🚀 Server berjalan di http://localhost:${PORT}`);

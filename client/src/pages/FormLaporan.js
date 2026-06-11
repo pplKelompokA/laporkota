@@ -155,7 +155,7 @@ const FormLaporan = () => {
                 data-testid="dropdown-kategori"
               >
                 <option value="">-- Pilih Kategori --</option>
-                {categories && categories.map(kategori => (
+                {categories && categories.filter(k => k.status_kategori === "aktif").map(kategori => (
                   <option key={kategori.id_kategori} value={kategori.id_kategori}>
                     {kategori.nama_kategori}
                   </option>

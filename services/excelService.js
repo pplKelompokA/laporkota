@@ -79,6 +79,7 @@ async function buildExcelWorkbook(stats, rows, filters) {
     ["Menunggu", stats.menunggu, "FFEAB308"],
     ["Valid", stats.valid, "FF2563EB"],
     ["Invalid", stats.invalid, "FFDC2626"],
+    ["Diproses", stats.diproses || 0, "FFFBBF24"],
     ["Selesai", stats.selesai, "FF16A34A"],
     ["Completion Rate", `${stats.completionRate}%`, "FF7C3AED"],
   ];
@@ -104,15 +105,19 @@ async function buildExcelWorkbook(stats, rows, filters) {
   // ── SHEET 2: Detail Laporan ─────────────────────────────────────────────────
   const detailSheet = workbook.addWorksheet("Detail Laporan");
 
-  // Header tabel
+  // Header tabel (11 Kolom)
   const headers = [
     "ID Laporan",
     "Judul Laporan",
+    "Deskripsi",
     "Kategori",
-    "Lokasi",
     "Status",
-    "Tanggal Dibuat",
     "Nama Pelapor",
+    "No. WhatsApp",
+    "Lokasi",
+    "Petugas",
+    "Tanggal Laporan",
+    "Tanggal Update",
   ];
 
   const headerRow = detailSheet.addRow(headers);
@@ -135,6 +140,7 @@ async function buildExcelWorkbook(stats, rows, filters) {
     menunggu: { bg: "FFFEF9C3", fg: "FF713F12" },
     valid: { bg: "FFDBEAFE", fg: "FF1E3A8A" },
     invalid: { bg: "FFFEE2E2", fg: "FF7F1D1D" },
+    diproses: { bg: "FFFEF3C7", fg: "FF92400E" },
     selesai: { bg: "FFDCFCE7", fg: "FF14532D" },
   };
 
@@ -146,13 +152,19 @@ async function buildExcelWorkbook(stats, rows, filters) {
     const row = detailSheet.addRow([
       laporan.id,
       laporan.judul,
-      laporan.kategori,
-      laporan.lokasi,
-      laporan.status,
+      laporan.deskripsi || "-",
+      laporan.kategori || "-",
+      laporan.status || "-",
+      laporan.nama_pelapor || "-",
+      laporan.wa_pelapor || "-",
+      laporan.lokasi || "-",
+      laporan.nama_petugas || "-",
       laporan.tanggal_dibuat
         ? new Date(laporan.tanggal_dibuat).toLocaleDateString("id-ID")
         : "-",
-      laporan.nama_pelapor,
+      laporan.tanggal_update
+        ? new Date(laporan.tanggal_update).toLocaleDateString("id-ID")
+        : "-",
     ]);
 
     row.height = 22;
@@ -162,7 +174,7 @@ async function buildExcelWorkbook(stats, rows, filters) {
 
     row.eachCell((cell, colNumber) => {
       cell.font = { size: 10, color: { argb: "FF374151" } };
-      cell.alignment = { vertical: "middle", wrapText: colNumber === 2 };
+      cell.alignment = { vertical: "middle", wrapText: colNumber === 2 || colNumber === 3 || colNumber === 8 };
       cell.fill = {
         type: "pattern",
         pattern: "solid",
@@ -173,7 +185,7 @@ async function buildExcelWorkbook(stats, rows, filters) {
       };
     });
 
-    // Warnai kolom Status secara khusus
+    // Warnai kolom Status secara khusus (Kolom 5)
     const statusCell = row.getCell(5);
     statusCell.font = { bold: true, size: 10, color: { argb: colors.fg } };
     statusCell.fill = {
@@ -185,13 +197,17 @@ async function buildExcelWorkbook(stats, rows, filters) {
   });
 
   // Lebar kolom
-  detailSheet.getColumn(1).width = 14;  // ID
-  detailSheet.getColumn(2).width = 38;  // Judul
-  detailSheet.getColumn(3).width = 20;  // Kategori
-  detailSheet.getColumn(4).width = 24;  // Lokasi
+  detailSheet.getColumn(1).width = 16;  // ID Laporan
+  detailSheet.getColumn(2).width = 30;  // Judul Laporan
+  detailSheet.getColumn(3).width = 40;  // Deskripsi
+  detailSheet.getColumn(4).width = 18;  // Kategori
   detailSheet.getColumn(5).width = 14;  // Status
-  detailSheet.getColumn(6).width = 16;  // Tanggal
-  detailSheet.getColumn(7).width = 22;  // Nama Pelapor
+  detailSheet.getColumn(6).width = 20;  // Nama Pelapor
+  detailSheet.getColumn(7).width = 18;  // No. WhatsApp
+  detailSheet.getColumn(8).width = 28;  // Lokasi
+  detailSheet.getColumn(9).width = 20;  // Petugas
+  detailSheet.getColumn(10).width = 18; // Tanggal Laporan
+  detailSheet.getColumn(11).width = 18; // Tanggal Update
 
   // Auto-filter header
   detailSheet.autoFilter = {

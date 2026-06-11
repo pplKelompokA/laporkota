@@ -6,7 +6,7 @@ const router     = express.Router();
 const rateLimit  = require('express-rate-limit');
 
 const { login, logout, getMe } = require('../controllers/authController');
-const { verifyToken, authorizeRoles } = require('../middleware/Auth');
+const { verifyToken, authorizeRoles } = require('../middleware/auth');
 
 // ── Rate limiter: proteksi brute-force login ──────────────────
 // Max 10 percobaan login per IP per 15 menit

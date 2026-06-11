@@ -41,7 +41,8 @@ const AdminDashboard = () => {
 
   const filteredData = useMemo(() => {
     return laporanData.filter(item => {
-      const cocokStatus = appliedFilters.status === 'semua' || item.status === appliedFilters.status;
+      const cocokStatus = appliedFilters.status === 'semua' || 
+        (item.status || '').toLowerCase() === (appliedFilters.status || '').toLowerCase();
       const tgl         = new Date(item.tanggal);
       const cocokDari   = !appliedFilters.dariTanggal   || tgl >= new Date(appliedFilters.dariTanggal);
       const cocokSampai = !appliedFilters.sampaiTanggal || tgl <= new Date(appliedFilters.sampaiTanggal);
@@ -53,16 +54,17 @@ const AdminDashboard = () => {
     const byStatus   = {};
     const byCategory = {};
     filteredData.forEach(i => {
-      byStatus[i.status]     = (byStatus[i.status]     || 0) + 1;
+      const statusKey = (i.status || "").toLowerCase();
+      byStatus[statusKey]     = (byStatus[statusKey]     || 0) + 1;
       byCategory[i.kategori] = (byCategory[i.kategori] || 0) + 1;
     });
     return {
       summary: {
         total:     filteredData.length,
-        pending:   byStatus['Menunggu'] || 0,
-        valid:     byStatus['Valid']    || 0,
-        invalid:   byStatus['Invalid']  || 0,
-        completed: byStatus['Selesai']  || 0,
+        pending:   byStatus['menunggu'] || 0,
+        valid:     byStatus['valid']    || 0,
+        invalid:   byStatus['invalid']  || 0,
+        completed: byStatus['selesai']  || 0,
       },
       byStatus,
       byCategory,
