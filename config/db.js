@@ -89,6 +89,19 @@ async function initializeDatabase() {
             )
         `);
 
+        // Buat tabel petugas
+        await connection.query(`
+            CREATE TABLE IF NOT EXISTS petugas (
+                id_petugas INT AUTO_INCREMENT PRIMARY KEY,
+                nama VARCHAR(100) NOT NULL,
+                no_hp VARCHAR(20) NULL,
+                email VARCHAR(100) NOT NULL UNIQUE,
+                bidang VARCHAR(100) NULL,
+                status VARCHAR(20) DEFAULT 'aktif',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            )
+        `);
         // 5. Buat tabel laporan
         await connection.query(`
             CREATE TABLE IF NOT EXISTS laporan (
@@ -97,6 +110,7 @@ async function initializeDatabase() {
                 id_user VARCHAR(50),
                 user_id VARCHAR(50) NULL,
                 id_kategori VARCHAR(50),
+                id_petugas INT NULL,
                 judul_laporan VARCHAR(150) NOT NULL,
                 judul VARCHAR(255) NULL,
                 deskripsi TEXT NULL,
@@ -112,11 +126,63 @@ async function initializeDatabase() {
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                 FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE SET NULL,
-                FOREIGN KEY (id_kategori) REFERENCES kategori(id_kategori) ON DELETE SET NULL
+                FOREIGN KEY (id_kategori) REFERENCES kategori(id_kategori) ON DELETE SET NULL,
+                FOREIGN KEY (id_petugas) REFERENCES petugas(id_petugas) ON DELETE SET NULL
             )
         `);
 
+        // Migration to ensure the new columns exist on kategori table
+        // Check "deskripsi" column in kategori
+        try {
+            await connection.query("SELECT deskripsi FROM kategori LIMIT 1");
+        } catch (err) {
+            if (err.code === 'ER_BAD_FIELD_ERROR' || err.errno === 1054) {
+                await connection.query("ALTER TABLE kategori ADD COLUMN deskripsi VARCHAR(255) NULL");
+                await connection.query("UPDATE kategori SET deskripsi = deskripsi_kategori");
+            } else {
+                throw err;
+            }
+        }
+
+        // Check "status" column in kategori
+        try {
+            await connection.query("SELECT status FROM kategori LIMIT 1");
+        } catch (err) {
+            if (err.code === 'ER_BAD_FIELD_ERROR' || err.errno === 1054) {
+                await connection.query("ALTER TABLE kategori ADD COLUMN status VARCHAR(20) DEFAULT 'aktif'");
+                await connection.query("UPDATE kategori SET status = CASE WHEN status_kategori = 'tidak_aktif' THEN 'nonaktif' ELSE status_kategori END");
+            } else {
+                throw err;
+            }
+        }
+
+        // Check "icon" column in kategori
+        try {
+            await connection.query("SELECT icon FROM kategori LIMIT 1");
+        } catch (err) {
+            if (err.code === 'ER_BAD_FIELD_ERROR' || err.errno === 1054) {
+                await connection.query("ALTER TABLE kategori ADD COLUMN icon VARCHAR(50) DEFAULT '📋'");
+            } else {
+                throw err;
+            }
+        }
+
         // Migration to ensure the new columns exist on existing databases
+        // Check "id_petugas" column
+        try {
+            await connection.query("SELECT id_petugas FROM laporan LIMIT 1");
+        } catch (err) {
+            if (err.code === 'ER_BAD_FIELD_ERROR' || err.errno === 1054) {
+                await connection.query("ALTER TABLE laporan ADD COLUMN id_petugas INT NULL");
+                try {
+                    await connection.query("ALTER TABLE laporan ADD CONSTRAINT fk_laporan_petugas FOREIGN KEY (id_petugas) REFERENCES petugas(id_petugas) ON DELETE SET NULL");
+                } catch (fkErr) {
+                    console.log("Constraint fk_laporan_petugas already exists.");
+                }
+            } else {
+                throw err;
+            }
+        }
         // Check "id" column
         try {
             await connection.query("SELECT id FROM laporan LIMIT 1");

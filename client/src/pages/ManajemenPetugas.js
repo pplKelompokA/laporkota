@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { petugasAPI } from "../services/laporanService";
+import { toast } from "react-toastify";
 import "../styles/ManajemenPetugas.css";
 
 const ManajemenPetugas = () => {
@@ -12,12 +14,12 @@ const ManajemenPetugas = () => {
 
     const fetchPetugas = async () => {
         try {
-            const res = await fetch("http://localhost:5000/petugas");
-            if (!res.ok) throw new Error("Error");
-            const data = await res.json();
-            setPetugas(data.data || []);
+            setLoading(true);
+            const data = await petugasAPI.getAll();
+            setPetugas(Array.isArray(data) ? data : data.data || []);
         } catch (err) {
-            console.error(err);
+            console.error("Gagal mengambil data petugas:", err);
+            toast.error(err.message || "Gagal memuat daftar petugas");
         } finally {
             setLoading(false);
         }
@@ -28,7 +30,13 @@ const ManajemenPetugas = () => {
     const handleOpenModal = (petugasData = null) => {
         if (petugasData) {
             setEditingId(petugasData.id_petugas);
-            setFormData(petugasData);
+            setFormData({
+                nama: petugasData.nama || "",
+                email: petugasData.email || "",
+                no_hp: petugasData.no_hp || "",
+                bidang: petugasData.bidang || "",
+                status: petugasData.status || "aktif"
+            });
         } else {
             setEditingId(null);
             setFormData({ nama: "", email: "", no_hp: "", bidang: "", status: "aktif" });
@@ -49,29 +57,28 @@ const ManajemenPetugas = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const method = editingId ? "PUT" : "POST";
-            const url = editingId ? `http://localhost:5000/petugas/${editingId}` : "http://localhost:5000/petugas";
-            const res = await fetch(url, {
-                method,
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData)
-            });
-            if (!res.ok) throw new Error("Error");
+            if (editingId) {
+                await petugasAPI.update(editingId, formData);
+                toast.success("Petugas berhasil diperbarui!");
+            } else {
+                await petugasAPI.create(formData);
+                toast.success("Petugas baru berhasil ditambahkan!");
+            }
             await fetchPetugas();
             handleCloseModal();
         } catch (err) {
-            alert("Error: " + err.message);
+            toast.error(err.message || "Gagal menyimpan data petugas");
         }
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm("Hapus petugas ini?")) return;
+        if (!window.confirm("Apakah Anda yakin ingin menghapus petugas ini?")) return;
         try {
-            const res = await fetch(`http://localhost:5000/petugas/${id}`, { method: "DELETE" });
-            if (!res.ok) throw new Error("Error");
+            await petugasAPI.delete(id);
+            toast.success("Petugas berhasil dihapus!");
             await fetchPetugas();
         } catch (err) {
-            alert("Error: " + err.message);
+            toast.error(err.message || "Gagal menghapus petugas");
         }
     };
 
@@ -82,31 +89,55 @@ const ManajemenPetugas = () => {
                     <h1>Manajemen Petugas</h1>
                     <p>Kelola daftar petugas yang akan menangani laporan</p>
                 </div>
-                <button onClick={() => handleOpenModal()} className="btn-tambah">+ Tambah Petugas</button>
+                {petugas.length > 0 && (
+                    <button onClick={() => handleOpenModal()} className="btn-tambah">+ Tambah Petugas</button>
+                )}
             </div>
 
             <div className="petugas-section">
                 {loading ? (
-                    <div className="loading-state"><p>Loading...</p></div>
+                    <div className="loading-state"><p>⏳ Loading data...</p></div>
                 ) : petugas.length === 0 ? (
-                    <div className="empty-state"><p>Belum ada petugas</p></div>
+                    <div className="empty-state-container">
+                        <div className="empty-state-icon">👥</div>
+                        <h3>Belum Ada Petugas Terdaftar</h3>
+                        <p>Daftar petugas masih kosong. Silakan tambahkan petugas baru untuk mulai menugaskan laporan kerusakan kota.</p>
+                        <button onClick={() => handleOpenModal()} className="btn-tambah-empty">+ Tambah Petugas Pertama</button>
+                    </div>
                 ) : (
                     <div className="table-wrapper">
                         <table className="petugas-table">
                             <thead>
                                 <tr>
-                                    <th>ID</th><th>Nama</th><th>Email</th><th>No HP</th><th>Bidang</th><th>Status</th><th>Aksi</th>
+                                    <th>ID</th>
+                                    <th>Nama Petugas</th>
+                                    <th>Email</th>
+                                    <th>No. WhatsApp</th>
+                                    <th>Kategori Tugas/Bidang</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {petugas.map(pet => (
                                     <tr key={pet.id_petugas} className="table-row">
-                                        <td>#{pet.id_petugas}</td><td>{pet.nama}</td><td>{pet.email}</td>
-                                        <td>{pet.no_hp}</td><td>{pet.bidang}</td>
-                                        <td><span className={`badge ${pet.status === "aktif" ? "badge-active" : "badge-inactive"}`}>{pet.status}</span></td>
-                                        <td>
-                                            <button onClick={() => handleOpenModal(pet)} className="btn-edit">Edit</button>
-                                            <button onClick={() => handleDelete(pet.id_petugas)} className="btn-delete">Hapus</button>
+                                        <td data-label="ID"><span className="table-id">#{pet.id_petugas}</span></td>
+                                        <td data-label="Nama Petugas"><strong>{pet.nama}</strong></td>
+                                        <td data-label="Email" style={{ textTransform: "lowercase" }}>{pet.email}</td>
+                                        <td data-label="No. WhatsApp">{pet.no_hp || "-"}</td>
+                                        <td data-label="Kategori Tugas/Bidang">
+                                            <span className="badge badge-secondary">{pet.bidang || "Umum"}</span>
+                                        </td>
+                                        <td data-label="Status">
+                                            <span className={`badge ${pet.status === "aktif" ? "badge-active" : "badge-inactive"}`}>
+                                                {pet.status}
+                                            </span>
+                                        </td>
+                                        <td data-label="Aksi">
+                                            <div className="aksi-buttons">
+                                                <button onClick={() => handleOpenModal(pet)} className="btn-edit">Edit</button>
+                                                <button onClick={() => handleDelete(pet.id_petugas)} className="btn-delete">Hapus</button>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}
@@ -119,23 +150,82 @@ const ManajemenPetugas = () => {
             {showModal && (
                 <div className="modal-overlay" onClick={handleCloseModal}>
                     <div className="modal-content" onClick={e => e.stopPropagation()}>
-                        <h2>{editingId ? "Edit" : "Tambah"} Petugas</h2>
-                        <form onSubmit={handleSubmit}>
-                            <input type="text" name="nama" placeholder="Nama" value={formData.nama} onChange={handleInputChange} required />
-                            <input type="email" name="email" placeholder="Email" value={formData.email} onChange={handleInputChange} required />
-                            <input type="tel" name="no_hp" placeholder="No HP" value={formData.no_hp} onChange={handleInputChange} required />
-                            <select name="bidang" value={formData.bidang} onChange={handleInputChange} required>
-                                <option value="">Pilih Bidang</option>
-                                <option>Infrastruktur</option>
-                                <option>Fasilitas Umum</option>
-                                <option>Lingkungan</option>
-                            </select>
-                            <select name="status" value={formData.status} onChange={handleInputChange}>
-                                <option value="aktif">Aktif</option>
-                                <option value="nonaktif">Nonaktif</option>
-                            </select>
-                            <button type="submit" className="btn-save">Simpan</button>
-                            <button type="button" onClick={handleCloseModal} className="btn-cancel">Batal</button>
+                        <div className="modal-header">
+                            <h2>{editingId ? "Edit" : "Tambah"} Petugas</h2>
+                            <button className="btn-close" onClick={handleCloseModal}>&times;</button>
+                        </div>
+                        <form onSubmit={handleSubmit} className="modal-form">
+                            <div className="modal-body">
+                                <div className="form-group">
+                                    <label htmlFor="nama">Nama Petugas <span className="text-danger">*</span></label>
+                                    <input
+                                        type="text"
+                                        id="nama"
+                                        name="nama"
+                                        placeholder="Contoh: Ahmad Subarjo"
+                                        value={formData.nama}
+                                        onChange={handleInputChange}
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label htmlFor="email">Email <span className="text-danger">*</span></label>
+                                    <input
+                                        type="email"
+                                        id="email"
+                                        name="email"
+                                        placeholder="Contoh: ahmad@laporkota.com"
+                                        value={formData.email}
+                                        onChange={handleInputChange}
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label htmlFor="no_hp">No. WhatsApp <span className="text-danger">*</span></label>
+                                    <input
+                                        type="tel"
+                                        id="no_hp"
+                                        name="no_hp"
+                                        placeholder="Contoh: 081234567890"
+                                        value={formData.no_hp}
+                                        onChange={handleInputChange}
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label htmlFor="bidang">Kategori Tugas / Bidang <span className="text-danger">*</span></label>
+                                    <select
+                                        id="bidang"
+                                        name="bidang"
+                                        value={formData.bidang}
+                                        onChange={handleInputChange}
+                                        required
+                                    >
+                                        <option value="">-- Pilih Bidang Tugas --</option>
+                                        <option value="Infrastruktur">Infrastruktur</option>
+                                        <option value="Kebersihan">Kebersihan</option>
+                                        <option value="Keamanan">Keamanan</option>
+                                        <option value="Bencana">Bencana</option>
+                                        <option value="Fasilitas Umum">Fasilitas Umum</option>
+                                    </select>
+                                </div>
+                                <div className="form-group">
+                                    <label htmlFor="status">Status Keaktifan</label>
+                                    <select
+                                        id="status"
+                                        name="status"
+                                        value={formData.status}
+                                        onChange={handleInputChange}
+                                    >
+                                        <option value="aktif">Aktif</option>
+                                        <option value="nonaktif">Nonaktif</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="form-actions">
+                                <button type="button" onClick={handleCloseModal} className="btn-cancel">Batal</button>
+                                <button type="submit" className="btn-save">Simpan</button>
+                            </div>
                         </form>
                     </div>
                 </div>

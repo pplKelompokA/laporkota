@@ -154,7 +154,15 @@ const login = async (req, res) => {
         res.status(200).json({
             success: true,
             message: `Selamat datang, ${user.nama}!`,
-            token, 
+            token,
+            user: {
+                id: user.id_user,
+                id_user: user.id_user,
+                nama: user.nama,
+                nomor_whatsapp: user.no_hp,
+                role: user.role || user.id_role,
+                status_akun: user.status_akun
+            },
             data: {
                 token,
                 user: safeUser(user)

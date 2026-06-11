@@ -96,6 +96,16 @@ app.use('/api/notifications', notificationRoutes);
 // Rute tambahan bawaan dari branch main tim
 app.use("/api/kategori", require("./routes/kategori"));
 app.use("/api/petugas",  require("./routes/petugas"));
+app.use("/api/assign", require("./routes/assignRoutes"));
+app.use("/api/laporan-admin", require("./routes/laporan-admin"));
+app.use("/api/statistik", require("./routes/statistikRoutes"));
+app.use("/api/export", require("./routes/exportRoutes"));
+
+// Fallback paths to support both paths
+app.use("/laporan", laporanRoutes);
+app.use("/kategori", require("./routes/kategori"));
+app.use("/petugas", require("./routes/petugas"));
+app.use("/statistik", require("./routes/statistikRoutes"));
 
 // ── Serve Static Files & Fallback ke React build ───────────
 app.use(express.static(path.join(__dirname, "client/build")));

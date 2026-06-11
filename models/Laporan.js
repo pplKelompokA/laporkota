@@ -3,7 +3,7 @@ const db = require("../database/database");
 const Laporan = {
     findAll: async (filter = null) => {
         let query = `
-            SELECT l.*, k.nama_kategori AS kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp, l.status_laporan AS status, f.file_path AS foto
+            SELECT l.*, l.tanggal_laporan AS tanggal, k.nama_kategori AS kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp, l.status_laporan AS status, f.file_path AS foto
             FROM laporan l
             LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
             LEFT JOIN users u ON l.id_user = u.id_user
@@ -37,7 +37,7 @@ const Laporan = {
 
     findById: async (id) => {
         const [rows] = await db.query(
-            `SELECT l.*, k.nama_kategori AS kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp, l.status_laporan AS status, f.file_path AS foto
+            `SELECT l.*, l.tanggal_laporan AS tanggal, k.nama_kategori AS kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp, l.status_laporan AS status, f.file_path AS foto
              FROM laporan l
              LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
              LEFT JOIN users u ON l.id_user = u.id_user
@@ -96,6 +96,46 @@ const Laporan = {
             [alasan, id]
         );
         return result;
+    },
+
+    assignPetugas: async (id, id_petugas, callback) => {
+        try {
+            const [result] = await db.query(
+                "UPDATE laporan SET id_petugas = ?, status_laporan = 'diproses', status = 'Diproses', updated_at = NOW() WHERE id_laporan = ?",
+                [id_petugas, id]
+            );
+
+            // Simpan history status
+            const id_history = "HST-" + Date.now();
+            await db.query(
+                `INSERT INTO status_history (id_history, id_laporan, id_user, status, keterangan) VALUES (?, ?, 'USR-ADMIN-001', 'diproses', ?)`,
+                [id_history, id, `Laporan ditugaskan ke petugas dengan ID ${id_petugas}`]
+            );
+
+            callback(null, result);
+        } catch (err) {
+            callback(err, null);
+        }
+    },
+
+    unassignPetugas: async (id, callback) => {
+        try {
+            const [result] = await db.query(
+                "UPDATE laporan SET id_petugas = NULL, status_laporan = 'menunggu', status = 'menunggu', updated_at = NOW() WHERE id_laporan = ?",
+                [id]
+            );
+
+            // Simpan history status
+            const id_history = "HST-" + Date.now();
+            await db.query(
+                `INSERT INTO status_history (id_history, id_laporan, id_user, status, keterangan) VALUES (?, ?, 'USR-ADMIN-001', 'menunggu', 'Petugas dilepas dari laporan')`,
+                [id_history, id]
+            );
+
+            callback(null, result);
+        } catch (err) {
+            callback(err, null);
+        }
     }
 };
 

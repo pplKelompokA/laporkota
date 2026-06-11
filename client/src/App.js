@@ -1,11 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import './App.css';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
-import 'react-toastify/dist/ReactToastify.css';
+import './App.css';
+
+import Dashboard from "./pages/Dashboard";
+import Statistik from "./pages/Statistik";
+import ManajemenLaporan from "./pages/ManajemenLaporan";
+import ManajemenPetugas from "./pages/ManajemenPetugas";
+import FormLaporan from "./pages/FormLaporan";
+import ManajemenKategori from "./pages/ManajemenKategori";
 
 // ── Pages ─────────────────────────────────────────────────
 import LoginPage from './pages/LoginPage';
@@ -28,11 +36,14 @@ import LoginLogPage from './pages/admin/LoginLog';
 
 
 function AppLayout({ children, title }) {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
+
   return (
     <div className="layout-container">
-      <Sidebar />
+      <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
       <div className="main-content">
-        <TopBar pageTitle={title} />
+        <TopBar pageTitle={title} onToggleSidebar={toggleSidebar} />
         <div className="page-content">
           {children}
         </div>
@@ -45,6 +56,18 @@ function App() {
   return (
     <AuthProvider>
       <Router>
+        <ToastContainer
+            position="top-right"
+            autoClose={3000}
+            hideProgressBar={false}
+            newestOnTop={true}
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="light"
+        />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -108,11 +131,83 @@ function App() {
               </AppLayout>
             </ProtectedRoute>
           } />
-          
+          {/* Admin & Petugas routes from Shafa_Branch */}
           <Route path="/admin" element={
             <ProtectedRoute>
-              <AppLayout title="Admin Dashboard">
-                <AdminDashboard />
+              <AppLayout title="Dashboard Admin">
+                <Dashboard />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/manajemen" element={
+            <ProtectedRoute>
+              <AppLayout title="Manajemen Laporan">
+                <ManajemenLaporan />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/manajemen-laporan" element={
+            <ProtectedRoute>
+              <AppLayout title="Manajemen Laporan">
+                <ManajemenLaporan />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/admin/petugas" element={
+            <ProtectedRoute>
+              <AppLayout title="Manajemen Petugas">
+                <ManajemenPetugas />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/manajemen-petugas" element={
+            <ProtectedRoute>
+              <AppLayout title="Manajemen Petugas">
+                <ManajemenPetugas />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/admin/kategori" element={
+            <ProtectedRoute>
+              <AppLayout title="Manajemen Kategori">
+                <ManajemenKategori />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/kategori" element={
+            <ProtectedRoute>
+              <AppLayout title="Manajemen Kategori">
+                <ManajemenKategori />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/admin/statistik" element={
+            <ProtectedRoute>
+              <AppLayout title="Statistik & Analisis">
+                <Statistik />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin-dashboard" element={
+            <ProtectedRoute>
+              <AppLayout title="Statistik & Analisis">
+                <Statistik />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/laporan/buat" element={
+            <ProtectedRoute>
+              <AppLayout title="Buat Laporan">
+                <FormLaporan />
               </AppLayout>
             </ProtectedRoute>
           } />

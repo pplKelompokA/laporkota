@@ -29,6 +29,11 @@ const loginLimiter = rateLimit({
 // ─────────────────────────────────────────────────────────────
 
 router.post(
+  '/register',
+  register
+);
+
+router.post(
   '/login',
   loginLimiter,
   login

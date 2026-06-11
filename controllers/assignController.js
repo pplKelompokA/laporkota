@@ -1,4 +1,4 @@
-const laporanModel = require("../models/laporanModel");
+const laporanModel = require("../models/Laporan");
 const petugasModel = require("../models/petugasModel");
 const db = require("../database/database");
 

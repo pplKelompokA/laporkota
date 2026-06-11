@@ -22,9 +22,11 @@ export const laporanAPI = {
     getById: (id) => api.get(`/laporan/${id}`),
     create: (data) => api.post("/laporan", data),
     update: (id, data) => api.put(`/laporan/${id}`, data),
-    updateStatus: (id, status) => api.patch(`/laporan/${id}/status`, { status }),
+    updateStatus: (id, status, alasan = null) => api.put(`/laporan/${id}/status`, { status, alasan_penolakan: alasan }),
     assignPetugas: (id, idPetugas) => api.put(`/laporan/${id}/assign`, { id_petugas: idPetugas }),
-    unassignPetugas: (id) => api.put(`/laporan/${id}/unassign`, {})
+    unassignPetugas: (id) => api.put(`/laporan/${id}/unassign`, {}),
+    getKategoriOptions: () => api.get("/laporan/options/kategori"),
+    getStatusOptions: () => api.get("/laporan/options/status")
 };
 
 // Kategori API calls
@@ -36,8 +38,18 @@ export const kategoriAPI = {
     delete: (id) => api.delete(`/kategori/${id}`)
 };
 
+// Petugas API calls
+export const petugasAPI = {
+    getAll: () => api.get("/petugas"),
+    getById: (id) => api.get(`/petugas/${id}`),
+    create: (data) => api.post("/petugas", data),
+    update: (id, data) => api.put(`/petugas/${id}`, data),
+    delete: (id) => api.delete(`/petugas/${id}`)
+};
+
 export default {
     dashboardAPI,
     laporanAPI,
-    kategoriAPI
+    kategoriAPI,
+    petugasAPI
 };

@@ -1,66 +1,32 @@
 const db = require("../database/database");
 
-// Petugas adalah users dengan id_role yang mengandung 'petugas'
-// Tabel petugas tidak ada di DB — data ada di tabel users + roles
-
+// Ambil semua petugas
 const getAllPetugas = async (callback) => {
     try {
-        const [rows] = await db.query(
-            `SELECT u.id_user, u.nama, u.email, u.no_hp, u.status_akun, r.nama_role
-             FROM users u
-             JOIN roles r ON u.id_role = r.id_role
-             WHERE r.nama_role = 'petugas'
-             ORDER BY u.nama ASC`
-        );
+        const [rows] = await db.query("SELECT * FROM petugas ORDER BY created_at DESC");
         callback(null, rows);
     } catch (err) {
         callback(err, null);
     }
 };
 
+// Ambil petugas by ID
 const getPetugasById = async (id, callback) => {
     try {
-        const [rows] = await db.query(
-            `SELECT u.id_user, u.nama, u.email, u.no_hp, u.status_akun, r.nama_role
-             FROM users u
-             JOIN roles r ON u.id_role = r.id_role
-             WHERE u.id_user = ? AND r.nama_role = 'petugas'`,
-            [id]
-        );
+        const [rows] = await db.query("SELECT * FROM petugas WHERE id_petugas = ?", [id]);
         callback(null, rows);
     } catch (err) {
         callback(err, null);
     }
 };
 
+// Tambah petugas baru
 const createPetugas = async (data, callback) => {
     try {
-        const { nama, email, no_hp } = data;
-        // Cari id_role untuk 'petugas'
-        const [roles] = await db.query("SELECT id_role FROM roles WHERE nama_role = 'petugas' LIMIT 1");
-        if (!roles.length) return callback(new Error("Role petugas tidak ditemukan"), null);
-
-        const id_role = roles[0].id_role;
-        const id_user = "USR-" + Date.now();
-        const bcrypt = require("bcryptjs");
-        const defaultPass = await bcrypt.hash("petugas123", 10);
-
+        const { nama, email, no_hp, bidang, status } = data;
         const [result] = await db.query(
-            "INSERT INTO users (id_user, id_role, nama, email, no_hp, password, status_akun) VALUES (?, ?, ?, ?, ?, ?, 'aktif')",
-            [id_user, id_role, nama, email, no_hp || null, defaultPass]
-        );
-        callback(null, { insertId: id_user });
-    } catch (err) {
-        callback(err, null);
-    }
-};
-
-const updatePetugas = async (id, data, callback) => {
-    try {
-        const { nama, email, no_hp, status } = data;
-        const [result] = await db.query(
-            "UPDATE users SET nama = ?, email = ?, no_hp = ?, status_akun = ? WHERE id_user = ?",
-            [nama, email, no_hp || null, status || 'aktif', id]
+            "INSERT INTO petugas (nama, email, no_hp, bidang, status) VALUES (?, ?, ?, ?, ?)",
+            [nama, email, no_hp || null, bidang || null, status || "aktif"]
         );
         callback(null, result);
     } catch (err) {
@@ -68,13 +34,24 @@ const updatePetugas = async (id, data, callback) => {
     }
 };
 
+// Update petugas
+const updatePetugas = async (id, data, callback) => {
+    try {
+        const { nama, email, no_hp, bidang, status } = data;
+        const [result] = await db.query(
+            "UPDATE petugas SET nama = ?, email = ?, no_hp = ?, bidang = ?, status = ? WHERE id_petugas = ?",
+            [nama, email, no_hp || null, bidang || null, status, id]
+        );
+        callback(null, result);
+    } catch (err) {
+        callback(err, null);
+    }
+};
+
+// Hapus petugas
 const deletePetugas = async (id, callback) => {
     try {
-        // Soft delete: ubah status_akun
-        const [result] = await db.query(
-            "UPDATE users SET status_akun = 'nonaktif' WHERE id_user = ?",
-            [id]
-        );
+        const [result] = await db.query("DELETE FROM petugas WHERE id_petugas = ?", [id]);
         callback(null, result);
     } catch (err) {
         callback(err, null);

@@ -92,7 +92,7 @@ const User = {
   create: async (data) => {
     // Digabungkan: Bisa menerima format lengkap (tambah admin) atau format singkat (register warga)
     const id_user = data.id_user || "USR-" + Date.now();
-    const id_role = data.id_role || null;
+    const id_role = data.id_role || 'ROLE-01';
     const nama = data.nama;
     const email = data.email || null;
     const password = data.password;

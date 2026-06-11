@@ -8,6 +8,7 @@ const getAllLaporan = async () => {
       l.lokasi_alamat,
       l.status_laporan,
       l.tanggal_laporan,
+      l.tanggal_laporan AS tanggal,
       k.nama_kategori,
       p.id_penugasan,
       p.tanggal_claim,
