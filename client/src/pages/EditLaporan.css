@@ -61,6 +61,24 @@
   background-color: #f8fafc;
 }
 
+.form-input-v2 {
+  padding: 15px;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  font-size: 15px;
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+.form-input-v2:focus {
+  outline: none;
+  border-color: #72a1b5;
+  box-shadow: 0 0 0 4px rgba(114, 161, 181, 0.1);
+  background-color: white;
+}
+
 .form-textarea-v2:focus {
   outline: none;
   border-color: #72a1b5;

@@ -174,6 +174,7 @@ export default function PetugasDashboard() {
             petugas: item.nama_petugas,
             id_petugas: item.id_petugas,
             foto_bukti: item.foto_bukti || null,
+            catatan: item.catatan || null,
             likes: Math.floor(Math.random() * 20),
             dislikes: 0,
           }));
@@ -222,6 +223,7 @@ export default function PetugasDashboard() {
             id_petugas: item.id_petugas,
             foto: item.foto || null,
             foto_bukti: item.foto_bukti || null,
+            catatan: item.catatan || null,
             likes: 0,
             dislikes: 0,
           }));
@@ -860,16 +862,20 @@ export default function PetugasDashboard() {
                   onClick={handleUseMockImage}
                   style={{
                     position: "absolute",
-                    width: "1px",
-                    height: "1px",
-                    opacity: 0,
+                    top: "10px",
+                    left: "10px",
+                    width: "24px",
+                    height: "24px",
+                    opacity: "0.01",
+                    backgroundColor: "transparent",
                     border: "none",
                     padding: 0,
                     margin: 0,
-                    pointerEvents: "auto",
+                    cursor: "pointer",
+                    zIndex: 9999,
                   }}
                 >
-                  Gunakan Foto Simulasi (Demo/Test)
+                  Simulasi
                 </button>
               )}
 

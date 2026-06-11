@@ -44,34 +44,35 @@ const DetailLaporan = () => {
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState('');
 
+  const fetchDetail = async () => {
+    try {
+      const res = await fetch(`http://localhost:5000/api/laporan/${id}`);
+      if (!res.ok) throw new Error('Laporan tidak ditemukan');
+      const data = await res.json();
+      setLaporan(data.data || data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchHistory = async () => {
+    try {
+      const res = await fetch(`http://localhost:5000/api/laporan/${id}/history`);
+      const data = await res.json();
+      if (data.success) setHistory(data.data);
+    } catch (err) {
+      // biarkan kosong jika gagal
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchDetail = async () => {
-      try {
-        const res = await fetch(`http://localhost:5000/api/laporan/${id}`);
-        if (!res.ok) throw new Error('Laporan tidak ditemukan');
-        const data = await res.json();
-        setLaporan(data.data || data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    const fetchHistory = async () => {
-      try {
-        const res = await fetch(`http://localhost:5000/api/laporan/${id}/history`);
-        const data = await res.json();
-        if (data.success) setHistory(data.data);
-      } catch (err) {
-        // biarkan kosong jika gagal
-      } finally {
-        setHistoryLoading(false);
-      }
-    };
-
     fetchDetail();
     fetchHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   useEffect(() => {
@@ -131,14 +132,10 @@ const DetailLaporan = () => {
         throw new Error(data.message || 'Gagal membatalkan laporan.');
       }
       
-      // Update state secara lokal agar UI terupdate tanpa reload manual
-      setLaporan(prev => ({
-        ...prev,
-        status: 'dibatalkan',
-        alasan_pembatalan: cancelReason
-      }));
-      setShowCancelModal(false);
       alert("Laporan berhasil dibatalkan.");
+      setShowCancelModal(false);
+      await fetchDetail();
+      await fetchHistory();
     } catch (err) {
       setCancelError(err.message);
     } finally {
@@ -153,37 +150,46 @@ const DetailLaporan = () => {
   const statusLower = laporan.status ? laporan.status.toLowerCase().replace(/_/g, ' ') : '';
   const statusKey = laporan.status ? laporan.status.toLowerCase() : '';
   const currentStatus = statusConfig[statusKey] || { label: laporan.status ? laporan.status.toUpperCase() : '', className: '' };
-  const isOwner = user && user.nomor_whatsapp === laporan.no_whatsapp;
   
-  // Status yang boleh dibatalkan: 'menunggu', 'belum_diverifikasi', 'menunggu_verifikasi'
-  const isCancellable = statusLower === 'menunggu' || 
-    statusLower === 'belum diverifikasi' || 
-    statusLower === 'menunggu verifikasi';
+  // Periksa apakah user yang sedang login adalah warga (ROLE-01)
+  const isCitizen = user && user.role === 'ROLE-01';
+  
+  // Periksa kepemilikan laporan secara aman
+  const isOwner = user && (
+    (laporan.id_user && user.id === laporan.id_user) ||
+    (laporan.no_whatsapp && (user.no_hp === laporan.no_whatsapp || user.nomor_whatsapp === laporan.no_whatsapp))
+  );
+  
+  // Status laporan yang diperbolehkan (menunggu / belum diverifikasi)
+  const isPending = statusLower === 'menunggu' || statusLower === 'belum diverifikasi';
+  
+  // Tombol aksi hanya boleh muncul jika user adalah warga pemilik laporan dan status laporan masih pending
+  const showActions = isCitizen && isOwner && isPending;
 
   return (
     <div className="detail-container-v2">
       <div className="detail-actions-v2">
         <button className="btn-back-v2" onClick={() => navigate(-1)}>
-          <ArrowLeft size={18} /> Kembali ke Daftar
+          <ArrowLeft size={18} /> {isCitizen ? 'Kembali ke Riwayat Laporan' : 'Kembali ke Daftar'}
         </button>
         
         <div className="actions-right-group">
-          {(statusLower === 'menunggu' || statusLower === 'belum diverifikasi') && (
-            <button 
-              className="btn-edit-v2" 
-              onClick={() => navigate(`/laporan/${id}/edit`)}
-            >
-              <Edit2 size={18} /> Edit Laporan
-            </button>
-          )}
-
-          {isCancellable && (
-            <button 
-              className="btn-cancel-report-v2" 
-              onClick={() => setShowCancelModal(true)}
-            >
-              <XCircle size={18} /> Batalkan Laporan
-            </button>
+          {showActions && (
+            <>
+              <button 
+                className="btn-edit-v2" 
+                onClick={() => navigate(`/laporan/${id}/edit`)}
+              >
+                <Edit2 size={18} /> Edit Laporan
+              </button>
+              
+              <button 
+                className="btn-cancel-report-v2" 
+                onClick={() => setShowCancelModal(true)}
+              >
+                <XCircle size={18} /> Batalkan Laporan
+              </button>
+            </>
           )}
 
           <button 
