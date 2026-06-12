@@ -5,12 +5,25 @@
   padding: 20px;
   margin-bottom: 14px;
   transition: box-shadow 0.2s, transform 0.2s;
+  position: relative;
+  z-index: 1;
 }
 
 .laporan-card:hover {
   box-shadow: 0 4px 16px rgba(49, 94, 115, 0.1);
   transform: translateY(-2px);
 }
+
+/* FIX: tombol bisa diklik */
+.laporan-card button {
+  pointer-events: auto;
+  position: relative;
+  z-index: 10;
+}
+
+/* ============================= */
+/* HEADER */
+/* ============================= */
 
 .laporan-card-top {
   display: flex;
@@ -51,6 +64,7 @@
   border-radius: 20px;
 }
 
+/* FIX: like bisa diklik */
 .dukungan {
   display: flex;
   align-items: center;
@@ -58,7 +72,14 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--primary-blue);
+  cursor: pointer;
+  position: relative;
+  z-index: 20;
 }
+
+/* ============================= */
+/* BODY */
+/* ============================= */
 
 .laporan-judul {
   margin: 0 0 12px 0;
@@ -98,17 +119,31 @@
   width: fit-content;
 }
 
+/* ============================= */
+/* FOOTER (INI YANG PENTING) */
+/* ============================= */
 
 .laporan-card-footer {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between; /* ← FIX utama */
+  gap: 10px;
+  margin-top: 10px;
 }
+
+/* tombol jadi sejajar */
+.laporan-card-footer button {
+  flex: 1;
+}
+
+/* ============================= */
+/* BUTTON */
+/* ============================= */
 
 .detail-btn {
   background: var(--primary-blue-dark);
   color: white;
   border: none;
-  padding: 8px 18px;
+  padding: 8px 12px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;

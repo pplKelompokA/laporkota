@@ -74,9 +74,11 @@ module.exports.userSocketMap = userSocketMap;
 // ── Routes ─────────────────────────────────────────────────
 const laporanRoutes = require("./routes/laporan");
 const notificationRoutes = require('./routes/notifikasi');
+const komentarRoutes = require("./routes/komentar");
 
 app.use("/api/laporan", laporanRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use("/api/komentar", komentarRoutes);
 
 // ── Serve Static Files ─────────────────────────────────────
 app.use(express.static(path.join(__dirname, "client/build")));

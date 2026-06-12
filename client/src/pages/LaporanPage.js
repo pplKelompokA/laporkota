@@ -1,5 +1,4 @@
 import React, { useState, useEffect, } from 'react';
-import { Link } from 'react-router-dom';
 import LaporanCard from '../components/LaporanCard';
 import FilterDropdown from '../components/FilterDropdown';
 import LocationBanner from '../components/LocationBanner';
@@ -286,17 +285,13 @@ useEffect(() => {
                   ? haversineDistance(coords.lat, coords.lon, parseFloat(laporan.latitude), parseFloat(laporan.longitude))
                   : null;
                 return (
-                  /* BUNGKUS DENGAN LINK DI SINI */
-                  <Link 
-                    to={`/laporan/${laporan.id_laporan}`} 
-                    key={laporan.id_laporan} 
-                    style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-                  >
-                    <LaporanCard
-                      laporan={laporan}
-                      distance={distance}
-                    />
-                  </Link>
+                  
+                 <div key={laporan.id_laporan}>
+  <LaporanCard
+    laporan={laporan}
+    distance={distance}
+  />
+</div>
                 );
               })
             ) : (
