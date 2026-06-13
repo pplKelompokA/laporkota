@@ -85,18 +85,13 @@ io.on('connection', (socket) => {
 module.exports.io = io;
 module.exports.userSocketMap = userSocketMap;
 
-<<<<<<< HEAD
 // ── Routes ─────────────────────────────────────────────────
-const laporanRoutes = require("./routes/laporan");
-const notificationRoutes = require('./routes/notifikasi');
 const komentarRoutes = require("./routes/komentar");
 
-=======
 // ── Routes Integration (Gabungan Lokal + Main) ───────────────
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes); // Rute manajemen user milikmu
 app.use('/api/login-logs', loginLogRoutes);
->>>>>>> df9ffc7bef48a9b4628e8f0f63e89f3ab49069d8
 app.use("/api/laporan", laporanRoutes);
 app.use("/api/reports", laporanRoutes); // Duplikasi fallback dari branch main
 app.use('/api/notifications', notificationRoutes);

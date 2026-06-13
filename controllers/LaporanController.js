@@ -20,7 +20,8 @@ const upload = multer({ storage }).single("foto");
 
 const getAllLaporan = async (req, res) => {
     try {
-        const data = await Laporan.findAll();
+        const currentUserId = req.user?.id_user || req.user?.id || null;
+        const data = await Laporan.findAll(null, currentUserId);
         res.json(data);
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -43,7 +44,7 @@ const createLaporan = (req, res) => {
         
         try {
             const { id_kategori, judul_laporan, lokasi_alamat, latitude, longitude } = req.body;
-            const id_user = req.user?.id;
+            const id_user = req.user?.id_user || req.user?.id;
 
             if (!id_user) return res.status(401).json({ success: false, message: "Akses ditolak. Silakan login." });
             

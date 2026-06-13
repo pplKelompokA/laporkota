@@ -1,9 +1,5 @@
-<<<<<<< HEAD
-import React, { useState, useEffect, } from 'react';
-=======
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
->>>>>>> df9ffc7bef48a9b4628e8f0f63e89f3ab49069d8
 import LaporanCard from '../components/LaporanCard';
 import { Search, Map as MapIcon, List as ListIcon } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
@@ -52,7 +48,9 @@ const LaporanPage = () => {
   useEffect(() => {
     const fetchLaporan = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/laporan');
+        const res = await fetch('/api/laporan', {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        });
         if (!res.ok) throw new Error('Gagal mengambil data');
         const json = await res.json();
         const dataList = json.data || json;
@@ -64,6 +62,8 @@ const LaporanPage = () => {
       }
     };
     fetchLaporan();
+    const refreshTimer = window.setInterval(fetchLaporan, 30000);
+    return () => window.clearInterval(refreshTimer);
   }, []);
 
   const filteredLaporan = useMemo(() => {
@@ -261,32 +261,6 @@ const LaporanPage = () => {
         </div>
       </div>
 
-<<<<<<< HEAD
-          {/* Laporan List */}
-          <div className="laporan-list">
-            {sortedLaporan.length > 0 ? (
-              sortedLaporan.map((laporan) => {
-                const distance = (coords && laporan.latitude != null && laporan.longitude != null)
-                  ? haversineDistance(coords.lat, coords.lon, parseFloat(laporan.latitude), parseFloat(laporan.longitude))
-                  : null;
-                return (
-                  
-                 <div key={laporan.id_laporan}>
-  <LaporanCard
-    laporan={laporan}
-    distance={distance}
-  />
-</div>
-                );
-              })
-            ) : (
-              <div className="empty-state">
-                <p>Tidak ada laporan yang sesuai dengan pencarian.</p>
-              </div>
-            )}
-          </div>
-        </>
-=======
       {viewMode === 'list' ? (
         <div className="laporan-list-v2">
           {loading ? (
@@ -340,7 +314,6 @@ const LaporanPage = () => {
             ))}
           </MapContainer>
         </div>
->>>>>>> df9ffc7bef48a9b4628e8f0f63e89f3ab49069d8
       )}
     </div>
   );

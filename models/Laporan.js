@@ -1,15 +1,18 @@
 const db = require("../database/database");
 
 const Laporan = {
-    findAll: async (filter = null) => {
+    findAll: async (filter = null, currentUserId = null) => {
         let query = `
-            SELECT l.*, l.tanggal_laporan AS tanggal, k.nama_kategori AS kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp, l.status_laporan AS status, f.file_path AS foto
+            SELECT l.*, l.tanggal_laporan AS tanggal, k.nama_kategori AS kategori, u.nama AS nama_pelapor, u.no_hp AS no_whatsapp, l.status_laporan AS status, f.file_path AS foto,
+                   (SELECT COUNT(*) FROM dukungan_laporan d WHERE d.id_laporan = l.id_laporan) AS jumlah_dukungan,
+                   EXISTS(SELECT 1 FROM dukungan_laporan d WHERE d.id_laporan = l.id_laporan AND d.id_user = ?) AS didukung_oleh_saya,
+                   EXISTS(SELECT 1 FROM bookmark_laporan b WHERE b.id_laporan = l.id_laporan AND b.id_user = ?) AS disimpan_oleh_saya
             FROM laporan l
             LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
             LEFT JOIN users u ON l.id_user = u.id_user
             LEFT JOIN foto_laporan f ON l.id_laporan = f.id_laporan AND f.jenis_foto = 'laporan'
         `;
-        let params = [];
+        let params = [currentUserId, currentUserId];
 
         if (filter && filter.where) {
             const conditions = [];

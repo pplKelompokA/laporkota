@@ -1,25 +1,3 @@
-<<<<<<< HEAD
-const jwt = require("jsonwebtoken");
-// Dummy Middleware untuk Bypass Login sementara
-const verifyToken = (req, res, next) => {
-  const token = req.headers.authorization?.split(" ")[1];
-
-  if (!token) return res.status(401).json({ message: "Token tidak ada" });
-
-  try {
-    const decoded = jwt.verify(token, "secret"); // sesuaikan
-    req.user = decoded;
-    next();
-  } catch (err) {
-    res.status(403).json({ message: "Token tidak valid" });
-  }
-  // Kita pura-pura menganggap user yang sedang login adalah admin (agar lonceng notif jalan)
-  req.user = { 
-    id_user: 'USR-001', 
-    role: 'admin' 
-  };
-  next();
-=======
 // middleware/auth.js
 // Middleware autentikasi JWT + otorisasi berbasis role (RBAC)
 // Dipakai oleh semua route yang butuh login: admin, petugas, warga
@@ -55,7 +33,19 @@ const verifyToken = (req, res, next) => {
   } catch (err) {
     return res.status(401).json({ success: false, message: 'Sesi tidak valid atau kadaluwarsa.' });
   }
->>>>>>> df9ffc7bef48a9b4628e8f0f63e89f3ab49069d8
+};
+
+const optionalAuth = (req, res, next) => {
+  const token = req.headers['authorization']?.split(' ')[1];
+  if (!token) return next();
+
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET || 'secret');
+    req.token = token;
+  } catch (err) {
+    req.user = null;
+  }
+  next();
 };
 
 const authorizeRoles = (...roles) => {
@@ -80,4 +70,4 @@ const authorizeRoles = (...roles) => {
   };
 };
 
-module.exports = { verifyToken, authorizeRoles, blacklistToken };
+module.exports = { verifyToken, optionalAuth, authorizeRoles, blacklistToken };

@@ -27,16 +27,9 @@
     "moment": "^2.30.1",
     "multer": "^2.1.1",
     "mysql2": "^3.22.3",
-<<<<<<< HEAD
-    "react-toastify": "^11.1.0",
-    "socket.io": "^4.8.3",
-    "socket.io-client": "^4.8.3",
-    "uuid": "^8.3.2"
-=======
     "pdfkit": "^0.13.0",
     "pdfkit-table": "^0.2.11",
     "socket.io": "^4.8.3"
->>>>>>> df9ffc7bef48a9b4628e8f0f63e89f3ab49069d8
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

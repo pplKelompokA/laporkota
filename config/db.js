@@ -41,6 +41,7 @@ async function initializeDatabase() {
         if (needsReset) {
             await connection.query("SET FOREIGN_KEY_CHECKS = 0");
             const tablesToDrop = [
+                "laporan_komentar", "bookmark_laporan", "dukungan_laporan",
                 "penugasan", "foto_laporan", "komentar", "notifikasi", "notifications",
                 "verifikasi_laporan", "dukungan_laporan", "status_history", "export_log",
                 "laporan", "kategori", "users", "roles"
@@ -281,6 +282,52 @@ async function initializeDatabase() {
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                 FOREIGN KEY (id_laporan) REFERENCES laporan(id_laporan) ON DELETE CASCADE,
                 FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE SET NULL
+            )
+        `);
+
+        const [komentarColumns] = await connection.query("SHOW COLUMNS FROM komentar");
+        const komentarColumnNames = new Set(komentarColumns.map((column) => column.Field));
+        if (!komentarColumnNames.has("parent_id")) {
+            await connection.query("ALTER TABLE komentar ADD COLUMN parent_id VARCHAR(50) NULL AFTER id_user");
+            await connection.query(
+                "ALTER TABLE komentar ADD CONSTRAINT fk_komentar_parent FOREIGN KEY (parent_id) REFERENCES komentar(id_komentar) ON DELETE CASCADE"
+            );
+        }
+
+        await connection.query(`
+            CREATE TABLE IF NOT EXISTS dukungan_laporan (
+                id_laporan VARCHAR(50) NOT NULL,
+                id_user VARCHAR(50) NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (id_laporan, id_user),
+                FOREIGN KEY (id_laporan) REFERENCES laporan(id_laporan) ON DELETE CASCADE,
+                FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
+            )
+        `);
+
+        await connection.query(`
+            CREATE TABLE IF NOT EXISTS bookmark_laporan (
+                id_laporan VARCHAR(50) NOT NULL,
+                id_user VARCHAR(50) NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (id_laporan, id_user),
+                FOREIGN KEY (id_laporan) REFERENCES laporan(id_laporan) ON DELETE CASCADE,
+                FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
+            )
+        `);
+
+        await connection.query(`
+            CREATE TABLE IF NOT EXISTS laporan_komentar (
+                id_laporan_komentar VARCHAR(50) PRIMARY KEY,
+                id_komentar VARCHAR(50) NOT NULL,
+                id_user VARCHAR(50) NOT NULL,
+                alasan VARCHAR(100) NOT NULL,
+                detail VARCHAR(255) NULL,
+                status VARCHAR(20) DEFAULT 'menunggu',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY uniq_laporan_komentar_user (id_komentar, id_user),
+                FOREIGN KEY (id_komentar) REFERENCES komentar(id_komentar) ON DELETE CASCADE,
+                FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
             )
         `);
 

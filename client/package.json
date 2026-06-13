@@ -8,13 +8,6 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^13.5.0",
-<<<<<<< HEAD
-    "axios": "^1.16.0",
-    "lucide-react": "^1.8.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^6.22.3",
-=======
     "axios": "^1.6.5",
     "chart.js": "^4.5.1",
     "date-fns": "^3.0.0",
@@ -27,7 +20,6 @@
     "react-dom": "^19.2.5",
     "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.2.0",
->>>>>>> df9ffc7bef48a9b4628e8f0f63e89f3ab49069d8
     "react-scripts": "5.0.1",
     "react-toastify": "^11.1.0",
     "socket.io-client": "^4.8.3",
