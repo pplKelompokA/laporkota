@@ -403,7 +403,17 @@ const DetailLaporan = () => {
             </div>
 
             <div className="instansi-modal-kategori-tag">
-              <Tag size={12} /> Menangani kategori: <strong>{laporan.kategori}</strong>
+              <Tag size={12} />
+              <span style={{ color: '#475569', fontWeight: 600, marginRight: '4px' }}>Menangani kategori:</span>
+              {instansi.kategoris
+                ? instansi.kategoris.map((k, i) => (
+                    <span key={i} style={{ fontWeight: 700 }}>
+                      {i > 0 && <span style={{ color: '#94a3b8', fontWeight: 400, margin: '0 4px' }}>·</span>}
+                      {k}
+                    </span>
+                  ))
+                : <span style={{ fontWeight: 700 }}>{laporan.kategori}</span>
+              }
             </div>
 
             <p className="instansi-modal-deskripsi">{instansi.deskripsi}</p>

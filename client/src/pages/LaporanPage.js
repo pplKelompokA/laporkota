@@ -192,13 +192,13 @@ const LaporanPage = () => {
             style={{ padding: '8px 12px', borderRadius: '20px', border: '1px solid #e2e8f0', outline: 'none', cursor: 'pointer', backgroundColor: 'white', color: '#334155', fontSize: '14px', fontWeight: '500' }}
           >
             <option value="Semua Kategori">Semua Kategori</option>
-            <option value="KAT-01">Infrastruktur</option>
-            <option value="KAT-02">Penerangan</option>
-            <option value="KAT-03">Kebersihan</option>
-            <option value="KAT-04">Drainase</option>
-            <option value="KAT-05">Fasilitas Umum</option>
-            <option value="Jalan Rusak">Jalan Rusak</option>
-            <option value="Lampu Jalan">Lampu Jalan</option>
+            <option value="Bencana">Bencana</option>
+            <option value="Drainase">Drainase</option>
+            <option value="Fasilitas Umum">Fasilitas Umum</option>
+            <option value="Infrastruktur">Infrastruktur</option>
+            <option value="Keamanan">Keamanan</option>
+            <option value="Kebersihan">Kebersihan</option>
+            <option value="Penerangan">Penerangan</option>
           </select>
 
           {/* Sort select + indikator lokasi */}
