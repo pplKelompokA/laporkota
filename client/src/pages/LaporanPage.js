@@ -1,282 +1,267 @@
+<<<<<<< HEAD
 import React, { useState, useEffect, } from 'react';
+=======
+import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+>>>>>>> df9ffc7bef48a9b4628e8f0f63e89f3ab49069d8
 import LaporanCard from '../components/LaporanCard';
-import FilterDropdown from '../components/FilterDropdown';
-import LocationBanner from '../components/LocationBanner';
-import useUserLocation from '../hooks/useUserLocation';
-import { haversineDistance } from '../utils/geo';
-import { Search, SlidersHorizontal, Calendar, Clock, Navigation, XCircle } from 'lucide-react';
+import { Search, Map as MapIcon, List as ListIcon } from 'lucide-react';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import './LaporanPage.css';
 
-const STATUS_OPTIONS = [
-  { value: 'semua', label: 'Semua Status' },
-  { value: 'menunggu', label: 'Menunggu' },
-  { value: 'diproses', label: 'Diproses' },
-  { value: 'selesai', label: 'Selesai' },
-  { value: 'ditolak', label: 'Ditolak' },
-];
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 
-const TANGGAL_OPTIONS = [
-  { value: 'semua', label: 'Semua Tanggal' },
-  { value: 'recent', label: 'Hari Ini' },
-  { value: 'last7', label: '7 Hari Terakhir' },
-  { value: 'custom', label: 'Pilih Tanggal' },
-];
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
+
+// Hitung jarak antara dua koordinat (km) — Haversine formula
+const haversineKm = (lat1, lon1, lat2, lon2) => {
+  const R = 6371;
+  const toRad = (v) => (v * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
 
 const LaporanPage = () => {
-  const [laporanList, setLaporanList]     = useState([]);
-  const [loading, setLoading]             = useState(true);
-  const [error, setError]                 = useState(null);
-  const [keyword, setKeyword]             = useState('');
-  const [filterStatus, setFilterStatus]   = useState('semua');
-  const [filterKategori, setFilterKategori] = useState('semua');
-  const [filterTanggal, setFilterTanggal] = useState('semua');
-  const [customDate, setCustomDate]       = useState('');
+  const navigate = useNavigate();
+  const [laporanList, setLaporanList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [keyword, setKeyword] = useState('');
+  const [filterStatus, setFilterStatus] = useState('Semua Status');
+  const [filterKategori, setFilterKategori] = useState('Semua Kategori');
+  const [viewMode, setViewMode] = useState('list'); // 'list' or 'map'
+  const [sortOrder, setSortOrder] = useState('terbaru');
 
-  // Sort state
-  const [sortBy, setSortBy]               = useState('tanggal'); // 'tanggal' | 'jarak'
-  const [showBanner, setShowBanner]       = useState(false);
+  // Lokasi pengguna untuk sort terdekat
+  const [userLocation, setUserLocation] = useState(null);       // { lat, lng }
+  const [locationStatus, setLocationStatus] = useState('idle'); // 'idle' | 'loading' | 'granted' | 'denied'
 
-  // Location hook
-  const { status: locationStatus, coords, requestLocation } = useUserLocation();
-
-  // Auto-hide banner setelah lokasi granted
   useEffect(() => {
-    if (locationStatus === 'granted') setShowBanner(false);
-  }, [locationStatus]);
-
-useEffect(() => {
-    let isMounted = true; // Mencegah memory leak saat pindah halaman
-
-    const fetchLaporan = async (isInitial = true) => {
+    const fetchLaporan = async () => {
       try {
-        // Hanya tampilkan tulisan "Memuat..." saat pertama kali buka halaman
-        if (isInitial) setLoading(true); 
-        
-        // Pastikan URL-nya mengarah ke port backend (5000)
         const res = await fetch('http://localhost:5000/api/laporan');
         if (!res.ok) throw new Error('Gagal mengambil data');
-        
-        const data = await res.json();
-        if (isMounted) setLaporanList(data);
+        const json = await res.json();
+        const dataList = json.data || json;
+        setLaporanList(Array.isArray(dataList) ? dataList : []);
       } catch (err) {
-        if (isMounted) setError(err.message);
+        setError(err.message);
       } finally {
-        if (isMounted) setLoading(false);
+        setLoading(false);
       }
     };
-
-    // 1. Eksekusi pertama kali secara normal
-    fetchLaporan(true);
-
-    // 2. Buat interval untuk mengecek data baru setiap 5 detik (Realtime)
-    const intervalId = setInterval(() => {
-      fetchLaporan(false); // isInitial = false agar layar tidak kedap-kedip loading
-    }, 5000);
-
-    // 3. Matikan interval jika user pindah ke halaman lain
-    return () => {
-      isMounted = false;
-      clearInterval(intervalId);
-    };
+    fetchLaporan();
   }, []);
 
-  const kategoriOptions = ['semua', ...new Set(laporanList.map((l) => l.nama_kategori))];
+  const filteredLaporan = useMemo(() => {
+    const result = laporanList.filter((laporan) => {
+      const titleMatch = laporan.judul_laporan ? laporan.judul_laporan.toLowerCase().includes(keyword.toLowerCase()) : false;
+      const descMatch = laporan.deskripsi ? laporan.deskripsi.toLowerCase().includes(keyword.toLowerCase()) : false;
+      const matchKeyword = keyword === '' || titleMatch || descMatch;
 
-  const handleReset = () => {
+      const statusVal = laporan.status_laporan || laporan.status || '';
+      const matchStatus = filterStatus === 'Semua Status' || statusVal.toLowerCase() === filterStatus.toLowerCase();
+
+      const katVal = laporan.kategori || laporan.id_kategori || '';
+      const matchKategori = filterKategori === 'Semua Kategori' || katVal === filterKategori || (laporan.Kategori && laporan.Kategori.nama_kategori === filterKategori);
+
+      return matchKeyword && matchStatus && matchKategori;
+    });
+
+    result.sort((a, b) => {
+      const dateA = new Date(a.created_at || a.tanggal_laporan || 0);
+      const dateB = new Date(b.created_at || b.tanggal_laporan || 0);
+      const judulA = (a.judul_laporan || a.deskripsi || '').toLowerCase();
+      const judulB = (b.judul_laporan || b.deskripsi || '').toLowerCase();
+      if (sortOrder === 'terbaru') return dateB - dateA;
+      if (sortOrder === 'terlama') return dateA - dateB;
+      if (sortOrder === 'az')      return judulA.localeCompare(judulB);
+      if (sortOrder === 'za')      return judulB.localeCompare(judulA);
+      if (sortOrder === 'terdekat' && userLocation) {
+        const hasCoordA = a.latitude && a.longitude;
+        const hasCoordB = b.latitude && b.longitude;
+        if (!hasCoordA && !hasCoordB) return 0;
+        if (!hasCoordA) return 1;  // laporan tanpa koordinat ke bawah
+        if (!hasCoordB) return -1;
+        const distA = haversineKm(userLocation.lat, userLocation.lng, parseFloat(a.latitude), parseFloat(a.longitude));
+        const distB = haversineKm(userLocation.lat, userLocation.lng, parseFloat(b.latitude), parseFloat(b.longitude));
+        return distA - distB;
+      }
+      return 0;
+    });
+
+    return result;
+  }, [laporanList, keyword, filterStatus, filterKategori, sortOrder, userLocation]);
+
+  const hasActiveFilter = keyword !== '' || filterStatus !== 'Semua Status' || filterKategori !== 'Semua Kategori' || sortOrder !== 'terbaru';
+
+  const handleResetAll = () => {
     setKeyword('');
-    setFilterStatus('semua');
-    setFilterKategori('semua');
-    setFilterTanggal('semua');
-    setCustomDate('');
-
-    setSortBy('tanggal');
-    setShowBanner(false);
+    setFilterStatus('Semua Status');
+    setFilterKategori('Semua Kategori');
+    setSortOrder('terbaru');
   };
 
-  // Handle klik tombol sort jarak
-  const handleSortJarak = () => {
-    setSortBy('jarak');
-    if (locationStatus !== 'granted') {
-      setShowBanner(true);
+  // Request geolocation saat user pilih sort 'terdekat'
+  const handleSortChange = (e) => {
+    const val = e.target.value;
+    setSortOrder(val);
+    if (val === 'terdekat') {
+      if (!navigator.geolocation) {
+        setLocationStatus('denied');
+        return;
+      }
+      setLocationStatus('loading');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+          setLocationStatus('granted');
+        },
+        () => {
+          setLocationStatus('denied');
+          setSortOrder('terbaru'); // fallback ke terbaru kalau ditolak
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
     }
   };
 
-  // Handle klik tombol sort tanggal
-  const handleSortTanggal = () => {
-    setSortBy('tanggal');
-    setShowBanner(false);
-  };
-
-  const isFiltered =
-    keyword !== '' ||
-    filterStatus !== 'semua' ||
-    filterKategori !== 'semua' ||
-    filterTanggal !== 'semua';
-
-  // ── Filter ────────────────────────────────────────────
-  const filteredLaporan = laporanList.filter((laporan) => {
-    const matchKeyword =
-      keyword === '' ||
-      laporan.judul_laporan.toLowerCase().includes(keyword.toLowerCase()) ||
-      laporan.lokasi_alamat.toLowerCase().includes(keyword.toLowerCase());
-
-    const matchStatus =
-      filterStatus === 'semua' || laporan.status_laporan === filterStatus;
-
-    const matchKategori =
-      filterKategori === 'semua' || laporan.nama_kategori === filterKategori;
-
-    const tgl = new Date(laporan.tanggal_laporan);
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const last7Days = new Date(startOfToday);
-    last7Days.setDate(last7Days.getDate() - 6);
-
-    let matchTanggal = true;
-    if (filterTanggal === 'recent') {
-      matchTanggal = tgl >= startOfToday;
-    } else if (filterTanggal === 'last7') {
-      matchTanggal = tgl >= last7Days;
-    } else if (filterTanggal === 'custom' && customDate) {
-      const picked = new Date(customDate);
-      matchTanggal =
-        tgl.getFullYear() === picked.getFullYear() &&
-        tgl.getMonth() === picked.getMonth() &&
-        tgl.getDate() === picked.getDate();
-    }
-
-    return matchKeyword && matchStatus && matchKategori && matchTanggal;
-  });
-
-  // ── Sort ──────────────────────────────────────────────
-  const sortedLaporan = [...filteredLaporan].sort((a, b) => {
-    if (sortBy === 'jarak' && coords) {
-      const distA = (a.latitude != null && a.longitude != null)
-        ? haversineDistance(coords.lat, coords.lon, parseFloat(a.latitude), parseFloat(a.longitude))
-        : Infinity;
-      const distB = (b.latitude != null && b.longitude != null)
-        ? haversineDistance(coords.lat, coords.lon, parseFloat(b.latitude), parseFloat(b.longitude))
-        : Infinity;
-      return distA - distB;
-    }
-    // Default: sort by tanggal DESC
-    return new Date(b.tanggal_laporan) - new Date(a.tanggal_laporan);
-  });
+  const mapCenter = [-6.200000, 106.816666]; // Default Jakarta
 
   return (
-    <div className="laporan-page">
-      <div className="laporan-page-header">
-        <h1 className="page-title">Daftar Laporan</h1>
-        <span className="laporan-count">{sortedLaporan.length} laporan ditemukan</span>
+    <div className="laporan-container-v2">
+      <div className="laporan-header-v2" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <div className="title-section">
+          <h1 className="page-title-main">Daftar Laporan</h1>
+          <span className="report-count-text">{filteredLaporan.length} laporan ditemukan</span>
+        </div>
+        <div className="view-toggle" style={{ display: 'flex' }}>
+          <button 
+            style={{ padding: '8px 16px', background: viewMode === 'list' ? '#3b82f6' : '#f8fafc', color: viewMode === 'list' ? 'white' : '#64748b', border: '1px solid #e2e8f0', borderRadius: '8px 0 0 8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+            onClick={() => setViewMode('list')}
+          >
+            <ListIcon size={16} /> List
+          </button>
+          <button 
+            style={{ padding: '8px 16px', background: viewMode === 'map' ? '#3b82f6' : '#f8fafc', color: viewMode === 'map' ? 'white' : '#64748b', border: '1px solid #e2e8f0', borderLeft: 'none', borderRadius: '0 8px 8px 0', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+            onClick={() => setViewMode('map')}
+          >
+            <MapIcon size={16} /> Peta
+          </button>
+        </div>
       </div>
 
-      {loading && <div className="empty-state"><p>Memuat data laporan...</p></div>}
-      {error   && <div className="empty-state"><p>⚠️ {error}</p></div>}
+      <div className="filter-card-v2">
+        <div className="search-bar-v2">
+          <Search size={18} className="search-icon-v2" />
+          <input 
+            type="text" 
+            placeholder="Cari berdasarkan judul atau deskripsi..." 
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+        </div>
+        
+        <div className="filter-buttons-v2" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <select 
+            className="filter-select"
+            value={filterStatus} 
+            onChange={(e) => setFilterStatus(e.target.value)}
+            style={{ padding: '8px 12px', borderRadius: '20px', border: '1px solid #e2e8f0', outline: 'none', cursor: 'pointer', backgroundColor: 'white', color: '#334155', fontSize: '14px', fontWeight: '500' }}
+          >
+            <option value="Semua Status">Semua Status</option>
+            <option value="menunggu">Menunggu</option>
+            <option value="diproses">Diproses</option>
+            <option value="selesai">Selesai</option>
+            <option value="ditolak">Ditolak</option>
+          </select>
 
-      {!loading && !error && (
-        <>
-          {/* Filter Bar */}
-          <div className="filter-bar">
-            <div className="filter-search">
-              <Search size={16} className="filter-search-icon" />
-              <input
-                type="text"
-                placeholder="Cari berdasarkan judul atau lokasi..."
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                className="filter-input"
-              />
-            </div>
+          <select 
+            className="filter-select"
+            value={filterKategori} 
+            onChange={(e) => setFilterKategori(e.target.value)}
+            style={{ padding: '8px 12px', borderRadius: '20px', border: '1px solid #e2e8f0', outline: 'none', cursor: 'pointer', backgroundColor: 'white', color: '#334155', fontSize: '14px', fontWeight: '500' }}
+          >
+            <option value="Semua Kategori">Semua Kategori</option>
+            <option value="KAT-01">Infrastruktur</option>
+            <option value="KAT-02">Penerangan</option>
+            <option value="KAT-03">Kebersihan</option>
+            <option value="KAT-04">Drainase</option>
+            <option value="KAT-05">Fasilitas Umum</option>
+            <option value="Jalan Rusak">Jalan Rusak</option>
+            <option value="Lampu Jalan">Lampu Jalan</option>
+          </select>
 
-            <div className="filter-dropdowns">
-              <FilterDropdown
-                value={filterStatus}
-                onChange={setFilterStatus}
-                options={STATUS_OPTIONS}
-                icon={SlidersHorizontal}
-              />
-
-              <FilterDropdown
-                value={filterKategori}
-                onChange={setFilterKategori}
-                options={kategoriOptions.map((k) => ({ value: k, label: k === 'semua' ? 'Semua Kategori' : k }))}
-              />
-
-              <FilterDropdown
-                value={filterTanggal}
-                onChange={(val) => { setFilterTanggal(val); setCustomDate(''); }}
-                options={TANGGAL_OPTIONS}
-                icon={Calendar}
-              />
-
-              {filterTanggal === 'custom' && (
-                <div className="filter-group">
-                  <input
-                    type="date"
-                    value={customDate}
-                    onChange={(e) => setCustomDate(e.target.value)}
-                    className="filter-date-input"
-                  />
-                </div>
-              )}
-
-              {isFiltered && (
-                <button className="reset-btn" onClick={handleReset}>
-                  ✕ Reset Filter
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Sort Bar */}
-          <div className="sort-bar" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span className="sort-label">Urutkan:</span>
-            <button
-              className={`sort-btn${sortBy === 'tanggal' ? ' active' : ''}`}
-              onClick={handleSortTanggal}
+          {/* Sort select + indikator lokasi */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <select
+              id="laporan-sort-select"
+              value={sortOrder}
+              onChange={handleSortChange}
+              style={{ padding: '8px 12px', borderRadius: '20px', border: '1px solid #e2e8f0', outline: 'none', cursor: 'pointer', backgroundColor: 'white', color: '#334155', fontSize: '14px', fontWeight: '500' }}
             >
-              <Clock size={13} />
-              Terbaru
-            </button>
-            <button
-              className={`sort-btn${sortBy === 'jarak' ? ' active' : ''}`}
-              onClick={handleSortJarak}
-            >
-              <Navigation size={13} />
-              Terdekat
-            </button>
-
-            {/* Tanda untuk membatalkan pelacakan jarak */}
-            {sortBy === 'jarak' && (
-              <button 
-                onClick={() => {
-                  handleSortTanggal(); // Kembalikan ke sort terbaru
-                  if (isFiltered) handleReset(); // Sekalian reset filter jika ada
-                }}
-                style={{ 
-                  background: '#ffebee', color: '#e74c3c', border: '1px solid #ffcdd2', 
-                  borderRadius: '20px', padding: '6px 12px', fontSize: '12px', 
-                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', 
-                  fontWeight: '600', marginLeft: 'auto' 
-                }}
-              >
-                <XCircle size={14} /> Matikan Lokasi & Filter
-              </button>
+              <option value="terbaru">⬇ Terbaru</option>
+              <option value="terlama">⬆ Terlama</option>
+              <option value="az">A – Z</option>
+              <option value="za">Z – A</option>
+              <option value="terdekat">📍 Terdekat</option>
+            </select>
+            {/* Indikator status lokasi */}
+            {locationStatus === 'loading' && (
+              <span style={{ fontSize: '12px', color: '#64748b', whiteSpace: 'nowrap' }}>📡 Mendapatkan lokasi...</span>
+            )}
+            {locationStatus === 'granted' && sortOrder === 'terdekat' && (
+              <span style={{ fontSize: '12px', color: '#16a34a', whiteSpace: 'nowrap' }}>✅ Lokasi aktif</span>
+            )}
+            {locationStatus === 'denied' && (
+              <span style={{ fontSize: '12px', color: '#dc2626', whiteSpace: 'nowrap' }}>⚠️ Izin lokasi ditolak</span>
             )}
           </div>
 
-          {/* Location Banner */}
-          {showBanner && (locationStatus === 'idle' || locationStatus === 'requesting' || locationStatus === 'denied' || locationStatus === 'unavailable') && (
-            <LocationBanner
-              status={locationStatus}
-              onAllow={requestLocation}
-              onDismiss={() => {
-                setShowBanner(false);
-                setSortBy('tanggal');
+          {/* Tombol Reset semua filter */}
+          {hasActiveFilter && (
+            <button
+              id="laporan-reset-all"
+              onClick={handleResetAll}
+              style={{
+                padding: '8px 16px',
+                borderRadius: '20px',
+                border: '1px solid #fecaca',
+                background: '#fff1f1',
+                color: '#dc2626',
+                fontSize: '13px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                fontFamily: 'inherit',
+                transition: 'all 0.18s',
+                whiteSpace: 'nowrap',
               }}
-            />
+              onMouseEnter={e => { e.currentTarget.style.background = '#fee2e2'; e.currentTarget.style.borderColor = '#ef4444'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = '#fff1f1'; e.currentTarget.style.borderColor = '#fecaca'; }}
+            >
+              ✕ Reset Filter
+            </button>
           )}
+        </div>
+      </div>
 
+<<<<<<< HEAD
           {/* Laporan List */}
           <div className="laporan-list">
             {sortedLaporan.length > 0 ? (
@@ -301,6 +286,61 @@ useEffect(() => {
             )}
           </div>
         </>
+=======
+      {viewMode === 'list' ? (
+        <div className="laporan-list-v2">
+          {loading ? (
+            <p>Memuat laporan...</p>
+          ) : error ? (
+            <p>Error: {error}</p>
+          ) : filteredLaporan.length > 0 ? (
+            filteredLaporan.map((laporan) => {
+              const distanceKm = sortOrder === 'terdekat' && userLocation && laporan.latitude && laporan.longitude
+                ? haversineKm(userLocation.lat, userLocation.lng, parseFloat(laporan.latitude), parseFloat(laporan.longitude))
+                : null;
+              return (
+                <LaporanCard
+                  key={laporan.id_laporan}
+                  laporan={laporan}
+                  distanceKm={distanceKm}
+                />
+              );
+            })
+          ) : (
+            <p className="no-data">Tidak ada laporan ditemukan.</p>
+          )}
+        </div>
+      ) : (
+        <div className="laporan-map-v2" style={{ height: '600px', width: '100%', borderRadius: '12px', overflow: 'hidden', marginTop: '20px', border: '1px solid #e2e8f0' }}>
+          <MapContainer center={mapCenter} zoom={11} style={{ height: '100%', width: '100%' }}>
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; OpenStreetMap contributors'
+            />
+            {filteredLaporan.map(laporan => (
+              laporan.latitude && laporan.longitude && (
+                <Marker 
+                  key={laporan.id_laporan} 
+                  position={[parseFloat(laporan.latitude), parseFloat(laporan.longitude)]}
+                >
+                  <Popup>
+                    <div style={{ padding: '5px' }}>
+                      <h4 style={{ margin: '0 0 5px 0', fontSize: '14px' }}>{laporan.judul_laporan || laporan.deskripsi?.substring(0,20)}</h4>
+                      <p style={{ margin: '0 0 5px 0', fontSize: '12px', color: '#64748b' }}>Status: {laporan.status_laporan || laporan.status}</p>
+                      <button 
+                        onClick={() => navigate(`/laporan/${laporan.id_laporan}`)}
+                        style={{ background: '#3b82f6', color: 'white', border: 'none', padding: '5px 10px', borderRadius: '4px', cursor: 'pointer', width: '100%' }}
+                      >
+                        Lihat Detail
+                      </button>
+                    </div>
+                  </Popup>
+                </Marker>
+              )
+            ))}
+          </MapContainer>
+        </div>
+>>>>>>> df9ffc7bef48a9b4628e8f0f63e89f3ab49069d8
       )}
     </div>
   );

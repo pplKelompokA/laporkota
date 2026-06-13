@@ -2,37 +2,53 @@ const Notification = require('../models/Notification');
 
 const getNotifications = async (req, res) => {
   try {
-    // Membaca id_user dari dummy auth middleware di bawah
-    const id_user = req.user ? req.user.id_user : 'USR-001'; 
+    const id_user = req.user.id_user; // Diambil dari middleware verifyToken
     const notifications = await Notification.getByUser(id_user);
     const unreadCount = await Notification.getUnreadCount(id_user);
-    
-    res.json({ success: true, data: notifications, unreadCount });
+
+    res.json({
+      success: true,
+      data: notifications,
+      unreadCount: unreadCount
+    });
   } catch (error) {
-    console.error("Error getNotifications:", error.message);
-    res.status(500).json({ success: false, message: "Gagal mengambil notifikasi" });
+    console.error('Error in getNotifications:', error);
+    res.status(500).json({ success: false, message: 'Internal Server Error' });
   }
 };
 
 const markAsRead = async (req, res) => {
   try {
     const { id_notifikasi } = req.params;
-    const id_user = req.user ? req.user.id_user : 'USR-001';
-    await Notification.markAsRead(id_notifikasi, id_user);
-    res.json({ success: true, message: 'Notifikasi dibaca' });
+    const id_user = req.user.id_user;
+    
+    const success = await Notification.markAsRead(id_notifikasi, id_user);
+    
+    if (success) {
+      res.json({ success: true, message: 'Notification marked as read' });
+    } else {
+      res.status(404).json({ success: false, message: 'Notification not found or unauthorized' });
+    }
   } catch (error) {
-    res.status(500).json({ success: false, message: "Gagal update notifikasi" });
+    console.error('Error in markAsRead:', error);
+    res.status(500).json({ success: false, message: 'Internal Server Error' });
   }
 };
 
 const markAllAsRead = async (req, res) => {
   try {
-    const id_user = req.user ? req.user.id_user : 'USR-001';
+    const id_user = req.user.id_user;
     await Notification.markAllAsRead(id_user);
-    res.json({ success: true, message: 'Semua notifikasi dibaca' });
+    
+    res.json({ success: true, message: 'All notifications marked as read' });
   } catch (error) {
-    res.status(500).json({ success: false, message: "Gagal update semua notifikasi" });
+    console.error('Error in markAllAsRead:', error);
+    res.status(500).json({ success: false, message: 'Internal Server Error' });
   }
 };
 
-module.exports = { getNotifications, markAsRead, markAllAsRead };
+module.exports = {
+  getNotifications,
+  markAsRead,
+  markAllAsRead
+};

@@ -1,19 +1,143 @@
+.app-container {
+    display: flex;
+    height: 100vh;
+    background-color: var(--light);
+}
+
+.app-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin-left: 250px;
+    transition: margin-left 0.3s ease;
+}
+
+/* === Class yang digunakan App.js === */
 .layout-container {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
+    display: flex;
+    height: 100vh;
+    background-color: var(--bg-color, #f8fafc);
+    overflow: hidden;
 }
 
 .main-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background-color: var(--bg-color);
-  min-width: 0; /* Prevents flexbox text overflow issues */
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-left: 260px;
+    /* JANGAN pakai overflow: hidden di sini — akan mematikan position: sticky TopBar */
+    min-width: 0;
+    transition: margin-left 0.3s ease;
 }
 
 .page-content {
-  flex: 1;
-  padding: 24px;
-  overflow-y: auto;
+    flex: 1;
+    overflow-y: auto;  /* Hanya bagian konten yang scroll, bukan TopBar */
+    background-color: var(--bg-color, #f8fafc);
 }
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--white);
+    padding: 1rem 2rem;
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    gap: 1rem;
+}
+
+.app-header-title {
+    flex: 1;
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--gray-dark);
+    letter-spacing: -0.01em;
+}
+
+.menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--gray-dark);
+    transition: color 0.2s ease;
+}
+
+.menu-btn:hover {
+    color: var(--primary);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.admin-avatar {
+    width: 36px;
+    height: 36px;
+    background-color: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    user-select: none;
+}
+
+.app-content {
+    flex: 1;
+    overflow-y: auto;
+}
+
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .app-main {
+        margin-left: 0;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .menu-btn {
+        display: block;
+    }
+
+    .app-header {
+        padding: 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .app-header h2 {
+        font-size: 1rem;
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .header-actions {
+        gap: 0.5rem;
+    }
+
+    .admin-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .app-header-title {
+        font-size: 0.875rem;
+    }
+}
+

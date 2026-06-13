@@ -1,30 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, ChevronDown, User, Settings, LogOut, Mail } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { Search, ChevronDown, User, Settings, LogOut, MapPin, Phone } from 'lucide-react';
 import './TopBar.css';
 
-// Ambil inisial dari nama (misal "Budi Santoso" → "BS")
-const getInitials = (nama = '') => {
-  return nama
-    .split(' ')
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() || '')
-    .join('');
-};
 
-const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
+const TopBar = ({ pageTitle = 'Dashboard', showSearch = true, onToggleSidebar }) => {
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
-
-  // Baca user dari localStorage (disimpan saat login)
-  const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
-  const currentUser = {
-    nama:     storedUser.nama     || 'Pengguna',
-    role:     storedUser.role     || 'Warga',
-    email:    storedUser.email    || '',
-    initials: getInitials(storedUser.nama || 'P'),
-  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -37,17 +22,22 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    navigate('/login');
-  };
-
   return (
     <div className="topbar">
-      {/* Page Title */}
-      <div className="topbar-title">
-        <h1 className="page-title">{pageTitle}</h1>
+      <div className="topbar-left-group" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        {onToggleSidebar && (
+          <button className="menu-btn" onClick={onToggleSidebar} aria-label="Toggle Sidebar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        )}
+        {/* Page Title */}
+        <div className="topbar-title">
+          <h1 className="page-title">{pageTitle}</h1>
+        </div>
       </div>
 
       {/* Search */}
@@ -75,11 +65,11 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
             aria-label="Menu profil"
           >
             <div className="avatar-circle">
-              <span className="avatar-initials">{currentUser.initials}</span>
+              <span className="avatar-initials">{user?.nama?.charAt(0) || 'U'}</span>
             </div>
             <div className="profile-info">
-              <span className="profile-name">{currentUser.nama}</span>
-              <span className="profile-role">{currentUser.role}</span>
+              <span className="profile-name">{user?.nama || 'User'}</span>
+              <span className="profile-role">{user?.role || 'Warga'}</span>
             </div>
             <ChevronDown
               size={16}
@@ -93,12 +83,12 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
               {/* User Info Header */}
               <div className="dropdown-user-info">
                 <div className="dropdown-avatar">
-                  <span>{currentUser.initials}</span>
+                  <span>{user?.nama?.charAt(0) || 'U'}</span>
                 </div>
                 <div>
-                  <p className="dropdown-name">{currentUser.nama}</p>
+                  <p className="dropdown-name">{user?.nama || 'User'}</p>
                   <p className="dropdown-wa">
-                    <Mail size={11} /> {currentUser.email || '-'}
+                    <Phone size={11} /> {user?.nomor_whatsapp || '-'}
                   </p>
                 </div>
               </div>
@@ -117,7 +107,14 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true }) => {
 
               <div className="dropdown-divider" />
 
-              <button className="dropdown-item danger" id="dropdown-logout" onClick={handleLogout}>
+              <button 
+                className="dropdown-item danger" 
+                id="dropdown-logout"
+                onClick={() => {
+                  logout();
+                  navigate('/login');
+                }}
+              >
                 <LogOut size={15} />
                 <span>Keluar</span>
               </button>

@@ -1,43 +1,26 @@
--- SEED DATA untuk testing endpoint POST laporan
+-- Insert sample roles
+INSERT INTO roles (id_role, nama_role) VALUES 
+('ROLE_ADMIN', 'Administrator'),
+('ROLE_USER', 'User Masyarakat');
 
--- 1. Roles
-INSERT IGNORE INTO roles (id_role, nama_role) VALUES
-  ('ROLE-01', 'masyarakat'),
-  ('ROLE-02', 'petugas'),
-  ('ROLE-03', 'admin');
+-- Insert sample categories
+INSERT INTO kategori (id_kategori, nama_kategori, deskripsi_kategori, status_kategori) VALUES 
+('KAT_INFRA', 'Infrastruktur', 'Laporan mengenai jalan rusak, jembatan, dan infrastruktur publik', 'aktif'),
+('KAT_KEBERSIHAN', 'Kebersihan', 'Laporan mengenai sampah menumpuk, area kotor, dan kebersihan lingkungan', 'aktif'),
+('KAT_KEAMANAN', 'Keamanan', 'Laporan mengenai kejahatan, keamanan publik, dan insiden keamanan', 'aktif'),
+('KAT_BENCANA', 'Bencana', 'Laporan mengenai banjir, gempa, dan bencana alam lainnya', 'aktif'),
+('KAT_FASILITAS', 'Fasilitas Umum', 'Laporan mengenai lampu jalan mati, water fountain rusak, dan fasilitas publik lainnya', 'aktif');
 
--- 2. Users
-INSERT IGNORE INTO users (id_user, id_role, nama, email, password, no_hp, alamat, status_akun) VALUES
-  ('USR-001', 'ROLE-01', 'Budi Santoso', 'budi@mail.com', 'hashedpassword123', '08123456789', 'Jl. Mawar No.1, Jakarta', 'aktif'),
-  ('USR-002', 'ROLE-01', 'Siti Rahayu', 'siti@mail.com', 'hashedpassword456', '08987654321', 'Jl. Melati No.5, Bandung', 'aktif');
+-- Insert sample users
+INSERT INTO users (id_user, id_role, nama, email, password, no_hp, alamat, status_akun) VALUES 
+('USER_ADMIN001', 'ROLE_ADMIN', 'Admin Dashboard', 'admin@laporkota.com', 'admin123', '081234567890', 'Kantor Pemerintah', 'aktif'),
+('USER_001', 'ROLE_USER', 'Budi Santoso', 'budi@email.com', 'user123', '082345678901', 'Jl. Merdeka No. 123', 'aktif'),
+('USER_002', 'ROLE_USER', 'Siti Nurhaliza', 'siti@email.com', 'user123', '082456789012', 'Jl. Sudirman No. 45', 'aktif');
 
--- 3. Kategori
-INSERT IGNORE INTO kategori (id_kategori, nama_kategori, deskripsi_kategori, status_kategori) VALUES
-  ('KAT-01', 'Infrastruktur', 'Masalah jalan, jembatan, trotoar', 'aktif'),
-  ('KAT-02', 'Penerangan', 'Masalah lampu jalan dan penerangan umum', 'aktif'),
-  ('KAT-03', 'Kebersihan', 'Masalah sampah dan kebersihan lingkungan', 'aktif'),
-  ('KAT-04', 'Drainase', 'Masalah saluran air dan banjir', 'aktif'),
-  ('KAT-05', 'Fasilitas Umum', 'Masalah taman, halte, dan fasilitas publik', 'aktif');
-
--- 4. Laporan (5 data, 2 hari lalu s/d hari ini)
-INSERT IGNORE INTO laporan
-  (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan, tanggal_laporan)
-VALUES
-  ('RPT-001', 'USR-001', 'KAT-01', 'Jalan berlubang di depan pasar',     'Jl. Sudirman No.12, Jakarta',   -6.2000, 106.8166, 'selesai',  '2026-04-30 08:15:00'),
-  ('RPT-002', 'USR-002', 'KAT-03', 'Tumpukan sampah tidak diangkut',     'Jl. Gatot Subroto No.5, Jakarta', -6.2088, 106.8456, 'diproses', '2026-04-30 14:30:00'),
-  ('RPT-003', 'USR-001', 'KAT-02', 'Lampu jalan mati sudah seminggu',    'Jl. Kebon Jeruk No.8, Jakarta',   -6.1944, 106.7829, 'menunggu', '2026-05-01 09:00:00'),
-  ('RPT-004', 'USR-002', 'KAT-04', 'Saluran air mampet menyebabkan banjir', 'Jl. Mangga Dua No.3, Jakarta', -6.1333, 106.8167, 'ditolak',  '2026-05-01 16:45:00'),
-  ('RPT-005', 'USR-001', 'KAT-05', 'Kursi taman rusak dan berbahaya',    'Jl. Monas No.1, Jakarta',         -6.1754, 106.8272, 'menunggu', '2026-05-02 07:20:00');
-
---
-INSERT INTO laporan (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan, tanggal_laporan) 
-VALUES 
-('RPT-004', 'USR-001', 'KAT-001', 'Pohon Tumbang Menutupi Jalan Raya', 'Jl. Sudirman, Tangerang', -6.178306, 106.631889, 'menunggu', '2026-05-03 08:15:00'),
-('RPT-005', 'USR-001', 'KAT-002', 'Halte Bus Poris Plawad Rusak', 'Terminal Poris Plawad, Tangerang', -6.173800, 106.654300, 'diproses', '2026-05-03 10:30:00'),
-('RPT-006', 'USR-001', 'KAT-003', 'Tumpukan Sampah Menutup Akses Pasar', 'Kawasan Pasar Lama, Tangerang', -6.170600, 106.631700, 'selesai', '2026-05-03 12:45:00');
-
-INSERT INTO foto_laporan (id_foto, id_laporan, id_user, file_path, jenis_foto) 
-VALUES 
-('FTO-004', 'RPT-004', 'USR-001', 'http://localhost:5000/uploads/1777688181824-136548250.jpg', 'bukti_awal'),
-('FTO-005', 'RPT-005', 'USR-001', 'http://localhost:5000/uploads/1777688321554-597987.jpg', 'bukti_awal'),
-('FTO-006', 'RPT-006', 'USR-001', 'http://localhost:5000/uploads/1777688688146-988589931.png', 'bukti_awal');
+-- Insert sample laporan
+INSERT INTO laporan (id_laporan, id_user, id_kategori, judul_laporan, lokasi_alamat, latitude, longitude, status_laporan, tanggal_laporan) VALUES 
+('LPR_001', 'USER_001', 'KAT_INFRA', 'Jalan rusak parah di depan sekolah', 'Jl. Pendidikan No. 10', -6.2088, 106.8456, 'diproses', '2024-04-15 08:30:00'),
+('LPR_002', 'USER_002', 'KAT_KEBERSIHAN', 'Sampah menumpuk di area terminal bus', 'Terminal Bus Pusat', -6.1875, 106.8320, 'menunggu', '2024-04-16 10:15:00'),
+('LPR_003', 'USER_001', 'KAT_FASILITAS', 'Lampu jalan mati di Jl. Imam Bonjol', 'Jl. Imam Bonjol', -6.1957, 106.8291, 'selesai', '2024-04-14 14:45:00'),
+('LPR_004', 'USER_002', 'KAT_BENCANA', 'Banjir di daerah kelurahan maju', 'Kl. Maju Jaya', -6.1732, 106.8574, 'diproses', '2024-04-16 06:00:00'),
+('LPR_005', 'USER_001', 'KAT_KEAMANAN', 'Ada lubang di tengah jalan terasa berbahaya', 'Jl. Ahmad Yani', -6.1654, 106.8234, 'menunggu', '2024-04-17 11:20:00');
