@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLaporan } from "../hooks/useAPI";
 import ReportTable from "../components/ReportTable";
@@ -20,6 +20,11 @@ const Dashboard = () => {
     const [refreshKey, setRefreshKey]             = useState(0);
     const [votes, setVotes]                       = useState({});
 
+    // --- Filter & Sort State ---
+    const [searchKeyword, setSearchKeyword]   = useState('');
+    const [filterStatus, setFilterStatus]     = useState('Semua');
+    const [sortOrder, setSortOrder]           = useState('terbaru');
+
     const { data: laporanData = [], loading: laporanLoading } = useLaporan({
         limit: 10,
         offset: 0,
@@ -36,6 +41,40 @@ const Dashboard = () => {
     const priorityReports = laporanData
         .filter(i => i.status_laporan === "Diproses")
         .slice(0, 5);
+
+    // --- Filtered & Sorted data untuk tabel Laporan Terbaru ---
+    const filteredLaporan = useMemo(() => {
+        let result = [...laporanData];
+
+        // Filter keyword
+        if (searchKeyword.trim()) {
+            const kw = searchKeyword.toLowerCase();
+            result = result.filter(i =>
+                (i.judul || i.judul_laporan || '').toLowerCase().includes(kw) ||
+                (i.kategori || i.nama_kategori || '').toLowerCase().includes(kw)
+            );
+        }
+
+        // Filter status
+        if (filterStatus !== 'Semua') {
+            result = result.filter(i => i.status_laporan === filterStatus);
+        }
+
+        // Sort
+        result.sort((a, b) => {
+            const dateA = new Date(a.tanggal || a.tanggal_laporan || a.created_at || 0);
+            const dateB = new Date(b.tanggal || b.tanggal_laporan || b.created_at || 0);
+            const judulA = (a.judul || a.judul_laporan || '').toLowerCase();
+            const judulB = (b.judul || b.judul_laporan || '').toLowerCase();
+            if (sortOrder === 'terbaru') return dateB - dateA;
+            if (sortOrder === 'terlama') return dateA - dateB;
+            if (sortOrder === 'az')      return judulA.localeCompare(judulB);
+            if (sortOrder === 'za')      return judulB.localeCompare(judulA);
+            return 0;
+        });
+
+        return result;
+    }, [laporanData, searchKeyword, filterStatus, sortOrder]);
 
     const handleViewDetail = (reportId) => {
         setSelectedReportId(reportId);
@@ -179,8 +218,71 @@ const Dashboard = () => {
                         <p>Daftar laporan terbaru yang masuk ke sistem.</p>
                     </div>
                 </div>
+
+                {/* ===== Filter Bar ===== */}
+                <div className="dashboard-filter-bar">
+                    <div className="dashboard-search-wrap">
+                        <svg className="dashboard-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input
+                            id="dashboard-search-input"
+                            type="text"
+                            className="dashboard-search-input"
+                            placeholder="Cari judul atau kategori..."
+                            value={searchKeyword}
+                            onChange={e => setSearchKeyword(e.target.value)}
+                        />
+                        {searchKeyword && (
+                            <button className="dashboard-search-clear" onClick={() => setSearchKeyword('')}>✕</button>
+                        )}
+                    </div>
+
+                    <div className="dashboard-filter-group">
+                        <label className="dashboard-filter-label">Status:</label>
+                        <div className="dashboard-filter-tabs">
+                            {['Semua','Menunggu','Valid','Diproses','Selesai','Invalid'].map(s => (
+                                <button
+                                    key={s}
+                                    id={`filter-status-${s.toLowerCase()}`}
+                                    className={`dashboard-filter-tab${filterStatus === s ? ' active' : ''}`}
+                                    onClick={() => setFilterStatus(s)}
+                                >
+                                    {s}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="dashboard-sort-group">
+                        <label className="dashboard-filter-label">Urutkan:</label>
+                        <select
+                            id="dashboard-sort-select"
+                            className="dashboard-sort-select"
+                            value={sortOrder}
+                            onChange={e => setSortOrder(e.target.value)}
+                        >
+                            <option value="terbaru">Terbaru</option>
+                            <option value="terlama">Terlama</option>
+                            <option value="az">Judul A–Z</option>
+                            <option value="za">Judul Z–A</option>
+                        </select>
+                    </div>
+
+                    {(searchKeyword || filterStatus !== 'Semua' || sortOrder !== 'terbaru') && (
+                        <button
+                            id="dashboard-reset-filter"
+                            className="dashboard-reset-btn"
+                            onClick={() => { setSearchKeyword(''); setFilterStatus('Semua'); setSortOrder('terbaru'); }}
+                        >
+                            Reset Filter
+                        </button>
+                    )}
+                </div>
+                {/* ===== End Filter Bar ===== */}
+
                 <ReportTable
-                    data={laporanData}
+                    data={filteredLaporan}
                     loading={laporanLoading}
                     onViewDetail={handleViewDetail}
                 />

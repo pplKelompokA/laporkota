@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import LaporanCard from '../components/LaporanCard';
 import './Laporanku.css';
@@ -8,6 +8,10 @@ const Laporanku = () => {
   const [laporanList, setLaporanList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // --- Filter & Sort State ---
+  const [filterStatus, setFilterStatus] = useState('Semua');
+  const [sortOrder, setSortOrder]       = useState('terbaru');
 
   useEffect(() => {
     const fetchLaporanku = async () => {
@@ -41,6 +45,20 @@ const Laporanku = () => {
   const countByStatus = (statusName) => {
     return laporanList.filter(l => l.status && l.status.toLowerCase() === statusName.toLowerCase()).length;
   };
+
+  // --- Filtered & Sorted list ---
+  const filteredList = useMemo(() => {
+    let result = [...laporanList];
+    if (filterStatus !== 'Semua') {
+      result = result.filter(l => l.status && l.status.toLowerCase() === filterStatus.toLowerCase());
+    }
+    result.sort((a, b) => {
+      const dateA = new Date(a.created_at || 0);
+      const dateB = new Date(b.created_at || 0);
+      return sortOrder === 'terbaru' ? dateB - dateA : dateA - dateB;
+    });
+    return result;
+  }, [laporanList, filterStatus, sortOrder]);
 
   return (
     <div className="laporanku-container">
@@ -77,17 +95,61 @@ const Laporanku = () => {
       </div>
 
       <div className="laporan-list-v2">
+
+        {/* ===== Filter Bar ===== */}
+        <div className="laporanku-filter-bar">
+          <div className="laporanku-filter-group">
+            <span className="laporanku-filter-label">Filter:</span>
+            <div className="laporanku-filter-tabs">
+              {['Semua','Menunggu','Diproses','Selesai','Ditolak','Dibatalkan'].map(s => (
+                <button
+                  key={s}
+                  id={`laporanku-filter-${s.toLowerCase()}`}
+                  className={`laporanku-filter-tab${filterStatus === s ? ' active' : ''}`}
+                  onClick={() => setFilterStatus(s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="laporanku-sort-group">
+            <span className="laporanku-filter-label">Urutkan:</span>
+            <select
+              id="laporanku-sort-select"
+              className="laporanku-sort-select"
+              value={sortOrder}
+              onChange={e => setSortOrder(e.target.value)}
+            >
+              <option value="terbaru">Terbaru</option>
+              <option value="terlama">Terlama</option>
+            </select>
+          </div>
+
+          {(filterStatus !== 'Semua' || sortOrder !== 'terbaru') && (
+            <button
+              id="laporanku-reset-filter"
+              className="laporanku-reset-btn"
+              onClick={() => { setFilterStatus('Semua'); setSortOrder('terbaru'); }}
+            >
+              Reset
+            </button>
+          )}
+        </div>
+        {/* ===== End Filter Bar ===== */}
+
         {loading ? (
           <p className="no-data">Memuat laporan...</p>
         ) : error ? (
           <p className="no-data" style={{ color: '#ef4444' }}>⚠️ Error: {error}</p>
-        ) : laporanList.length > 0 ? (
-          laporanList.map((laporan) => (
+        ) : filteredList.length > 0 ? (
+          filteredList.map((laporan) => (
             <LaporanCard key={laporan.id_laporan} laporan={laporan} isPrivate={true} />
           ))
         ) : (
           <div className="no-data">
-            <p>Belum ada laporan yang kamu buat.</p>
+            <p>{laporanList.length === 0 ? 'Belum ada laporan yang kamu buat.' : 'Tidak ada laporan yang sesuai filter.'}</p>
           </div>
         )}
       </div>
