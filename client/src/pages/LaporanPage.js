@@ -96,7 +96,9 @@ const LaporanPage = () => {
   useEffect(() => {
     const fetchLaporan = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/laporan');
+        const res = await fetch('/api/laporan', {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        });
         if (!res.ok) throw new Error('Gagal mengambil data');
         const json = await res.json();
         const dataList = json.data || json;
@@ -108,6 +110,8 @@ const LaporanPage = () => {
       }
     };
     fetchLaporan();
+    const refreshTimer = window.setInterval(fetchLaporan, 30000);
+    return () => window.clearInterval(refreshTimer);
   }, []);
 
   const filteredLaporan = useMemo(() => {

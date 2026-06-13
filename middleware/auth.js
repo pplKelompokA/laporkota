@@ -35,6 +35,19 @@ const verifyToken = (req, res, next) => {
   }
 };
 
+const optionalAuth = (req, res, next) => {
+  const token = req.headers['authorization']?.split(' ')[1];
+  if (!token) return next();
+
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET || 'secret');
+    req.token = token;
+  } catch (err) {
+    req.user = null;
+  }
+  next();
+};
+
 const authorizeRoles = (...roles) => {
   return (req, res, next) => {
     // 1. Cek apakah data user hasil decode token ada
@@ -57,4 +70,4 @@ const authorizeRoles = (...roles) => {
   };
 };
 
-module.exports = { verifyToken, authorizeRoles, blacklistToken };
+module.exports = { verifyToken, optionalAuth, authorizeRoles, blacklistToken };

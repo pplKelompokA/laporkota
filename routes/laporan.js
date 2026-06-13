@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
-const { verifyToken } = require("../middleware/auth");
+const { optionalAuth, verifyToken } = require("../middleware/auth");
+const interaksiController = require("../controllers/interaksiController");
 const {
     getAllLaporan,
     getLaporanById,
@@ -22,6 +23,7 @@ router.post("/", verifyToken, createLaporan);
 router.get("/stats", getStats);
 router.get("/history", getLaporanHistory);
 router.get("/laporanku", verifyToken, getLaporanku);
+router.get("/bookmarks", verifyToken, interaksiController.getBookmarks);
 router.get("/petugas/:id_user/riwayat", verifyToken, getPetugasRiwayat);
 
 // Dropdown options endpoints
@@ -50,6 +52,8 @@ router.post("/:id/ambil", verifyToken, ambilTugas);
 // PUT /api/laporan/:id/status
 router.put("/:id/status", verifyToken, updateStatus);
 router.patch("/:id/status", verifyToken, updateStatus);
+router.post("/:id/vote", verifyToken, interaksiController.toggleVote);
+router.post("/:id/bookmark", verifyToken, interaksiController.toggleBookmark);
 
 // PUT /api/laporan/:id/assign
 router.put("/:id/assign", verifyToken, assignController.assignPetugas);
@@ -79,6 +83,6 @@ router.get("/:id", getLaporanById);
 router.put("/:id", verifyToken, updateDeskripsi);
 router.put("/:id/deskripsi", verifyToken, updateDeskripsi); // Support both paths
 router.patch("/:id/cancel", verifyToken, cancelLaporan);
-router.get("/", getAllLaporan);
+router.get("/", optionalAuth, getAllLaporan);
 
 module.exports = router;

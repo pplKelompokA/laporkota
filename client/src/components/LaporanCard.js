@@ -1,90 +1,106 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Bookmark, Calendar, MapPin, MessageCircle, Navigation, Tag, ThumbsUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, Calendar, Tag, Building2 } from 'lucide-react';
-import { getInstansi } from '../utils/instansiMap';
+import axios from 'axios';
+import KomentarSection from './KomentarSection';
 import './LaporanCard.css';
 
 const statusConfig = {
-  menunggu: { label: 'MENUNGGU', className: 'badge-menunggu' },
-  diproses: { label: 'DIPROSES', className: 'badge-diproses' },
-  selesai:  { label: 'SELESAI',  className: 'badge-selesai'  },
-  ditolak:  { label: 'DITOLAK',  className: 'badge-ditolak'  },
-  dibatalkan: { label: 'DIBATALKAN', className: 'badge-dibatalkan' }
+  menunggu: 'status-menunggu',
+  valid: 'status-valid',
+  diproses: 'status-diproses',
+  selesai: 'status-selesai',
+  ditolak: 'status-ditolak',
+  invalid: 'status-ditolak',
+  dibatalkan: 'status-ditolak',
 };
 
-const LaporanCard = ({ laporan, isPrivate, distanceKm }) => {
+const LaporanCard = ({ laporan, distance, distanceKm }) => {
   const navigate = useNavigate();
-  const {
-    id_laporan,
-    nama_pelapor,
-    kategori,
-    deskripsi,
-    status,
-    created_at,
-    latitude,
-    longitude
-  } = laporan;
+  const id = laporan.id_laporan;
+  const status = (laporan.status_laporan || laporan.status || 'menunggu').toLowerCase();
+  const title = laporan.judul_laporan || laporan.judul || laporan.deskripsi || 'Laporan warga';
+  const category = laporan.nama_kategori || laporan.kategori || 'Umum';
+  const location = laporan.lokasi_alamat || `${laporan.latitude || '-'}, ${laporan.longitude || '-'}`;
+  const reportDate = laporan.tanggal_laporan || laporan.created_at;
+  const calculatedDistance = distance ?? distanceKm;
 
-  const instansi = getInstansi(laporan.id_kategori, kategori);
+  const [liked, setLiked] = useState(Boolean(Number(laporan.didukung_oleh_saya)));
+  const [voteCount, setVoteCount] = useState(Number(laporan.jumlah_dukungan || 0));
+  const [bookmarked, setBookmarked] = useState(Boolean(Number(laporan.disimpan_oleh_saya)));
+  const [showKomentar, setShowKomentar] = useState(false);
+  const [busyAction, setBusyAction] = useState('');
+  const [message, setMessage] = useState('');
 
-  const statusKey = status ? status.toLowerCase() : '';
-  const currentStatus = statusConfig[statusKey] || { label: status ? status.toUpperCase() : '', className: '' };
+  const authHeaders = { Authorization: `Bearer ${localStorage.getItem('token')}` };
 
-  const formatDate = (dateStr) => {
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const runToggle = async (action) => {
+    setBusyAction(action);
+    setMessage('');
+    try {
+      const response = await axios.post(`/api/laporan/${id}/${action}`, {}, { headers: authHeaders });
+      const data = response.data.data;
+      if (action === 'vote') {
+        setLiked(data.active);
+        setVoteCount(data.total);
+      } else {
+        setBookmarked(data.active);
+      }
+      setMessage(response.data.message);
+    } catch (error) {
+      setMessage(error.response?.data?.message || 'Aksi gagal diproses. Silakan login kembali.');
+    } finally {
+      setBusyAction('');
+    }
   };
 
   return (
-    <div className="report-item-card">
-      <div className="report-card-main">
-        <div className="report-card-header">
-          <span className="report-id-text">{id_laporan}</span>
-          <span className={`status-badge-mini ${currentStatus.className}`}>{currentStatus.label}</span>
-          <span className="category-badge-mini">
-            <Tag size={12} /> {kategori}
-          </span>
-          {instansi && (
-            <span className="instansi-badge-mini">
-              <Building2 size={11} /> {instansi.singkatan}
-            </span>
-          )}
+    <article className="laporan-card" onClick={() => navigate(`/laporan/${id}`)}>
+      <div className="laporan-card-top">
+        <div className="laporan-meta">
+          <span className={`status-badge ${statusConfig[status] || ''}`}>{status.toUpperCase()}</span>
+          <span className="kategori-badge"><Tag size={12} /> {category}</span>
         </div>
-
-        <h3 className="report-card-title">{deskripsi}</h3>
-
-        <div className="report-card-details">
-          <div className="detail-row">
-            <MapPin size={14} className="detail-icon" />
-            <span>GPS: {latitude}, {longitude}</span>
-          </div>
-          <div className="detail-row">
-            <Calendar size={14} className="detail-icon" />
-            <span>{formatDate(created_at)}</span>
-          </div>
-          {distanceKm != null && (
-            <div className="detail-row">
-              <span className="distance-badge">
-                📍 {distanceKm < 1
-                  ? `${Math.round(distanceKm * 1000)} m dari lokasi Anda`
-                  : `${distanceKm.toFixed(1)} km dari lokasi Anda`
-                }
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="report-card-side" style={isPrivate ? { justifyContent: 'center' } : {}}>
-        {!isPrivate && <span className="reporter-name">Pelapor: {nama_pelapor}</span>}
-        <button 
-          className="btn-detail-mini" 
-          onClick={() => navigate(`/laporan/${id_laporan}`)}
+        <button
+          type="button"
+          className={`icon-action ${bookmarked ? 'active' : ''}`}
+          aria-label={bookmarked ? 'Hapus bookmark' : 'Simpan laporan'}
+          disabled={busyAction === 'bookmark'}
+          onClick={(event) => { event.stopPropagation(); runToggle('bookmark'); }}
         >
-          Lihat Detail
+          <Bookmark size={18} fill={bookmarked ? 'currentColor' : 'none'} />
         </button>
       </div>
-    </div>
+
+      <h3 className="laporan-judul">{title}</h3>
+      <div className="laporan-info">
+        <span><MapPin size={14} /> {location}</span>
+        {calculatedDistance != null && <span><Navigation size={13} /> {calculatedDistance.toFixed(1)} km</span>}
+        {reportDate && <span><Calendar size={14} /> {new Date(reportDate).toLocaleDateString('id-ID')}</span>}
+      </div>
+
+      <div className="laporan-actions" onClick={(event) => event.stopPropagation()}>
+        <button
+          type="button"
+          className={`interaction-button ${liked ? 'active' : ''}`}
+          disabled={busyAction === 'vote'}
+          onClick={() => runToggle('vote')}
+        >
+          <ThumbsUp size={16} fill={liked ? 'currentColor' : 'none'} /> {voteCount} Dukungan
+        </button>
+        <button type="button" className="interaction-button" onClick={() => setShowKomentar((value) => !value)}>
+          <MessageCircle size={16} /> {showKomentar ? 'Tutup diskusi' : 'Diskusi'}
+        </button>
+        <button type="button" className="detail-btn" onClick={() => navigate(`/laporan/${id}`)}>Lihat Detail</button>
+      </div>
+
+      {message && <p className="interaction-message" onClick={(event) => event.stopPropagation()}>{message}</p>}
+      {showKomentar && (
+        <div className="komentar-wrapper" onClick={(event) => event.stopPropagation()}>
+          <KomentarSection id_laporan={id} />
+        </div>
+      )}
+    </article>
   );
 };
 

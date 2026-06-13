@@ -15,12 +15,12 @@ const getIp = (req) =>
 
 // ── Helper: format data user untuk response ──
 const safeUser = (user) => ({
-  id_user:      user.id_user,
-  nama:         user.nama,
-  email:        user.email,
+  id_user: user.id_user,
+  nama: user.nama,
+  email: user.email,
   nomor_whatsapp: user.no_hp,
-  role:         user.role || user.id_role,
-  status_akun:  user.status_akun,
+  role: user.id_role,
+  status_akun: user.status_akun,
 });
 
 // ─────────────────────────────────────────────────────────────
@@ -141,11 +141,11 @@ const login = async (req, res) => {
         // Payload JWT disesuaikan untuk kebutuhan frontend tim & lokal
         const token = jwt.sign(
             { 
-                id_user: user.id_user, 
-                id: user.id_user, 
-                nama: user.nama, 
+                id_user: user.id_user,
+                id: user.id_user,
+                nama: user.nama,
                 email: user.email,
-                role: user.role || user.id_role 
+                role: user.id_role 
             },
             process.env.JWT_SECRET || "secret",
             { expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
@@ -160,7 +160,7 @@ const login = async (req, res) => {
                 id_user: user.id_user,
                 nama: user.nama,
                 nomor_whatsapp: user.no_hp,
-                role: user.role || user.id_role,
+                role: user.id_role,
                 status_akun: user.status_akun
             },
             data: {
