@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Clock, Loader, CheckCircle, XCircle } from 'lucide-react';
+import { FileText, Clock, Loader, CheckCircle, XCircle, Building2 } from 'lucide-react';
 import LaporanCard from '../components/LaporanCard';
+import { KATEGORI_INSTANSI_LIST } from '../utils/instansiMap';
 import './UserDashboard.css';
 
 const UserDashboard = () => {
@@ -74,6 +75,25 @@ const UserDashboard = () => {
             <span className="stat-value-v2">{stats.ditolak || 0}</span>
             <span className="stat-label-v2">DITOLAK</span>
           </div>
+        </div>
+      </div>
+
+      {/* ── Section Instansi Penanggung Jawab ── */}
+      <div className="instansi-section-v2">
+        <h2 className="section-title-v2">
+          <Building2 size={20} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+          Instansi Penanggung Jawab
+        </h2>
+        <div className="instansi-grid-v2">
+          {KATEGORI_INSTANSI_LIST.map((item) => (
+            <div key={item.id} className="instansi-card-v2">
+              <span className="instansi-card-icon">{item.icon}</span>
+              <div className="instansi-card-body">
+                <span className="instansi-card-kategori">{item.kategori}</span>
+                <span className="instansi-card-nama">{item.nama}</span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

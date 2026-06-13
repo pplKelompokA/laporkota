@@ -97,6 +97,20 @@
   border: 1px solid #e2e8f0;
 }
 
+.instansi-badge-mini {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background-color: #f0fdf4;
+  color: #166534;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid #bbf7d0;
+  white-space: nowrap;
+}
+
 /* Judul Laporan */
 .report-card-title {
   font-size: 18px;

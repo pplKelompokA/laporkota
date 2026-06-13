@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, Calendar, Tag } from 'lucide-react';
+import { MapPin, Calendar, Tag, Building2 } from 'lucide-react';
+import { getInstansi } from '../utils/instansiMap';
 import './LaporanCard.css';
 
 const statusConfig = {
@@ -24,6 +25,8 @@ const LaporanCard = ({ laporan, isPrivate, distanceKm }) => {
     longitude
   } = laporan;
 
+  const instansi = getInstansi(laporan.id_kategori, kategori);
+
   const statusKey = status ? status.toLowerCase() : '';
   const currentStatus = statusConfig[statusKey] || { label: status ? status.toUpperCase() : '', className: '' };
 
@@ -41,6 +44,11 @@ const LaporanCard = ({ laporan, isPrivate, distanceKm }) => {
           <span className="category-badge-mini">
             <Tag size={12} /> {kategori}
           </span>
+          {instansi && (
+            <span className="instansi-badge-mini">
+              <Building2 size={11} /> {instansi.singkatan}
+            </span>
+          )}
         </div>
 
         <h3 className="report-card-title">{deskripsi}</h3>

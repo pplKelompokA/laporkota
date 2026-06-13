@@ -114,3 +114,66 @@
   padding: 40px;
   color: #94a3b8;
 }
+
+/* ── Instansi Penanggung Jawab Section ── */
+.instansi-section-v2 {
+  margin-bottom: 40px;
+}
+
+.instansi-grid-v2 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1200px) {
+  .instansi-grid-v2 { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .instansi-grid-v2 { grid-template-columns: repeat(2, 1fr); }
+}
+
+.instansi-card-v2 {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.instansi-card-v2:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(30, 58, 95, 0.07);
+}
+
+.instansi-card-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.instansi-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.instansi-card-kategori {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.instansi-card-nama {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e3a5f;
+  line-height: 1.3;
+}
