@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Calendar, Tag, User, Phone, Info, Edit2, XCircle, Share2, Navigation } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, Tag, User, Phone, Info, Edit2, XCircle, Share2, Navigation, Building2 } from 'lucide-react';
+import { getInstansi } from '../utils/instansiMap';
 import { useAuth } from '../context/AuthContext';
 import StatusTimeline from '../components/StatusTimeline';
 import { MapContainer, TileLayer, Marker } from 'react-leaflet';
@@ -43,6 +44,9 @@ const DetailLaporan = () => {
   const [cancelReason, setCancelReason] = useState('Fasilitas sudah diperbaiki mandiri');
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState('');
+
+  // State untuk modal instansi
+  const [showInstansiModal, setShowInstansiModal] = useState(false);
 
   const fetchDetail = async () => {
     try {
@@ -150,6 +154,7 @@ const DetailLaporan = () => {
   const statusLower = laporan.status ? laporan.status.toLowerCase().replace(/_/g, ' ') : '';
   const statusKey = laporan.status ? laporan.status.toLowerCase() : '';
   const currentStatus = statusConfig[statusKey] || { label: laporan.status ? laporan.status.toUpperCase() : '', className: '' };
+  const instansi = getInstansi(laporan.id_kategori, laporan.kategori);
   
   // Periksa apakah user yang sedang login adalah warga (ROLE-01)
   const isCitizen = user && user.role === 'ROLE-01';
@@ -209,6 +214,16 @@ const DetailLaporan = () => {
             <div className="detail-header-v2">
               <span className={`status-badge-mini ${currentStatus.className}`}>{currentStatus.label}</span>
               <span className="category-badge-mini"><Tag size={12} /> {laporan.kategori}</span>
+              {instansi && (
+                <button
+                  className="instansi-badge-detail-btn"
+                  onClick={() => setShowInstansiModal(true)}
+                  title="Lihat info instansi penanggung jawab"
+                >
+                  <Building2 size={12} /> {instansi.singkatan}
+                  <span className="instansi-badge-hint">ⓘ</span>
+                </button>
+              )}
             </div>
 
             <h1 className="detail-title-v2">Laporan #{laporan.id_laporan}</h1>
@@ -264,6 +279,20 @@ const DetailLaporan = () => {
                   <div className="meta-text-v2">
                     <span className="meta-label-v2">JARAK DARI LOKASI ANDA</span>
                     <span className="meta-value-v2" style={{fontWeight: 'bold', color: '#3b82f6'}}>{distance} km</span>
+                  </div>
+                </div>
+              )}
+              {instansi && (
+                <div className="meta-item-v2">
+                  <Building2 size={16} className="meta-icon-v2" style={{color: '#166534'}} />
+                  <div className="meta-text-v2">
+                    <span className="meta-label-v2">INSTANSI PENANGGUNG JAWAB</span>
+                    <button
+                      className="instansi-meta-btn"
+                      onClick={() => setShowInstansiModal(true)}
+                    >
+                      {instansi.icon} {instansi.nama} →
+                    </button>
                   </div>
                 </div>
               )}
@@ -356,6 +385,45 @@ const DetailLaporan = () => {
                 {cancelling ? 'Membatalkan...' : 'Ya, Batalkan'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {/* Modal Instansi Penanggung Jawab */}
+      {showInstansiModal && instansi && (
+        <div className="cancel-modal-overlay" onClick={() => setShowInstansiModal(false)}>
+          <div className="instansi-modal-card" onClick={e => e.stopPropagation()}>
+            <button className="instansi-modal-close" onClick={() => setShowInstansiModal(false)}>✕</button>
+
+            <div className="instansi-modal-header">
+              <span className="instansi-modal-icon">{instansi.icon}</span>
+              <div>
+                <p className="instansi-modal-singkatan">{instansi.singkatan}</p>
+                <h2 className="instansi-modal-nama">{instansi.nama}</h2>
+              </div>
+            </div>
+
+            <div className="instansi-modal-kategori-tag">
+              <Tag size={12} /> Menangani kategori: <strong>{laporan.kategori}</strong>
+            </div>
+
+            <p className="instansi-modal-deskripsi">{instansi.deskripsi}</p>
+
+            <div className="instansi-modal-tugas">
+              <p className="instansi-modal-tugas-title">Tanggung Jawab Utama:</p>
+              <ul>
+                {instansi.tugas.map((t, i) => (
+                  <li key={i}>✓ {t}</li>
+                ))}
+              </ul>
+            </div>
+
+            <button
+              className="btn-modal-back"
+              style={{ width: '100%', marginTop: '20px', justifyContent: 'center' }}
+              onClick={() => setShowInstansiModal(false)}
+            >
+              Tutup
+            </button>
           </div>
         </div>
       )}

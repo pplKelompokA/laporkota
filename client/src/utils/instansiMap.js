@@ -1,44 +1,76 @@
 /**
  * Mapping kategori laporan → instansi pemerintah penanggung jawab.
  * Hardcoded di frontend karena data instansi tidak tersimpan di database.
- * Key: id_kategori ATAU nama_kategori (case-insensitive lookup via getInstansi()).
  */
 
 export const INSTANSI_MAP = {
   // By ID
-  'KAT-01': { nama: 'Dinas Pekerjaan Umum',          singkatan: 'Dinas PU',  icon: '🏗️' },
-  'KAT-02': { nama: 'Dinas Perhubungan',              singkatan: 'Dishub',    icon: '💡' },
-  'KAT-03': { nama: 'Dinas Lingkungan Hidup',         singkatan: 'DLH',       icon: '🌿' },
-  'KAT-04': { nama: 'Dinas PU & Penataan Ruang',      singkatan: 'DPUPR',     icon: '🌊' },
-  'KAT-05': { nama: 'Dinas Perumahan Rakyat',         singkatan: 'Disperum',  icon: '🏛️' },
+  'KAT-01': {
+    nama: 'Dinas Pekerjaan Umum',
+    singkatan: 'Dinas PU',
+    icon: '🏗️',
+    deskripsi: 'Bertanggung jawab atas pembangunan, pemeliharaan, dan perbaikan infrastruktur jalan, jembatan, serta fasilitas publik di wilayah kota.',
+    tugas: ['Perbaikan jalan rusak', 'Pemeliharaan jembatan', 'Pembangunan infrastruktur publik', 'Penanganan longsor & kerusakan fasilitas'],
+  },
+  'KAT-02': {
+    nama: 'Dinas Perhubungan',
+    singkatan: 'Dishub',
+    icon: '💡',
+    deskripsi: 'Mengelola sistem transportasi, penerangan jalan umum, dan kelancaran lalu lintas di seluruh wilayah kota.',
+    tugas: ['Perbaikan lampu jalan', 'Pengelolaan rambu lalu lintas', 'Pengaturan transportasi publik', 'Pemeliharaan penerangan jalan'],
+  },
+  'KAT-03': {
+    nama: 'Dinas Lingkungan Hidup',
+    singkatan: 'DLH',
+    icon: '🌿',
+    deskripsi: 'Menangani pengelolaan sampah, kebersihan lingkungan, serta pelestarian ruang terbuka hijau di wilayah kota.',
+    tugas: ['Pengangkutan sampah', 'Pembersihan saluran irigasi', 'Pengelolaan taman kota', 'Penanganan pencemaran lingkungan'],
+  },
+  'KAT-04': {
+    nama: 'Dinas PU & Penataan Ruang',
+    singkatan: 'DPUPR',
+    icon: '🌊',
+    deskripsi: 'Bertanggung jawab atas sistem drainase, pengelolaan air, serta penataan ruang kota agar bebas dari genangan dan banjir.',
+    tugas: ['Perbaikan saluran drainase', 'Penanganan banjir & genangan', 'Penataan kawasan', 'Normalisasi sungai & selokan'],
+  },
+  'KAT-05': {
+    nama: 'Dinas Perumahan Rakyat',
+    singkatan: 'Disperum',
+    icon: '🏛️',
+    deskripsi: 'Mengelola fasilitas umum, taman bermain, ruang publik, serta infrastruktur perumahan rakyat di wilayah kota.',
+    tugas: ['Pemeliharaan fasilitas umum', 'Perbaikan taman & ruang publik', 'Pengelolaan prasarana perumahan', 'Renovasi fasilitas sosial'],
+  },
 
-  // By nama_kategori (alias)
-  'infrastruktur':  { nama: 'Dinas Pekerjaan Umum',          singkatan: 'Dinas PU',  icon: '🏗️' },
-  'penerangan':     { nama: 'Dinas Perhubungan',              singkatan: 'Dishub',    icon: '💡' },
-  'kebersihan':     { nama: 'Dinas Lingkungan Hidup',         singkatan: 'DLH',       icon: '🌿' },
-  'drainase':       { nama: 'Dinas PU & Penataan Ruang',      singkatan: 'DPUPR',     icon: '🌊' },
-  'fasilitas umum': { nama: 'Dinas Perumahan Rakyat',         singkatan: 'Disperum',  icon: '🏛️' },
-  'jalan rusak':    { nama: 'Dinas Pekerjaan Umum',           singkatan: 'Dinas PU',  icon: '🏗️' },
-  'lampu jalan':    { nama: 'Dinas Perhubungan',              singkatan: 'Dishub',    icon: '💡' },
+  // By nama_kategori (lowercase alias)
+  'infrastruktur':  'KAT-01',
+  'penerangan':     'KAT-02',
+  'kebersihan':     'KAT-03',
+  'drainase':       'KAT-04',
+  'fasilitas umum': 'KAT-05',
+  'jalan rusak':    'KAT-01',
+  'lampu jalan':    'KAT-02',
 };
 
 /**
  * Ambil info instansi berdasarkan id_kategori atau nama_kategori.
- * @param {string} idKategori  - e.g. "KAT-01"
- * @param {string} namaKategori - e.g. "Infrastruktur"
- * @returns {{ nama: string, singkatan: string, icon: string } | null}
  */
 export const getInstansi = (idKategori, namaKategori) => {
-  if (idKategori && INSTANSI_MAP[idKategori]) return INSTANSI_MAP[idKategori];
+  // Coba by ID langsung
+  if (idKategori && INSTANSI_MAP[idKategori] && typeof INSTANSI_MAP[idKategori] === 'object') {
+    return INSTANSI_MAP[idKategori];
+  }
+  // Coba by nama (alias ke ID)
   if (namaKategori) {
     const key = namaKategori.toLowerCase().trim();
-    if (INSTANSI_MAP[key]) return INSTANSI_MAP[key];
+    const ref = INSTANSI_MAP[key];
+    if (ref && typeof ref === 'string') return INSTANSI_MAP[ref];
+    if (ref && typeof ref === 'object') return ref;
   }
   return null;
 };
 
 /**
- * Daftar semua kategori dengan instansinya (untuk ditampilkan di section dashboard).
+ * Daftar semua kategori + instansinya (untuk section dashboard).
  */
 export const KATEGORI_INSTANSI_LIST = [
   { kategori: 'Infrastruktur',  id: 'KAT-01', ...INSTANSI_MAP['KAT-01'] },
