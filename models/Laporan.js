@@ -93,10 +93,10 @@ const Laporan = {
         return result;
     },
 
-    cancelLaporan: async (id, alasan) => {
+    cancelLaporan: async (id) => {
         const [result] = await db.query(
-            "UPDATE laporan SET status_laporan = 'dibatalkan', status = 'Dibatalkan', alasan_pembatalan = ?, updated_at = NOW() WHERE id_laporan = ?",
-            [alasan, id]
+            "UPDATE laporan SET status_laporan = 'dibatalkan', status = 'Dibatalkan', updated_at = NOW() WHERE id_laporan = ?",
+            [id]
         );
         return result;
     },

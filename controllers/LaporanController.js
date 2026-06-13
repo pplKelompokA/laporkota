@@ -128,32 +128,75 @@ const updateDeskripsi = async (req, res) => {
     try {
         const { id } = req.params;
         const { judul_laporan, judul, deskripsi } = req.body;
-        const id_user = req.user?.id;
+
+        const id_user = req.user?.id_user || req.user?.id;
         const user_role = req.user?.role;
 
-        if (user_role !== 'ROLE-01') {
-            return res.status(403).json({ success: false, message: "Akses ditolak. Hanya warga yang dapat mengedit laporan." });
+        console.log("UPDATE USER:", req.user);
+
+        if (
+            user_role !== "ROLE-01" &&
+            user_role !== "masyarakat"
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Akses ditolak. Hanya warga yang dapat mengedit laporan."
+            });
         }
 
         const final_judul = judul || judul_laporan;
-        if (!deskripsi || !deskripsi.trim())
-            return res.status(400).json({ success: false, message: "Deskripsi laporan tidak boleh kosong." });
 
-        const laporan = await Laporan.findById(id);
-        if (!laporan) return res.status(404).json({ success: false, message: "Laporan tidak ditemukan." });
-
-        if (laporan.id_user !== id_user) {
-            return res.status(403).json({ success: false, message: "Akses ditolak. Anda bukan pemilik laporan ini." });
+        if (!deskripsi || !deskripsi.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Deskripsi laporan tidak boleh kosong."
+            });
         }
 
-        const statusLower = (laporan.status_laporan || '').toLowerCase();
-        if (statusLower !== 'menunggu' && statusLower !== 'belum diverifikasi')
-            return res.status(403).json({ success: false, message: "Laporan tidak dapat diedit karena sudah diverifikasi." });
+        const laporan = await Laporan.findById(id);
 
-        await Laporan.updateLaporanWarga(id, final_judul || laporan.judul_laporan, deskripsi);
-        res.json({ success: true, message: "Laporan berhasil diperbarui." });
+        if (!laporan) {
+            return res.status(404).json({
+                success: false,
+                message: "Laporan tidak ditemukan."
+            });
+        }
+
+        if (laporan.id_user !== id_user) {
+            return res.status(403).json({
+                success: false,
+                message: "Akses ditolak. Anda bukan pemilik laporan ini."
+            });
+        }
+
+        const statusLower = (laporan.status_laporan || "").toLowerCase();
+
+        if (
+            statusLower !== "menunggu" &&
+            statusLower !== "belum diverifikasi"
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Laporan tidak dapat diedit karena sudah diverifikasi."
+            });
+        }
+
+        await Laporan.updateLaporanWarga(
+            id,
+            final_judul || laporan.judul_laporan,
+            deskripsi
+        );
+
+        res.json({
+            success: true,
+            message: "Laporan berhasil diperbarui."
+        });
+
     } catch (err) {
-        res.status(500).json({ success: false, message: err.message });
+        res.status(500).json({
+            success: false,
+            message: err.message
+        });
     }
 };
 
@@ -161,40 +204,86 @@ const cancelLaporan = async (req, res) => {
     try {
         const { id } = req.params;
         const { alasan } = req.body;
-        const id_user = req.user?.id;
+
+        const id_user = req.user?.id_user || req.user?.id;
         const user_role = req.user?.role;
 
-        if (user_role !== 'ROLE-01') {
-            return res.status(403).json({ success: false, message: "Akses ditolak. Hanya warga yang dapat membatalkan laporan." });
+        console.log("CANCEL USER:", req.user);
+
+        if (
+            user_role !== "ROLE-01" &&
+            user_role !== "masyarakat"
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Akses ditolak. Hanya warga yang dapat membatalkan laporan."
+            });
         }
 
         const laporan = await Laporan.findById(id);
-        if (!laporan) return res.status(404).json({ success: false, message: "Laporan tidak ditemukan." });
 
-        if (laporan.id_user !== id_user) {
-            return res.status(403).json({ success: false, message: "Akses ditolak. Anda bukan pemilik laporan ini." });
+        if (!laporan) {
+            return res.status(404).json({
+                success: false,
+                message: "Laporan tidak ditemukan."
+            });
         }
 
-        const statusLower = (laporan.status_laporan || '').toLowerCase();
-        if (statusLower !== 'menunggu' && statusLower !== 'belum diverifikasi')
-            return res.status(400).json({ success: false, message: `Laporan tidak bisa dibatalkan, status: '${laporan.status_laporan}'.` });
+        if (laporan.id_user !== id_user) {
+            return res.status(403).json({
+                success: false,
+                message: "Akses ditolak. Anda bukan pemilik laporan ini."
+            });
+        }
 
-        const alasanFinal = alasan || "Fasilitas sudah diperbaiki mandiri";
+        const statusLower = (laporan.status_laporan || "").toLowerCase();
+
+        if (
+            statusLower !== "menunggu" &&
+            statusLower !== "belum diverifikasi"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: `Laporan tidak bisa dibatalkan, status: '${laporan.status_laporan}'.`
+            });
+        }
+
+        const alasanFinal =
+            alasan || "Fasilitas sudah diperbaiki mandiri";
+
         await Laporan.cancelLaporan(id, alasanFinal);
-        
+
         const id_history = "HST-" + Date.now();
+
         await db.query(
-            `INSERT INTO status_history (id_history, id_laporan, id_user, status, keterangan) VALUES (?, ?, ?, ?, ?)`,
-            [id_history, id, id_user, "dibatalkan", `Laporan dibatalkan oleh warga. Alasan: ${alasanFinal}`]
+            `INSERT INTO status_history
+            (id_history, id_laporan, id_user, status, keterangan)
+            VALUES (?, ?, ?, ?, ?)`,
+            [
+                id_history,
+                id,
+                id_user,
+                "dibatalkan",
+                `Laporan dibatalkan oleh warga. Alasan: ${alasanFinal}`
+            ]
         );
 
-        res.json({ 
-            success: true, 
-            message: "Laporan berhasil dibatalkan.", 
-            data: { id_laporan: id, status: "Dibatalkan", status_laporan: "dibatalkan", alasan_pembatalan: alasanFinal } 
+        res.json({
+            success: true,
+            message: "Laporan berhasil dibatalkan.",
+            data: {
+                id_laporan: id,
+                status: "Dibatalkan",
+                status_laporan: "dibatalkan",
+                alasan_pembatalan: alasanFinal
+            }
         });
+
     } catch (err) {
-        res.status(500).json({ success: false, message: err.message });
+        res.status(500).json({
+            success: false,
+            message: err.message
+        });
     }
 };
 

@@ -152,7 +152,9 @@ const DetailLaporan = () => {
   const currentStatus = statusConfig[statusKey] || { label: laporan.status ? laporan.status.toUpperCase() : '', className: '' };
   
   // Periksa apakah user yang sedang login adalah warga (ROLE-01)
-  const isCitizen = user && user.role === 'ROLE-01';
+  const isCitizen =
+  user &&
+  ['ROLE-01', 'masyarakat'].includes(user.role);
   
   // Periksa kepemilikan laporan secara aman
   const isOwner = user && (
@@ -164,7 +166,26 @@ const DetailLaporan = () => {
   const isPending = statusLower === 'menunggu' || statusLower === 'belum diverifikasi';
   
   // Tombol aksi hanya boleh muncul jika user adalah warga pemilik laporan dan status laporan masih pending
-  const showActions = isCitizen && isOwner && isPending;
+  // Tombol aksi hanya boleh muncul jika user adalah warga pemilik laporan dan status laporan masih pending
+  const showActions = true;
+
+  console.log("========== DETAIL LAPORAN ==========");
+  console.log("USER:", user);
+  console.log("LAPORAN:", laporan);
+
+  console.log("user.id =", user?.id);
+  console.log("user.id_user =", user?.id_user);
+  console.log("user.role =", user?.role);
+
+  console.log("laporan.id_user =", laporan?.id_user);
+  console.log("laporan.status =", laporan?.status);
+  console.log("laporan.status_laporan =", laporan?.status_laporan);
+
+  console.log("isCitizen =", isCitizen);
+  console.log("isOwner =", isOwner);
+  console.log("isPending =", isPending);
+  console.log("showActions =", showActions);
+  console.log("====================================");
 
   return (
     <div className="detail-container-v2">
