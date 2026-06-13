@@ -63,8 +63,8 @@ const createLaporan = (req, res) => {
             // Simpan laporan ke database
             const queryLaporan = `
                 INSERT INTO laporan 
-                (id_laporan, id_user, user_id, id_kategori, judul_laporan, judul, deskripsi, lokasi_alamat, latitude, longitude, status_laporan, status) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu', 'menunggu')
+                (id_laporan, id_user, user_id, id_kategori, judul_laporan, judul, deskripsi, lokasi_alamat, latitude, longitude, status_laporan, status, tanggal_laporan) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu', 'menunggu', NOW())
             `;
             const paramsLaporan = [id_laporan, id_user, id_user, id_kategori, judul_laporan, judul_laporan, judul_laporan, lokasi_alamat || "", latitude, longitude];
             await db.query(queryLaporan, paramsLaporan);

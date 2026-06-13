@@ -11,7 +11,7 @@ const statusConfig = {
   dibatalkan: { label: 'DIBATALKAN', className: 'badge-dibatalkan' }
 };
 
-const LaporanCard = ({ laporan, isPrivate }) => {
+const LaporanCard = ({ laporan, isPrivate, distanceKm }) => {
   const navigate = useNavigate();
   const {
     id_laporan,
@@ -54,6 +54,16 @@ const LaporanCard = ({ laporan, isPrivate }) => {
             <Calendar size={14} className="detail-icon" />
             <span>{formatDate(created_at)}</span>
           </div>
+          {distanceKm != null && (
+            <div className="detail-row">
+              <span className="distance-badge">
+                📍 {distanceKm < 1
+                  ? `${Math.round(distanceKm * 1000)} m dari lokasi Anda`
+                  : `${distanceKm.toFixed(1)} km dari lokasi Anda`
+                }
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
