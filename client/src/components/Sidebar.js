@@ -12,7 +12,8 @@ import {
   BarChart2, 
   Folder, 
   UserCheck, 
-  History 
+  History,
+  List
 } from "lucide-react";
 import "../styles/Sidebar.css";
 
@@ -36,6 +37,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
       ]
     : [
         { id: "beranda", label: "Beranda", path: "/dashboard", icon: <Home size={18} /> },
+        { id: "daftar-laporan", label: "Daftar Laporan", path: "/laporan", icon: <List size={18} /> },
         { id: "laporanku", label: "Riwayat Laporan", path: "/laporanku", icon: <ClipboardList size={18} /> },
         { id: "buat-laporan", label: "Buat Laporan", path: "/buat-laporan", icon: <PlusCircle size={18} /> },
         { id: "panduan", label: "Panduan & FAQ", path: "/panduan", icon: <BookOpen size={18} /> },

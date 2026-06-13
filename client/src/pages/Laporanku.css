@@ -93,3 +93,121 @@
 
 .metric-dibatalkan { border-left: 4px solid #94a3b8; }
 .metric-dibatalkan .metric-count { color: #475569; }
+
+/* ========================
+   LAPORANKU FILTER BAR
+   (Tambahan — tidak mengubah CSS yang ada)
+======================== */
+.laporanku-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(30,58,95,0.04);
+}
+
+.laporanku-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.laporanku-filter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.laporanku-filter-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.laporanku-filter-tab {
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.laporanku-filter-tab:hover {
+  border-color: #1e3a5f;
+  color: #1e3a5f;
+  background: #eff6ff;
+}
+
+.laporanku-filter-tab.active {
+  background: #1e3a5f;
+  border-color: #1e3a5f;
+  color: #fff;
+  font-weight: 600;
+}
+
+.laporanku-sort-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.laporanku-sort-select {
+  height: 34px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-family: inherit;
+  color: #475569;
+  background: #f8fafc;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.laporanku-sort-select:focus {
+  border-color: #1e3a5f;
+}
+
+.laporanku-reset-btn {
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background: #fff1f1;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.laporanku-reset-btn:hover {
+  background: #fee2e2;
+  border-color: #ef4444;
+}
+
+@media (max-width: 576px) {
+  .laporanku-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .laporanku-filter-tabs {
+    gap: 4px;
+  }
+}

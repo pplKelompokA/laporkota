@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import LaporanCard from '../components/LaporanCard';
 import { Search, Map as MapIcon, List as ListIcon } from 'lucide-react';
@@ -27,6 +27,7 @@ const LaporanPage = () => {
   const [filterStatus, setFilterStatus] = useState('Semua Status');
   const [filterKategori, setFilterKategori] = useState('Semua Kategori');
   const [viewMode, setViewMode] = useState('list'); // 'list' or 'map'
+  const [sortOrder, setSortOrder] = useState('terbaru');
 
   useEffect(() => {
     const fetchLaporan = async () => {
@@ -45,20 +46,44 @@ const LaporanPage = () => {
     fetchLaporan();
   }, []);
 
-  const filteredLaporan = laporanList.filter((laporan) => {
-    const titleMatch = laporan.judul_laporan ? laporan.judul_laporan.toLowerCase().includes(keyword.toLowerCase()) : false;
-    const descMatch = laporan.deskripsi ? laporan.deskripsi.toLowerCase().includes(keyword.toLowerCase()) : false;
-    
-    const matchKeyword = keyword === '' || titleMatch || descMatch;
+  const filteredLaporan = useMemo(() => {
+    const result = laporanList.filter((laporan) => {
+      const titleMatch = laporan.judul_laporan ? laporan.judul_laporan.toLowerCase().includes(keyword.toLowerCase()) : false;
+      const descMatch = laporan.deskripsi ? laporan.deskripsi.toLowerCase().includes(keyword.toLowerCase()) : false;
+      const matchKeyword = keyword === '' || titleMatch || descMatch;
 
-    const statusVal = laporan.status_laporan || laporan.status || '';
-    const matchStatus = filterStatus === 'Semua Status' || statusVal.toLowerCase() === filterStatus.toLowerCase();
+      const statusVal = laporan.status_laporan || laporan.status || '';
+      const matchStatus = filterStatus === 'Semua Status' || statusVal.toLowerCase() === filterStatus.toLowerCase();
 
-    const katVal = laporan.kategori || laporan.id_kategori || '';
-    const matchKategori = filterKategori === 'Semua Kategori' || katVal === filterKategori || (laporan.Kategori && laporan.Kategori.nama_kategori === filterKategori);
+      const katVal = laporan.kategori || laporan.id_kategori || '';
+      const matchKategori = filterKategori === 'Semua Kategori' || katVal === filterKategori || (laporan.Kategori && laporan.Kategori.nama_kategori === filterKategori);
 
-    return matchKeyword && matchStatus && matchKategori;
-  });
+      return matchKeyword && matchStatus && matchKategori;
+    });
+
+    result.sort((a, b) => {
+      const dateA = new Date(a.created_at || a.tanggal_laporan || 0);
+      const dateB = new Date(b.created_at || b.tanggal_laporan || 0);
+      const judulA = (a.judul_laporan || a.deskripsi || '').toLowerCase();
+      const judulB = (b.judul_laporan || b.deskripsi || '').toLowerCase();
+      if (sortOrder === 'terbaru') return dateB - dateA;
+      if (sortOrder === 'terlama') return dateA - dateB;
+      if (sortOrder === 'az')      return judulA.localeCompare(judulB);
+      if (sortOrder === 'za')      return judulB.localeCompare(judulA);
+      return 0;
+    });
+
+    return result;
+  }, [laporanList, keyword, filterStatus, filterKategori, sortOrder]);
+
+  const hasActiveFilter = keyword !== '' || filterStatus !== 'Semua Status' || filterKategori !== 'Semua Kategori' || sortOrder !== 'terbaru';
+
+  const handleResetAll = () => {
+    setKeyword('');
+    setFilterStatus('Semua Status');
+    setFilterKategori('Semua Kategori');
+    setSortOrder('terbaru');
+  };
 
   const mapCenter = [-6.200000, 106.816666]; // Default Jakarta
 
@@ -96,7 +121,7 @@ const LaporanPage = () => {
           />
         </div>
         
-        <div className="filter-buttons-v2" style={{ display: 'flex', gap: '10px' }}>
+        <div className="filter-buttons-v2" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
           <select 
             className="filter-select"
             value={filterStatus} 
@@ -125,6 +150,47 @@ const LaporanPage = () => {
             <option value="Jalan Rusak">Jalan Rusak</option>
             <option value="Lampu Jalan">Lampu Jalan</option>
           </select>
+
+          {/* Sort select */}
+          <select
+            id="laporan-sort-select"
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+            style={{ padding: '8px 12px', borderRadius: '20px', border: '1px solid #e2e8f0', outline: 'none', cursor: 'pointer', backgroundColor: 'white', color: '#334155', fontSize: '14px', fontWeight: '500' }}
+          >
+            <option value="terbaru">⬇ Terbaru</option>
+            <option value="terlama">⬆ Terlama</option>
+            <option value="az">A – Z</option>
+            <option value="za">Z – A</option>
+          </select>
+
+          {/* Tombol Reset semua filter */}
+          {hasActiveFilter && (
+            <button
+              id="laporan-reset-all"
+              onClick={handleResetAll}
+              style={{
+                padding: '8px 16px',
+                borderRadius: '20px',
+                border: '1px solid #fecaca',
+                background: '#fff1f1',
+                color: '#dc2626',
+                fontSize: '13px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                fontFamily: 'inherit',
+                transition: 'all 0.18s',
+                whiteSpace: 'nowrap',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = '#fee2e2'; e.currentTarget.style.borderColor = '#ef4444'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = '#fff1f1'; e.currentTarget.style.borderColor = '#fecaca'; }}
+            >
+              ✕ Reset Filter
+            </button>
+          )}
         </div>
       </div>
 
