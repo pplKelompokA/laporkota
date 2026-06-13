@@ -60,7 +60,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         <nav className="sidebar-nav">
           {menuItems.map((item) => {
             const isActive = location.pathname === item.path || 
-              (item.path !== "/admin" && item.path !== "/dashboard" && location.pathname.startsWith(item.path));
+              (item.path !== "/admin" && item.path !== "/dashboard" && location.pathname.startsWith(item.path + '/'));
             return (
               <Link
                 key={item.id}

@@ -64,7 +64,7 @@ const Laporan = {
         const [rows] = await db.query(`
             SELECT 
                 COUNT(*) as total,
-                SUM(CASE WHEN DATE(tanggal_laporan) = CURDATE() THEN 1 ELSE 0 END) as hari_ini,
+                SUM(CASE WHEN DATE(created_at) = CURDATE() THEN 1 ELSE 0 END) as hari_ini,
                 SUM(CASE WHEN status_laporan = 'menunggu' THEN 1 ELSE 0 END) as menunggu,
                 SUM(CASE WHEN status_laporan = 'diproses' THEN 1 ELSE 0 END) as diproses,
                 SUM(CASE WHEN status_laporan = 'selesai' THEN 1 ELSE 0 END) as selesai,

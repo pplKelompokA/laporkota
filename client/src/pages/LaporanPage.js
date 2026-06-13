@@ -18,6 +18,18 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
+// Hitung jarak antara dua koordinat (km) — Haversine formula
+const haversineKm = (lat1, lon1, lat2, lon2) => {
+  const R = 6371;
+  const toRad = (v) => (v * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
 const LaporanPage = () => {
   const navigate = useNavigate();
   const [laporanList, setLaporanList] = useState([]);
@@ -28,6 +40,10 @@ const LaporanPage = () => {
   const [filterKategori, setFilterKategori] = useState('Semua Kategori');
   const [viewMode, setViewMode] = useState('list'); // 'list' or 'map'
   const [sortOrder, setSortOrder] = useState('terbaru');
+
+  // Lokasi pengguna untuk sort terdekat
+  const [userLocation, setUserLocation] = useState(null);       // { lat, lng }
+  const [locationStatus, setLocationStatus] = useState('idle'); // 'idle' | 'loading' | 'granted' | 'denied'
 
   useEffect(() => {
     const fetchLaporan = async () => {
@@ -70,11 +86,21 @@ const LaporanPage = () => {
       if (sortOrder === 'terlama') return dateA - dateB;
       if (sortOrder === 'az')      return judulA.localeCompare(judulB);
       if (sortOrder === 'za')      return judulB.localeCompare(judulA);
+      if (sortOrder === 'terdekat' && userLocation) {
+        const hasCoordA = a.latitude && a.longitude;
+        const hasCoordB = b.latitude && b.longitude;
+        if (!hasCoordA && !hasCoordB) return 0;
+        if (!hasCoordA) return 1;  // laporan tanpa koordinat ke bawah
+        if (!hasCoordB) return -1;
+        const distA = haversineKm(userLocation.lat, userLocation.lng, parseFloat(a.latitude), parseFloat(a.longitude));
+        const distB = haversineKm(userLocation.lat, userLocation.lng, parseFloat(b.latitude), parseFloat(b.longitude));
+        return distA - distB;
+      }
       return 0;
     });
 
     return result;
-  }, [laporanList, keyword, filterStatus, filterKategori, sortOrder]);
+  }, [laporanList, keyword, filterStatus, filterKategori, sortOrder, userLocation]);
 
   const hasActiveFilter = keyword !== '' || filterStatus !== 'Semua Status' || filterKategori !== 'Semua Kategori' || sortOrder !== 'terbaru';
 
@@ -83,6 +109,30 @@ const LaporanPage = () => {
     setFilterStatus('Semua Status');
     setFilterKategori('Semua Kategori');
     setSortOrder('terbaru');
+  };
+
+  // Request geolocation saat user pilih sort 'terdekat'
+  const handleSortChange = (e) => {
+    const val = e.target.value;
+    setSortOrder(val);
+    if (val === 'terdekat') {
+      if (!navigator.geolocation) {
+        setLocationStatus('denied');
+        return;
+      }
+      setLocationStatus('loading');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+          setLocationStatus('granted');
+        },
+        () => {
+          setLocationStatus('denied');
+          setSortOrder('terbaru'); // fallback ke terbaru kalau ditolak
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
   };
 
   const mapCenter = [-6.200000, 106.816666]; // Default Jakarta
@@ -151,18 +201,31 @@ const LaporanPage = () => {
             <option value="Lampu Jalan">Lampu Jalan</option>
           </select>
 
-          {/* Sort select */}
-          <select
-            id="laporan-sort-select"
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: '20px', border: '1px solid #e2e8f0', outline: 'none', cursor: 'pointer', backgroundColor: 'white', color: '#334155', fontSize: '14px', fontWeight: '500' }}
-          >
-            <option value="terbaru">⬇ Terbaru</option>
-            <option value="terlama">⬆ Terlama</option>
-            <option value="az">A – Z</option>
-            <option value="za">Z – A</option>
-          </select>
+          {/* Sort select + indikator lokasi */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <select
+              id="laporan-sort-select"
+              value={sortOrder}
+              onChange={handleSortChange}
+              style={{ padding: '8px 12px', borderRadius: '20px', border: '1px solid #e2e8f0', outline: 'none', cursor: 'pointer', backgroundColor: 'white', color: '#334155', fontSize: '14px', fontWeight: '500' }}
+            >
+              <option value="terbaru">⬇ Terbaru</option>
+              <option value="terlama">⬆ Terlama</option>
+              <option value="az">A – Z</option>
+              <option value="za">Z – A</option>
+              <option value="terdekat">📍 Terdekat</option>
+            </select>
+            {/* Indikator status lokasi */}
+            {locationStatus === 'loading' && (
+              <span style={{ fontSize: '12px', color: '#64748b', whiteSpace: 'nowrap' }}>📡 Mendapatkan lokasi...</span>
+            )}
+            {locationStatus === 'granted' && sortOrder === 'terdekat' && (
+              <span style={{ fontSize: '12px', color: '#16a34a', whiteSpace: 'nowrap' }}>✅ Lokasi aktif</span>
+            )}
+            {locationStatus === 'denied' && (
+              <span style={{ fontSize: '12px', color: '#dc2626', whiteSpace: 'nowrap' }}>⚠️ Izin lokasi ditolak</span>
+            )}
+          </div>
 
           {/* Tombol Reset semua filter */}
           {hasActiveFilter && (
@@ -201,9 +264,18 @@ const LaporanPage = () => {
           ) : error ? (
             <p>Error: {error}</p>
           ) : filteredLaporan.length > 0 ? (
-            filteredLaporan.map((laporan) => (
-              <LaporanCard key={laporan.id_laporan} laporan={laporan} />
-            ))
+            filteredLaporan.map((laporan) => {
+              const distanceKm = sortOrder === 'terdekat' && userLocation && laporan.latitude && laporan.longitude
+                ? haversineKm(userLocation.lat, userLocation.lng, parseFloat(laporan.latitude), parseFloat(laporan.longitude))
+                : null;
+              return (
+                <LaporanCard
+                  key={laporan.id_laporan}
+                  laporan={laporan}
+                  distanceKm={distanceKm}
+                />
+              );
+            })
           ) : (
             <p className="no-data">Tidak ada laporan ditemukan.</p>
           )}
