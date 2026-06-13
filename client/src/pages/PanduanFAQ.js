@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { ChevronDown, BookOpen, HelpCircle } from 'lucide-react';
+import { ChevronDown, BookOpen, HelpCircle, UserPlus, MapPin, Bell, CheckCircle, Phone, List, Tag, Lightbulb } from 'lucide-react';
 import './PanduanFAQ.css';
 
 const steps = [
   {
     no: 1,
-    emoji: '📝',
+    icon: UserPlus,
     title: 'Daftar & Login',
     desc: 'Buat akun warga menggunakan nomor HP dan password. Setelah itu login untuk mengakses seluruh fitur LaporKota.',
     color: '#3b82f6',
@@ -13,7 +13,7 @@ const steps = [
   },
   {
     no: 2,
-    emoji: '📍',
+    icon: MapPin,
     title: 'Buat Laporan',
     desc: 'Klik menu "Buat Laporan", isi judul, pilih kategori, aktifkan GPS untuk koordinat lokasi, lalu kirim laporan.',
     color: '#8b5cf6',
@@ -21,7 +21,7 @@ const steps = [
   },
   {
     no: 3,
-    emoji: '🔔',
+    icon: Bell,
     title: 'Pantau Status',
     desc: 'Cek menu "Riwayat Laporan" untuk melihat status terkini laporan Anda beserta timeline perkembangannya.',
     color: '#f59e0b',
@@ -29,7 +29,7 @@ const steps = [
   },
   {
     no: 4,
-    emoji: '✅',
+    icon: CheckCircle,
     title: 'Laporan Selesai',
     desc: 'Petugas akan mengunggah bukti perbaikan setelah selesai. Status laporan akan berubah menjadi "Selesai".',
     color: '#10b981',
@@ -43,7 +43,6 @@ const statuses = [
   { dot: '#8b5cf6', label: 'Diproses',    desc: 'Petugas sedang menangani laporan' },
   { dot: '#10b981', label: 'Selesai',     desc: 'Laporan sudah selesai ditangani' },
   { dot: '#ef4444', label: 'Ditolak',     desc: 'Laporan tidak dapat ditindaklanjuti' },
-  { dot: '#6b7280', label: 'Dibatalkan',  desc: 'Warga membatalkan laporan sendiri' },
 ];
 
 const faqs = [
@@ -52,16 +51,8 @@ const faqs = [
     a: 'Rata-rata laporan diverifikasi dalam 1x24 jam oleh admin. Setelah diverifikasi, petugas lapangan akan segera ditugaskan untuk menangani laporan Anda.',
   },
   {
-    q: 'Apakah saya bisa mengedit laporan yang sudah dikirim?',
-    a: 'Ya, selama laporan masih berstatus "Menunggu" (belum diverifikasi), Anda dapat mengedit judul laporan melalui halaman Riwayat Laporan → klik tombol Edit.',
-  },
-  {
-    q: 'Bagaimana cara membatalkan laporan?',
-    a: 'Buka halaman Riwayat Laporan, pilih laporan yang ingin dibatalkan, lalu klik tombol "Batalkan Laporan". Pembatalan hanya bisa dilakukan selama laporan masih berstatus Menunggu.',
-  },
-  {
     q: 'Mengapa lokasi GPS saya tidak muncul?',
-    a: 'Pastikan Anda mengizinkan akses lokasi di browser. Klik ikon gembok (🔒) di address bar → Izinkan Lokasi. Jika masih gagal, coba refresh halaman dan klik tombol "Ambil Lokasi Saya" kembali.',
+    a: 'Pastikan Anda mengizinkan akses lokasi di browser. Klik ikon gembok di address bar lalu pilih Izinkan Lokasi. Jika masih gagal, coba refresh halaman dan klik tombol "Ambil Lokasi Saya" kembali.',
   },
   {
     q: 'Apakah foto wajib dilampirkan saat membuat laporan?',
@@ -98,21 +89,31 @@ export default function PanduanFAQ() {
       </div>
 
       {/* Steps */}
-      <h2 className="panduan-section-title">📋 Langkah-Langkah Membuat Laporan</h2>
+      <h2 className="panduan-section-title">
+        <List size={18} style={{ color: '#3b82f6' }} /> Langkah-Langkah Membuat Laporan
+      </h2>
       <div className="steps-grid">
-        {steps.map((s) => (
-          <div className="step-card" key={s.no}>
-            <div className="step-number" style={{ background: s.color }}>
-              {s.no}
+        {steps.map((s) => {
+          const StepIcon = s.icon;
+          return (
+            <div className="step-card" key={s.no}>
+              <div className="step-number" style={{ background: s.color }}>
+                {s.no}
+              </div>
+              <div className="step-icon-wrap" style={{ background: s.bg, color: s.color }}>
+                <StepIcon size={18} strokeWidth={1.8} />
+              </div>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
             </div>
-            <h3>{s.emoji} {s.title}</h3>
-            <p>{s.desc}</p>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Status */}
-      <h2 className="panduan-section-title">🔖 Arti Status Laporan</h2>
+      <h2 className="panduan-section-title">
+        <Tag size={16} style={{ color: '#8b5cf6' }} /> Arti Status Laporan
+      </h2>
       <div className="status-grid">
         {statuses.map((s) => (
           <div className="status-pill" key={s.label}>
@@ -126,9 +127,11 @@ export default function PanduanFAQ() {
       </div>
 
       {/* Tips */}
-      <h2 className="panduan-section-title">💡 Tips Laporan Cepat Diproses</h2>
+      <h2 className="panduan-section-title">
+        <Lightbulb size={16} style={{ color: '#f59e0b' }} /> Tips Laporan Cepat Diproses
+      </h2>
       <div className="tips-box">
-        <h3>✨ Agar laporan Anda ditangani lebih cepat:</h3>
+        <h3>Agar laporan Anda ditangani lebih cepat:</h3>
         <ul className="tips-list">
           <li>Tulis judul yang jelas dan spesifik — sebutkan lokasi di judul jika bisa</li>
           <li>Lampirkan foto yang menunjukkan kondisi kerusakan secara jelas</li>
@@ -164,7 +167,9 @@ export default function PanduanFAQ() {
 
       {/* Contact */}
       <div className="contact-box">
-        <div className="contact-icon">📞</div>
+        <div className="contact-icon">
+          <Phone size={22} strokeWidth={1.8} />
+        </div>
         <div>
           <h3>Butuh Bantuan Lebih Lanjut?</h3>
           <p>

@@ -5,10 +5,31 @@
 }
 
 .dashboard-title-v2 {
-  font-size: 26px;
+  font-size: 15px;
   font-weight: 800;
   color: #1e3a5f;
   margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.dashboard-title-v2::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  background: linear-gradient(180deg, #3b82f6, #1e3a5f);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.dashboard-title-v2::after {
+  content: '';
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(to right, #e2e8f0, transparent);
 }
 
 .stats-grid-v2 {
@@ -76,14 +97,35 @@
 }
 
 .latest-reports-section-v2 {
-  margin-top: 20px;
+  margin-top: 48px;
 }
 
 .section-title-v2 {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
   color: #1e3a5f;
   margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.section-title-v2::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  background: linear-gradient(180deg, #3b82f6, #1e3a5f);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.section-title-v2::after {
+  content: '';
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(to right, #e2e8f0, transparent);
 }
 
 .reports-column-v2 {
@@ -117,7 +159,8 @@
 
 /* ── Instansi Penanggung Jawab Section ── */
 .instansi-section-v2 {
-  margin-bottom: 40px;
+  margin-top: 48px;
+  margin-bottom: 48px;
 }
 
 .instansi-grid-v2 {
