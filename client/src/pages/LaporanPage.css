@@ -100,53 +100,196 @@
   font-weight: 500;
 }
 
-/* ── Sort Bar ────────────────────────────────────────── */
-.sort-bar {
+/* ── Filter Row ─────────────────────────────────────── */
+.filter-row-v2 {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-group-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.filter-label-v2 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  user-select: none;
+}
+
+.filter-select-v2 {
+  padding: 8px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  outline: none;
+  cursor: pointer;
+  background-color: #fff;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-family: inherit;
+  transition: border-color 0.18s, box-shadow 0.18s;
+  min-width: 130px;
+}
+
+.filter-select-v2:hover {
+  border-color: #cbd5e1;
+}
+
+.filter-select-v2:focus {
+  border-color: #72a1b5;
+  box-shadow: 0 0 0 3px rgba(114, 161, 181, 0.12);
+}
+
+.filter-sort-wrap {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
 }
 
-.sort-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-right: 4px;
-}
-
-.sort-btn {
+.filter-reset-v2 {
   display: flex;
   align-items: center;
-  gap: 6px;
-  background: white;
-  border: 1.5px solid var(--border-color);
-  border-radius: 20px;
-  padding: 7px 16px;
+  gap: 5px;
+  padding: 8px 14px;
+  border: 1.5px solid #fecaca;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #dc2626;
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.18s ease;
+  font-family: inherit;
+  transition: all 0.18s;
+  white-space: nowrap;
+  align-self: flex-end;
 }
 
-.sort-btn:hover {
-  border-color: var(--primary-blue);
-  color: var(--primary-blue-dark);
+.filter-reset-v2:hover {
+  background: #fee2e2;
+  border-color: #ef4444;
+}
+
+/* Location status indicators */
+.loc-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.loc-loading { color: #64748b; }
+.loc-granted { color: #16a34a; }
+.loc-denied  { color: #dc2626; }
+
+@keyframes loc-spin {
+  to { transform: rotate(360deg); }
+}
+
+.loc-spin {
+  animation: loc-spin 1s linear infinite;
+}
+
+/* ── Custom Select Dropdown ─────────────────────────── */
+.cselect-wrap {
+  position: relative;
+  min-width: 140px;
+}
+
+.cselect-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.cselect-trigger:hover {
+  border-color: #cbd5e1;
+}
+
+.cselect-trigger.open {
+  border-color: #72a1b5;
+  box-shadow: 0 0 0 3px rgba(114, 161, 181, 0.12);
+}
+
+.cselect-value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cselect-chevron {
+  color: #94a3b8;
+  transition: transform 0.2s ease;
+}
+
+.cselect-chevron.open {
+  transform: rotate(180deg);
+}
+
+.cselect-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  min-width: 150px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  padding: 6px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cselect-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: all 0.1s;
+}
+
+.cselect-option:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.cselect-option.selected {
   background: #f0f7fb;
+  color: #0369a1;
+  font-weight: 600;
 }
-
-.sort-btn.active {
-  background: var(--primary-blue-dark);
-  border-color: var(--primary-blue-dark);
-  color: white;
-  box-shadow: 0 2px 8px rgba(49, 94, 115, 0.25);
-}
-
-.sort-btn.active:hover {
-  background: var(--primary-blue);
-  border-color: var(--primary-blue);
-}
-
