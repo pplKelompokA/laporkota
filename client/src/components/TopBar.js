@@ -1,11 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Search, ChevronDown, User, Settings, LogOut, MapPin, Phone } from 'lucide-react';
+import { ChevronDown, User, Settings, LogOut, MapPin, Phone } from 'lucide-react';
 import './TopBar.css';
 
 
-const TopBar = ({ pageTitle = 'Dashboard', showSearch = true, onToggleSidebar }) => {
+const TopBar = ({ pageTitle = 'Dashboard', onToggleSidebar }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -40,18 +40,6 @@ const TopBar = ({ pageTitle = 'Dashboard', showSearch = true, onToggleSidebar })
         </div>
       </div>
 
-      {/* Search */}
-      {showSearch && (
-        <div className="search-container">
-          <Search size={16} className="search-icon" />
-          <input
-            type="text"
-            placeholder="Cari laporan..."
-            className="search-input"
-            id="topbar-search"
-          />
-        </div>
-      )}
 
       {/* Right Section */}
       <div className="topbar-right">

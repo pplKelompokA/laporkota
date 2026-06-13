@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import LaporanCard from '../components/LaporanCard';
-import { Search, Map as MapIcon, List as ListIcon } from 'lucide-react';
+import { Search, Map as MapIcon, List as ListIcon, SlidersHorizontal, ArrowUpDown, MapPin, CheckCircle2, AlertTriangle, Loader2, X } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -28,6 +28,54 @@ const haversineKm = (lat1, lon1, lat2, lon2) => {
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
+// ── Custom Dropdown Component ─────────────────────────────────
+const CustomSelect = ({ value, onChange, options }) => {
+  const [open, setOpen] = useState(false);
+  const ref = React.useRef(null);
+
+  useEffect(() => {
+    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const selected = options.find(o => o.value === value);
+
+  return (
+    <div className="cselect-wrap" ref={ref}>
+      <button
+        type="button"
+        className={`cselect-trigger ${open ? 'open' : ''}`}
+        onClick={() => setOpen(p => !p)}
+      >
+        <span className="cselect-value">{selected ? selected.label : ''}</span>
+        <svg className={`cselect-chevron ${open ? 'open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+      {open && (
+        <div className="cselect-panel">
+          {options.map(opt => (
+            <button
+              key={opt.value}
+              type="button"
+              className={`cselect-option ${opt.value === value ? 'selected' : ''}`}
+              onClick={() => { onChange(opt.value); setOpen(false); }}
+            >
+              {opt.label}
+              {opt.value === value && (
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 };
 
 const LaporanPage = () => {
@@ -170,88 +218,88 @@ const LaporanPage = () => {
             onChange={(e) => setKeyword(e.target.value)}
           />
         </div>
-        
-        <div className="filter-buttons-v2" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <select 
-            className="filter-select"
-            value={filterStatus} 
-            onChange={(e) => setFilterStatus(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: '20px', border: '1px solid #e2e8f0', outline: 'none', cursor: 'pointer', backgroundColor: 'white', color: '#334155', fontSize: '14px', fontWeight: '500' }}
-          >
-            <option value="Semua Status">Semua Status</option>
-            <option value="menunggu">Menunggu</option>
-            <option value="diproses">Diproses</option>
-            <option value="selesai">Selesai</option>
-            <option value="ditolak">Ditolak</option>
-          </select>
-
-          <select 
-            className="filter-select"
-            value={filterKategori} 
-            onChange={(e) => setFilterKategori(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: '20px', border: '1px solid #e2e8f0', outline: 'none', cursor: 'pointer', backgroundColor: 'white', color: '#334155', fontSize: '14px', fontWeight: '500' }}
-          >
-            <option value="Semua Kategori">Semua Kategori</option>
-            <option value="KAT-01">Infrastruktur</option>
-            <option value="KAT-02">Penerangan</option>
-            <option value="KAT-03">Kebersihan</option>
-            <option value="KAT-04">Drainase</option>
-            <option value="KAT-05">Fasilitas Umum</option>
-            <option value="Jalan Rusak">Jalan Rusak</option>
-            <option value="Lampu Jalan">Lampu Jalan</option>
-          </select>
-
-          {/* Sort select + indikator lokasi */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <select
-              id="laporan-sort-select"
-              value={sortOrder}
-              onChange={handleSortChange}
-              style={{ padding: '8px 12px', borderRadius: '20px', border: '1px solid #e2e8f0', outline: 'none', cursor: 'pointer', backgroundColor: 'white', color: '#334155', fontSize: '14px', fontWeight: '500' }}
-            >
-              <option value="terbaru">⬇ Terbaru</option>
-              <option value="terlama">⬆ Terlama</option>
-              <option value="az">A – Z</option>
-              <option value="za">Z – A</option>
-              <option value="terdekat">📍 Terdekat</option>
-            </select>
-            {/* Indikator status lokasi */}
-            {locationStatus === 'loading' && (
-              <span style={{ fontSize: '12px', color: '#64748b', whiteSpace: 'nowrap' }}>📡 Mendapatkan lokasi...</span>
-            )}
-            {locationStatus === 'granted' && sortOrder === 'terdekat' && (
-              <span style={{ fontSize: '12px', color: '#16a34a', whiteSpace: 'nowrap' }}>✅ Lokasi aktif</span>
-            )}
-            {locationStatus === 'denied' && (
-              <span style={{ fontSize: '12px', color: '#dc2626', whiteSpace: 'nowrap' }}>⚠️ Izin lokasi ditolak</span>
-            )}
+               <div className="filter-row-v2">
+          {/* Status */}
+          <div className="filter-group-v2">
+            <label className="filter-label-v2">
+              <SlidersHorizontal size={12} /> Status
+            </label>
+            <CustomSelect
+              value={filterStatus}
+              onChange={setFilterStatus}
+              options={[
+                { value: 'Semua Status', label: 'Semua Status' },
+                { value: 'menunggu',     label: 'Menunggu' },
+                { value: 'diproses',     label: 'Diproses' },
+                { value: 'selesai',      label: 'Selesai' },
+                { value: 'ditolak',      label: 'Ditolak' },
+              ]}
+            />
           </div>
 
-          {/* Tombol Reset semua filter */}
+          {/* Kategori */}
+          <div className="filter-group-v2">
+            <label className="filter-label-v2">
+              <SlidersHorizontal size={12} /> Kategori
+            </label>
+            <CustomSelect
+              value={filterKategori}
+              onChange={setFilterKategori}
+              options={[
+                { value: 'Semua Kategori', label: 'Semua Kategori' },
+                { value: 'Bencana',        label: 'Bencana' },
+                { value: 'Drainase',       label: 'Drainase' },
+                { value: 'Fasilitas Umum', label: 'Fasilitas Umum' },
+                { value: 'Infrastruktur',  label: 'Infrastruktur' },
+                { value: 'Keamanan',       label: 'Keamanan' },
+                { value: 'Kebersihan',     label: 'Kebersihan' },
+                { value: 'Penerangan',     label: 'Penerangan' },
+              ]}
+            />
+          </div>
+
+          {/* Urutkan */}
+          <div className="filter-group-v2">
+            <label className="filter-label-v2">
+              <ArrowUpDown size={12} /> Urutkan
+            </label>
+            <div className="filter-sort-wrap">
+              <CustomSelect
+                value={sortOrder}
+                onChange={handleSortChange}
+                options={[
+                  { value: 'terbaru',  label: 'Terbaru' },
+                  { value: 'terlama',  label: 'Terlama' },
+                  { value: 'az',       label: 'A – Z' },
+                  { value: 'za',       label: 'Z – A' },
+                  { value: 'terdekat', label: 'Terdekat' },
+                ]}
+              />
+              {locationStatus === 'loading' && (
+                <span className="loc-status loc-loading">
+                  <Loader2 size={12} className="loc-spin" /> Mendapatkan lokasi...
+                </span>
+              )}
+              {locationStatus === 'granted' && sortOrder === 'terdekat' && (
+                <span className="loc-status loc-granted">
+                  <CheckCircle2 size={12} /> Lokasi aktif
+                </span>
+              )}
+              {locationStatus === 'denied' && (
+                <span className="loc-status loc-denied">
+                  <AlertTriangle size={12} /> Izin lokasi ditolak
+                </span>
+              )}
+            </div>
+          </div>
+
           {hasActiveFilter && (
             <button
               id="laporan-reset-all"
+              className="filter-reset-v2"
               onClick={handleResetAll}
-              style={{
-                padding: '8px 16px',
-                borderRadius: '20px',
-                border: '1px solid #fecaca',
-                background: '#fff1f1',
-                color: '#dc2626',
-                fontSize: '13px',
-                fontWeight: '600',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                fontFamily: 'inherit',
-                transition: 'all 0.18s',
-                whiteSpace: 'nowrap',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.background = '#fee2e2'; e.currentTarget.style.borderColor = '#ef4444'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = '#fff1f1'; e.currentTarget.style.borderColor = '#fecaca'; }}
             >
-              ✕ Reset Filter
+              <X size={13} /> Reset
             </button>
           )}
         </div>
