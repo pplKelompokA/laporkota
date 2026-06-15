@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, CheckCircle, Clock, FileText, Loader, XCircle } from 'lucide-react';
+import {
+  Bookmark, CheckCircle, Clock, FileText, Loader, XCircle,
+  HardHat, Lightbulb, Leaf, Waves, Landmark, Flame, Shield, Building2,
+} from 'lucide-react';
 import LaporanCard from '../components/LaporanCard';
 import { KATEGORI_INSTANSI_LIST } from '../utils/instansiMap';
 import './UserDashboard.css';
@@ -64,6 +67,8 @@ const UserDashboard = () => {
   return (
     <div className="dashboard-wrapper-v2">
       <h1 className="dashboard-title-v2">Beranda</h1>
+
+      {/* ── Stat Cards ── */}
       <div className="stats-grid-v2">
         {statCards.map(([key, label, Icon, className]) => (
           <div className={`stat-card-v2 ${className}`} key={key}>
@@ -78,70 +83,68 @@ const UserDashboard = () => {
 
       {error && <p style={{ color: '#dc2626' }}>{error}</p>}
 
+      {/* ── Section Instansi Penanggung Jawab ── */}
+      <section className="latest-reports-section-v2">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <h2 className="section-title-v2">Instansi Penanggung Jawab</h2>
+        </div>
+        <div className="instansi-grid-v2">
+          {KATEGORI_INSTANSI_LIST.map((item) => {
+            const InstansiIcon = INSTANSI_ICONS[item.id] || Building2;
+            return (
+              <div
+                key={item.id}
+                className="instansi-card-v2"
+                onClick={() => setSelectedInstansi(item)}
+                style={{
+                  background: item.bg,
+                  borderColor: item.border,
+                  '--card-color': item.color,
+                  cursor: 'pointer',
+                }}
+              >
+                <div className="instansi-card-icon-wrap" style={{ background: item.color + '18', border: `1.5px solid ${item.border}` }}>
+                  <InstansiIcon size={20} color={item.color} strokeWidth={1.8} />
+                </div>
+                <div className="instansi-card-body">
+                  <span className="instansi-card-kategori" style={{ color: item.color }}>{item.kategori}</span>
+                  <span className="instansi-card-nama">{item.singkatan}</span>
+                  <span className="instansi-card-fullname">{item.nama}</span>
+                </div>
+                <div className="instansi-card-accent" style={{ background: item.color }} />
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── Laporan Terbaru ── */}
       <section className="latest-reports-section-v2">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <h2 className="section-title-v2">Aktivitas Laporan Terbaru</h2>
           <small style={{ color: '#64748b' }}>Diperbarui otomatis setiap 30 detik</small>
         </div>
-      {/* ── Section Instansi Penanggung Jawab ── */}
-      <div className="instansi-section-v2">
-        <h2 className="section-title-v2">Instansi Penanggung Jawab</h2>
-        <div className="instansi-grid-v2">
-          {KATEGORI_INSTANSI_LIST.map((item) => {
-              const InstansiIcon = INSTANSI_ICONS[item.id] || Building2;
-              return (
-                <div
-                  key={item.id}
-                  className="instansi-card-v2"
-                  onClick={() => setSelectedInstansi(item)}
-                  style={{
-                    background: item.bg,
-                    borderColor: item.border,
-                    '--card-color': item.color,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <div className="instansi-card-icon-wrap" style={{ background: item.color + '18', border: `1.5px solid ${item.border}` }}>
-                    <InstansiIcon size={20} color={item.color} strokeWidth={1.8} />
-                  </div>
-                  <div className="instansi-card-body">
-                    <span className="instansi-card-kategori" style={{ color: item.color }}>{item.kategori}</span>
-                    <span className="instansi-card-nama">{item.singkatan}</span>
-                    <span className="instansi-card-fullname">{item.nama}</span>
-                  </div>
-                  <div className="instansi-card-accent" style={{ background: item.color }} />
-                </div>
-              );
-            })}
-        </div>
-      </div>
-
-      <div className="latest-reports-section-v2">
-        <h2 className="section-title-v2">Daftar Laporan Terbaru</h2>
-        
         <div className="reports-column-v2">
           {laporanList.length ? laporanList.map((laporan) => (
             <LaporanCard key={laporan.id_laporan} laporan={laporan} />
           )) : <p className="no-data-text">Belum ada laporan terbaru.</p>}
         </div>
-        <div className="view-all-wrapper-v2"><Link to="/laporan" className="btn-view-all-v2">Lihat Semua Laporan</Link></div>
-      </div>
+        <div className="view-all-wrapper-v2">
+          <Link to="/laporan" className="btn-view-all-v2">Lihat Semua Laporan →</Link>
+        </div>
       </section>
 
+      {/* ── Laporan Tersimpan ── */}
       <section className="latest-reports-section-v2" style={{ marginTop: 24 }}>
-        <h2 className="section-title-v2" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Bookmark size={20} /> Laporan Tersimpan</h2>
+        <h2 className="section-title-v2" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Bookmark size={20} /> Laporan Tersimpan
+        </h2>
         <div className="reports-column-v2">
           {bookmarks.length ? bookmarks.map((laporan) => (
             <LaporanCard key={laporan.id_laporan} laporan={laporan} />
           )) : <p className="no-data-text">Belum ada laporan yang disimpan.</p>}
         </div>
       </section>
-        {laporanList.length > 0 && (
-          <div className="view-all-wrapper-v2">
-            <Link to="/laporan" className="btn-view-all-v2">Lihat Semua Laporan →</Link>
-          </div>
-        )}
-      </div>
 
       {/* ── Modal Instansi ── */}
       {selectedInstansi && (() => {
@@ -164,13 +167,13 @@ const UserDashboard = () => {
               </div>
 
               <div className="db-instansi-modal-tag" style={{ background: selectedInstansi.color + '15', border: `1px solid ${selectedInstansi.border}` }}>
-                  <span style={{ color: '#64748b', fontWeight: 600, marginRight: '4px' }}>Menangani kategori:</span>
-                  {selectedInstansi.kategoris && selectedInstansi.kategoris.map((k, i) => (
-                    <span key={i} style={{ color: selectedInstansi.color, fontWeight: 700 }}>
-                      {i > 0 && <span style={{ color: '#94a3b8', fontWeight: 400, margin: '0 4px' }}>·</span>}
-                      {k}
-                    </span>
-                  ))}
+                <span style={{ color: '#64748b', fontWeight: 600, marginRight: '4px' }}>Menangani kategori:</span>
+                {selectedInstansi.kategoris && selectedInstansi.kategoris.map((k, i) => (
+                  <span key={i} style={{ color: selectedInstansi.color, fontWeight: 700 }}>
+                    {i > 0 && <span style={{ color: '#94a3b8', fontWeight: 400, margin: '0 4px' }}>·</span>}
+                    {k}
+                  </span>
+                ))}
               </div>
 
               <p className="db-instansi-modal-deskripsi">{selectedInstansi.deskripsi}</p>
