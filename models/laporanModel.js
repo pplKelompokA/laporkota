@@ -79,13 +79,36 @@ const ambilTugasTransaction = async (idLaporan, idUser, idPenugasan) => {
   }
 };
 
-const saveFotoBukti = async (idFoto, idLaporan, idUser, filePath) => {
-  const query = `
-    INSERT INTO foto_laporan (id_foto, id_laporan, id_user, file_path, jenis_foto)
-    VALUES (?, ?, ?, ?, 'bukti_perbaikan')
-  `;
-  const [result] = await db.query(query, [idFoto, idLaporan, idUser, filePath]);
-  return result;
+const saveFotoBukti = async (idFoto, idLaporan, idUser, filePath, catatan) => {
+  const connection = await db.getConnection();
+  try {
+    await connection.beginTransaction();
+
+    // 1. Simpan foto bukti perbaikan ke tabel foto_laporan
+    const insertFotoQuery = `
+      INSERT INTO foto_laporan (id_foto, id_laporan, id_user, file_path, jenis_foto)
+      VALUES (?, ?, ?, ?, 'bukti_perbaikan')
+    `;
+    await connection.query(insertFotoQuery, [idFoto, idLaporan, idUser, filePath]);
+
+    // 2. Perbarui catatan_petugas di tabel penugasan jika catatan dikirim
+    if (catatan) {
+      const updateCatatanQuery = `
+        UPDATE penugasan 
+        SET catatan_petugas = ? 
+        WHERE id_laporan = ? AND id_user = ?
+      `;
+      await connection.query(updateCatatanQuery, [catatan, idLaporan, idUser]);
+    }
+
+    await connection.commit();
+    return true;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 };
 
 module.exports = {

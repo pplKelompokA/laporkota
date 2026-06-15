@@ -1,30 +1,38 @@
 const express = require("express");
 const router = express.Router();
-const { getStats, getAllLaporan, getLaporanById, createLaporan, ambilTugas, updateStatusLaporan, uploadBuktiFoto, getRiwayatPetugas } = require("../controllers/laporanController");
-const upload = require("../middleware/upload");
+const { verifyToken } = require("../middleware/auth");
+const { getAllLaporan, getLaporanById, createLaporan, getStats, getLaporanHistory, updateDeskripsi, cancelLaporan, getLaporanku } = require("../controllers/laporanController");
+const db = require("../database/database");
 
-// GET /api/laporan/stats - statistik laporan (harus sebelum /:id)
+// URUTAN PENTING: Route spesifik harus SEBELUM route generic!
+router.post("/", verifyToken, createLaporan);
 router.get("/stats", getStats);
+router.get("/history", getLaporanHistory);
+router.get("/laporanku", verifyToken, getLaporanku);
 
-// GET /api/laporan - ambil semua laporan
-router.get("/", getAllLaporan);
+// GET /api/laporan/:id/history — timeline riwayat status
+router.get("/:id/history", async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT sh.id_history, sh.status, sh.keterangan, sh.changed_at,
+              u.nama AS changed_by
+       FROM status_history sh
+       LEFT JOIN users u ON sh.id_user = u.id_user
+       WHERE sh.id_laporan = ?
+       ORDER BY sh.changed_at ASC`,
+      [req.params.id]
+    );
+    res.json({ success: true, data: rows });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
 
-// GET /api/laporan/petugas/:id/riwayat - ambil riwayat tugas selesai milik petugas
-router.get("/petugas/:id/riwayat", getRiwayatPetugas);
-
-// POST /:id/ambil - petugas ambil tugas
-router.post("/:id/ambil", ambilTugas);
-
-// PUT /:id/status - petugas update status laporan ke selesai
-router.put("/:id/status", updateStatusLaporan);
-
-// POST /:id/bukti-perbaikan - petugas upload foto bukti perbaikan
-router.post("/:id/bukti-perbaikan", upload.single("foto_bukti"), uploadBuktiFoto);
-
-// GET /api/laporan/:id - ambil laporan berdasarkan ID
 router.get("/:id", getLaporanById);
-
-// POST /api/laporan - buat laporan baru
-router.post("/", createLaporan);
+router.put("/:id", verifyToken, updateDeskripsi);
+router.patch("/:id", verifyToken, updateDeskripsi);
+router.put("/:id/deskripsi", updateDeskripsi);
+router.patch("/:id/cancel", verifyToken, cancelLaporan);
+router.get("/", getAllLaporan);
 
 module.exports = router;

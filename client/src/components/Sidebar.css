@@ -1,53 +1,73 @@
 .sidebar {
-  width: var(--sidebar-width);
-  background-color: white;
-  border-right: 1px solid var(--border-color);
+  width: 260px;
+  background-color: #ffffff;
+  height: 100vh;
   display: flex;
   flex-direction: column;
+  padding: 30px 0;
+  border-right: 1px solid #eef2f6;
+  position: fixed;   /* Fixed agar tidak ikut scroll sama sekali */
+  top: 0;
+  left: 0;
+  z-index: 200;
+  overflow-y: auto;  /* Sidebar sendiri bisa scroll jika menu banyak */
 }
 
 .sidebar-logo {
-  padding: 24px;
-  margin-bottom: 20px;
-  text-align: center;
+  padding: 0 40px 50px;
 }
 
-.sidebar-logo h2 {
-  margin: 0;
-  color: var(--primary-blue-dark);
+.logo-text {
+  color: #1e3a5f;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 900;
+  letter-spacing: 1px;
 }
 
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 0 16px;
+  gap: 10px;
+  padding: 0 20px;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 12px 20px;
-  border-radius: 8px;
-  color: var(--text-muted);
+  gap: 15px;
+  padding: 14px 25px;
   text-decoration: none;
-  font-weight: 600;
-  transition: all 0.2s;
+  color: #7d8da1;
+  font-weight: 500;
+  border-radius: 12px;
+  transition: all 0.3s ease;
 }
 
 .nav-item:hover {
-  background-color: #f8f9fa;
-  color: var(--primary-blue-dark);
+  background-color: #f8fafc;
+  color: #1e3a5f;
 }
 
 .nav-item.active {
-  background-color: var(--primary-blue);
-  color: white;
+  background-color: #72a1b5; /* Warna biru kehijauan sesuai referensi */
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(114, 161, 181, 0.3);
 }
 
 .nav-icon {
-  margin-bottom: -2px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 80px;
+    position: fixed;
+  }
+  .sidebar-logo, .nav-item span {
+    display: none;
+  }
+  .nav-item {
+    justify-content: center;
+    padding: 14px 0;
+  }
 }

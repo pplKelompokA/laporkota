@@ -1,11 +1,12 @@
 const express = require("express");
 const router = express.Router();
-const { getAllPetugas, getTugasPetugas } = require("../controllers/petugasController");
+const { getAllPetugas, getPetugasById, createPetugas, updatePetugas, deletePetugas } = require("../controllers/petugasController");
+const { verifyToken } = require("../middleware/auth");
 
-// GET /api/petugas
 router.get("/", getAllPetugas);
-
-// GET /api/petugas/:id/tugas
-router.get("/:id/tugas", getTugasPetugas);
+router.get("/:id", getPetugasById);
+router.post("/", verifyToken, createPetugas);
+router.put("/:id", verifyToken, updatePetugas);
+router.delete("/:id", verifyToken, deletePetugas);
 
 module.exports = router;

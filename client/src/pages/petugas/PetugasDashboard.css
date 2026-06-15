@@ -53,7 +53,7 @@ body {
 /* ========================
    LAYOUT
 ======================== */
-.dashboard {
+.petugas-dashboard {
   display: flex;
   min-height: 100vh;
 }
@@ -61,7 +61,7 @@ body {
 /* ========================
    SIDEBAR
 ======================== */
-.sidebar {
+.petugas-sidebar {
   width: 240px;
   background: var(--card-bg);
   border-right: 1px solid var(--border);
@@ -165,12 +165,12 @@ body {
   background-color: #fff1f1;
 }
 
-.sidebar-footer {
+.petugas-sidebar-footer {
   padding-top: 16px;
   border-top: 1px solid var(--border);
 }
 
-.sidebar-user {
+.petugas-sidebar-user {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -179,11 +179,11 @@ body {
   cursor: pointer;
 }
 
-.sidebar-user:hover {
+.petugas-sidebar-user:hover {
   background: var(--bg);
 }
 
-.sidebar-avatar {
+.petugas-sidebar-avatar {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -197,13 +197,13 @@ body {
   flex-shrink: 0;
 }
 
-.sidebar-user-name {
+.petugas-sidebar-user-name {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
-.sidebar-user-role {
+.petugas-sidebar-user-role {
   font-size: 11px;
   color: var(--text-muted);
 }
@@ -211,7 +211,7 @@ body {
 /* ========================
    MAIN CONTENT
 ======================== */
-.main-content {
+.petugas-main-content {
   flex: 1;
   padding: 24px;
   overflow-y: auto;
@@ -219,38 +219,38 @@ body {
 }
 
 /* Topbar */
-.topbar {
+.petugas-topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 28px;
 }
 
-.topbar-left h1 {
+.petugas-topbar-left h1 {
   font-size: 22px;
   font-weight: 700;
   color: var(--text-primary);
   letter-spacing: -0.3px;
 }
 
-.topbar-left p {
+.petugas-topbar-left p {
   font-size: 13px;
   color: var(--text-muted);
   margin-top: 2px;
 }
 
-.topbar-right {
+.petugas-topbar-right {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.search-box {
+.petugas-search-box {
   position: relative;
   width: 280px;
 }
 
-.search-box input {
+.petugas-search-box input {
   width: 100%;
   height: 40px;
   border: 1px solid var(--border);
@@ -264,12 +264,12 @@ body {
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.search-box input:focus {
+.petugas-search-box input:focus {
   border-color: var(--primary-blue);
   box-shadow: 0 0 0 3px rgba(74, 143, 166, 0.12);
 }
 
-.search-box input::placeholder {
+.petugas-search-box input::placeholder {
   color: var(--text-muted);
 }
 
@@ -281,7 +281,7 @@ body {
   color: var(--text-muted);
 }
 
-.topbar-actions {
+.petugas-topbar-actions {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1235,23 +1235,23 @@ body {
 }
 
 @media (max-width: 900px) {
-  .sidebar {
+  .petugas-sidebar {
     width: 70px;
   }
 
   .logo-text,
   .menu-item span,
   .menu-section-label,
-  .sidebar-user-name,
-  .sidebar-user-role {
+  .petugas-sidebar-user-name,
+  .petugas-sidebar-user-role {
     display: none;
   }
 
-  .sidebar-user {
+  .petugas-sidebar-user {
     justify-content: center;
   }
 
-  .search-box {
+  .petugas-search-box {
     width: 180px;
   }
 
@@ -1261,17 +1261,17 @@ body {
 }
 
 @media (max-width: 640px) {
-  .main-content {
+  .petugas-main-content {
     padding: 16px;
   }
 
-  .topbar {
+  .petugas-topbar {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
   }
 
-  .search-box {
+  .petugas-search-box {
     width: 100%;
   }
 
