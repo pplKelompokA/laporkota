@@ -1,74 +1,20 @@
-const db = require("../config/db");
-
-const getAllLaporan = async () => {
-  const query = `
-    SELECT 
-      l.id_laporan,
-      l.judul_laporan,
-      l.lokasi_alamat,
-      l.status_laporan,
-      l.tanggal_laporan,
-      k.nama_kategori,
-      p.id_penugasan,
-      p.tanggal_claim,
-      p.status_penugasan,
-      u.nama AS nama_petugas,
-      p.id_user AS id_petugas
-    FROM laporan l
-    LEFT JOIN kategori k ON l.id_kategori = k.id_kategori
-    LEFT JOIN penugasan p ON l.id_laporan = p.id_laporan
-    LEFT JOIN users u ON p.id_user = u.id_user
-    ORDER BY l.tanggal_laporan DESC
-  `;
-
-  const [rows] = await db.query(query);
-  return rows;
-};
-
-const checkPenugasanByLaporan = async (idLaporan) => {
-  const query = `
-    SELECT * FROM penugasan
-    WHERE id_laporan = ?
-    LIMIT 1
-  `;
-
-  const [rows] = await db.query(query, [idLaporan]);
-  return rows[0];
-};
-
-const insertPenugasan = async (data) => {
-  const query = `
-    INSERT INTO penugasan 
-    (id_penugasan, id_laporan, id_user, tanggal_claim, status_penugasan, catatan_petugas)
-    VALUES (?, ?, ?, NOW(), ?, ?)
-  `;
-
-  const [result] = await db.query(query, [
-    data.id_penugasan,
-    data.id_laporan,
-    data.id_user,
-    data.status_penugasan,
-    data.catatan_petugas,
-  ]);
-  return result;
-};
-
-const updateStatusLaporan = async (idLaporan, statusLaporan) => {
-  const connection = await db.getConnection();
-  try {
-    await connection.beginTransaction();
-
-    // 1. Update status di tabel laporan
-    await connection.query(
-      `UPDATE laporan SET status_laporan = ?, updated_at = NOW() WHERE id_laporan = ?`,
-      [statusLaporan, idLaporan]
+// Assign petugas ke laporan
+const assignPetugas = (idLaporan, idPetugas, callback) => {
+    db.query(
+        "UPDATE laporan SET id_petugas = ?, status = 'Diproses' WHERE id = ?",
+        [idPetugas, idLaporan],
+        callback
     );
+};
 
-    // 2. Update status di tabel penugasan (jika ada)
-    await connection.query(
-      `UPDATE penugasan SET status_penugasan = ? WHERE id_laporan = ?`,
-      [statusLaporan, idLaporan]
+// Unassign petugas dari laporan
+const unassignPetugas = (idLaporan, callback) => {
+    db.query(
+        "UPDATE laporan SET id_petugas = NULL WHERE id = ?",
+        [idLaporan],
+        callback
     );
+<<<<<<< Updated upstream
 
     await connection.commit();
     return true;
@@ -150,4 +96,6 @@ module.exports = {
   getDashboardStats,
   ambilTugasTransaction,
   saveFotoBukti,
+=======
+>>>>>>> Stashed changes
 };
