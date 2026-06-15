@@ -164,8 +164,7 @@ const LaporanPage = () => {
   };
 
   // Request geolocation saat user pilih sort 'terdekat'
-  const handleSortChange = (e) => {
-    const val = e.target.value;
+  const handleSortChange = (val) => {
     setSortOrder(val);
     if (val === 'terdekat') {
       if (!navigator.geolocation) {
