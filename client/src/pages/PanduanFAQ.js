@@ -43,6 +43,7 @@ const statuses = [
   { dot: '#8b5cf6', label: 'Diproses',    desc: 'Petugas sedang menangani laporan' },
   { dot: '#10b981', label: 'Selesai',     desc: 'Laporan sudah selesai ditangani' },
   { dot: '#ef4444', label: 'Ditolak',     desc: 'Laporan tidak dapat ditindaklanjuti' },
+  { dot: '#6b7280', label: 'Dibatalkan',  desc: 'Laporan dibatalkan oleh pelapor' },
 ];
 
 const faqs = [
@@ -56,11 +57,15 @@ const faqs = [
   },
   {
     q: 'Apakah foto wajib dilampirkan saat membuat laporan?',
-    a: 'Foto tidak wajib, namun sangat disarankan agar petugas dapat melihat kondisi lapangan secara langsung dan laporan dapat diproses lebih cepat.',
+    a: 'Ya, foto wajib dilampirkan agar petugas dapat melihat kondisi lapangan secara langsung dan laporan dapat diproses lebih cepat.',
   },
   {
     q: 'Bisa satu akun membuat berapa laporan?',
     a: 'Tidak ada batasan. Anda dapat membuat laporan sebanyak yang diperlukan. Setiap laporan akan diproses secara terpisah dan independen.',
+  },
+  {
+    q: 'Apakah saya bisa mengedit atau membatalkan laporan yang sudah dibuat?',
+    a: 'Ya, Anda bisa mengedit atau membatalkan laporan Anda selama statusnya masih "Menunggu". Jika laporan sudah diproses atau selesai, laporan tidak bisa diubah atau dibatalkan.',
   },
   {
     q: 'Apakah data pribadi saya aman?',
