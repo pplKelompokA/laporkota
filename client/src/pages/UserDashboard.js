@@ -125,6 +125,7 @@ const UserDashboard = () => {
           )) : <p className="no-data-text">Belum ada laporan terbaru.</p>}
         </div>
         <div className="view-all-wrapper-v2"><Link to="/laporan" className="btn-view-all-v2">Lihat Semua Laporan</Link></div>
+      </div>
       </section>
 
       <section className="latest-reports-section-v2" style={{ marginTop: 24 }}>
