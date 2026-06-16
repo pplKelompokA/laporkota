@@ -51,50 +51,63 @@
   }
 }
 
-.stat-card-v2 {
-  background: white;
-  padding: 25px 20px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-  border: 1px solid #f1f5f9;
+.dashboard-summary-card {
+    position: relative;
+    background: #ffffff;
+    padding: 1.25rem;
+    border-radius: 12px;
+    overflow: hidden;
+    min-height: 110px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
-.stat-icon-v2 {
-  width: 50px;
-  height: 50px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.dashboard-summary-card .summary-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+    display: inline-block;
 }
 
-.card-hari-ini .stat-icon-v2 { background-color: #f0f7ff; color: #3b82f6; }
-.card-menunggu .stat-icon-v2 { background-color: #fffbeb; color: #f59e0b; }
-.card-diproses .stat-icon-v2 { background-color: #f5f3ff; color: #8b5cf6; }
-.card-selesai .stat-icon-v2 { background-color: #f0fdf4; color: #22c55e; }
-.card-ditolak .stat-icon-v2 { background-color: #fef2f2; color: #ef4444; }
-
-.stat-content-v2 {
-  display: flex;
-  flex-direction: column;
+.dashboard-summary-card .summary-icon svg {
+    stroke-width: 2;
 }
 
-.stat-value-v2 {
-  font-size: 24px;
-  font-weight: 800;
-  color: #1e293b;
+.dashboard-summary-card.blue .summary-icon { color: #3b82f6; }
+.dashboard-summary-card.orange .summary-icon { color: #f59e0b; }
+.dashboard-summary-card.green .summary-icon { color: #10b981; }
+.dashboard-summary-card.purple .summary-icon { color: #8b5cf6; }
+.dashboard-summary-card.red .summary-icon { color: #ef4444; }
+
+.dashboard-summary-card p {
+    margin: 0;
+    font-weight: 600;
+    font-size: 12px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
-.stat-label-v2 {
-  font-size: 10px;
-  font-weight: 700;
-  color: #94a3b8;
-  letter-spacing: 0.5px;
-  margin-top: 2px;
+.dashboard-summary-card h2 {
+    margin: 8px 0 4px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1;
 }
+
+.dashboard-summary-card small {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.dashboard-summary-card.blue   { border-top: 3px solid #3b82f6; }
+.dashboard-summary-card.orange { border-top: 3px solid #f59e0b; }
+.dashboard-summary-card.green  { border-top: 3px solid #10b981; }
+.dashboard-summary-card.purple { border-top: 3px solid #8b5cf6; }
+.dashboard-summary-card.red    { border-top: 3px solid #ef4444; }
 
 .latest-reports-section-v2 {
   margin-top: 48px;

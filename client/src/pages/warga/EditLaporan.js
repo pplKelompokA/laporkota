@@ -27,10 +27,10 @@ const EditLaporan = () => {
         const allowedStatuses = ['menunggu', 'belum diverifikasi'];
         
         const isOwner = user && (
-          (data.id_user && user.id === data.id_user) ||
+          (data.id_user && (user.id === data.id_user || user.id_user === data.id_user)) ||
           (data.no_whatsapp && (user.no_hp === data.no_whatsapp || user.nomor_whatsapp === data.no_whatsapp))
         );
-        const isCitizen = user && user.role === 'ROLE-01';
+        const isCitizen = user && ['ROLE-01', 'masyarakat'].includes(user.role);
 
         if (!isCitizen) {
           setError('Akses ditolak. Hanya warga yang dapat mengedit laporan.');

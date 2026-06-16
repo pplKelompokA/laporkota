@@ -150,10 +150,10 @@ export default function PetugasDashboard() {
   };
 
   const displayStats = [
-    { label: "Total Laporan", value: statsData.total_tugas, icon: <ClipboardList size={20} />, color: "blue" },
-    { label: "Selesai", value: statsData.selesai, icon: <CheckCircle size={20} />, color: "green" },
-    { label: "Dalam Proses", value: statsData.dikerjakan, icon: <Clock size={20} />, color: "yellow" },
-    { label: "Belum Diambil", value: statsData.belum_diambil, icon: <XCircle size={20} />, color: "red" },
+    { label: "Total Laporan", value: statsData.total_tugas, icon: <ClipboardList size={24} />, color: "blue", desc: "Semua laporan ditugaskan" },
+    { label: "Selesai", value: statsData.selesai, icon: <CheckCircle size={24} />, color: "green", desc: "Selesai ditangani" },
+    { label: "Dalam Proses", value: statsData.dikerjakan, icon: <Clock size={24} />, color: "orange", desc: "Sedang dikerjakan" },
+    { label: "Belum Diambil", value: statsData.belum_diambil, icon: <XCircle size={24} />, color: "red", desc: "Menunggu diambil" },
   ];
 
   useEffect(() => {
@@ -505,12 +505,13 @@ export default function PetugasDashboard() {
         {activeMenu === "dashboard" && (
           <div className="stats-grid">
             {displayStats.map((stat, i) => (
-              <div className="stat-card" key={i}>
-                <div className="stat-header">
-                  <div className={`stat-icon ${stat.color}`}>{stat.icon}</div>
-                </div>
-                <div className="stat-value">{stat.value}</div>
-                <div className="stat-label">{stat.label}</div>
+              <div className={`dashboard-summary-card ${stat.color}`} key={i}>
+                <span className="summary-icon">
+                  {stat.icon}
+                </span>
+                <p>{stat.label}</p>
+                <h2>{stat.value}</h2>
+                <small>{stat.desc}</small>
               </div>
             ))}
           </div>

@@ -1,3 +1,4 @@
+
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, CheckCircle, Clock, FileText, Loader, XCircle, HardHat, Lightbulb, Leaf, Waves, Landmark, Flame, Shield, Building2 } from 'lucide-react';
@@ -7,11 +8,11 @@ import './UserDashboard.css';
 
 // SVG icon representatif per instansi (lebih profesional dari emoji)
 const INSTANSI_ICONS = {
-  'KAT-01':  HardHat,   // Dinas PU  — helm konstruksi
-  'KAT-02':  Lightbulb, // Dishub    — lampu penerangan
-  'KAT-03':  Leaf,      // DLH       — daun/lingkungan
-  'KAT-04':  Waves,     // DPUPR     — gelombang/air
-  'KAT-05':  Landmark,  // Disperum  — gedung fasilitas
+  'KAT-01': HardHat,   // Dinas PU  — helm konstruksi
+  'KAT-02': Lightbulb, // Dishub    — lampu penerangan
+  'KAT-03': Leaf,      // DLH       — daun/lingkungan
+  'KAT-04': Waves,     // DPUPR     — gelombang/air
+  'KAT-05': Landmark,  // Disperum  — gedung fasilitas
   'KAT-BEN': Flame,     // BPBD      — api/bencana
   'KAT-KMN': Shield,    // Satpol PP — perisai keamanan
 };
@@ -54,24 +55,25 @@ const UserDashboard = () => {
   }, [fetchDashboard]);
 
   const statCards = [
-    ['hari_ini', 'LAPORAN HARI INI', FileText, 'card-hari-ini'],
-    ['menunggu', 'MENUNGGU', Clock, 'card-menunggu'],
-    ['diproses', 'DIPROSES', Loader, 'card-diproses'],
-    ['selesai', 'SELESAI', CheckCircle, 'card-selesai'],
-    ['ditolak', 'DITOLAK', XCircle, 'card-ditolak'],
+    ['hari_ini', 'LAPORAN HARI INI', FileText, 'blue', 'Semua laporan hari ini'],
+    ['menunggu', 'MENUNGGU', Clock, 'orange', 'Menunggu verifikasi'],
+    ['diproses', 'DIPROSES', Loader, 'purple', 'Sedang ditindaklanjuti'],
+    ['selesai', 'SELESAI', CheckCircle, 'green', 'Selesai ditangani'],
+    ['ditolak', 'DITOLAK', XCircle, 'red', 'Laporan ditolak'],
   ];
 
   return (
     <div className="dashboard-wrapper-v2">
       <h1 className="dashboard-title-v2">Beranda</h1>
       <div className="stats-grid-v2">
-        {statCards.map(([key, label, Icon, className]) => (
-          <div className={`stat-card-v2 ${className}`} key={key}>
-            <div className="stat-icon-v2"><Icon size={24} /></div>
-            <div className="stat-content-v2">
-              <span className="stat-value-v2">{stats[key] || 0}</span>
-              <span className="stat-label-v2">{label}</span>
-            </div>
+        {statCards.map(([key, label, Icon, colorClass, desc]) => (
+          <div className={`dashboard-summary-card ${colorClass}`} key={key}>
+            <span className="summary-icon">
+              <Icon size={24} />
+            </span>
+            <p>{label}</p>
+            <h2>{stats[key] || 0}</h2>
+            <small>{desc}</small>
           </div>
         ))}
       </div>
@@ -83,11 +85,11 @@ const UserDashboard = () => {
           <h2 className="section-title-v2">Aktivitas Laporan Terbaru</h2>
           <small style={{ color: '#64748b' }}>Diperbarui otomatis setiap 30 detik</small>
         </div>
-      {/* ── Section Instansi Penanggung Jawab ── */}
-      <div className="instansi-section-v2">
-        <h2 className="section-title-v2">Instansi Penanggung Jawab</h2>
-        <div className="instansi-grid-v2">
-          {KATEGORI_INSTANSI_LIST.map((item) => {
+        {/* ── Section Instansi Penanggung Jawab ── */}
+        <div className="instansi-section-v2">
+          <h2 className="section-title-v2">Instansi Penanggung Jawab</h2>
+          <div className="instansi-grid-v2">
+            {KATEGORI_INSTANSI_LIST.map((item) => {
               const InstansiIcon = INSTANSI_ICONS[item.id] || Building2;
               return (
                 <div
@@ -113,18 +115,18 @@ const UserDashboard = () => {
                 </div>
               );
             })}
+          </div>
         </div>
-      </div>
 
-      <div className="latest-reports-section-v2" style={{ marginTop: 24 }}>
-        <h2 className="section-title-v2">Daftar Laporan Terbaru</h2>
-        
-        <div className="reports-column-v2">
-          {laporanList.length ? laporanList.map((laporan) => (
-            <LaporanCard key={laporan.id_laporan} laporan={laporan} />
-          )) : <p className="no-data-text">Belum ada laporan terbaru.</p>}
+        <div className="latest-reports-section-v2" style={{ marginTop: 24 }}>
+          <h2 className="section-title-v2">Daftar Laporan Terbaru</h2>
+
+          <div className="reports-column-v2">
+            {laporanList.length ? laporanList.map((laporan) => (
+              <LaporanCard key={laporan.id_laporan} laporan={laporan} />
+            )) : <p className="no-data-text">Belum ada laporan terbaru.</p>}
+          </div>
         </div>
-      </div>
       </section>
 
       <section className="latest-reports-section-v2" style={{ marginTop: 24 }}>
@@ -163,13 +165,13 @@ const UserDashboard = () => {
               </div>
 
               <div className="db-instansi-modal-tag" style={{ background: selectedInstansi.color + '15', border: `1px solid ${selectedInstansi.border}` }}>
-                  <span style={{ color: '#64748b', fontWeight: 600, marginRight: '4px' }}>Menangani kategori:</span>
-                  {selectedInstansi.kategoris && selectedInstansi.kategoris.map((k, i) => (
-                    <span key={i} style={{ color: selectedInstansi.color, fontWeight: 700 }}>
-                      {i > 0 && <span style={{ color: '#94a3b8', fontWeight: 400, margin: '0 4px' }}>·</span>}
-                      {k}
-                    </span>
-                  ))}
+                <span style={{ color: '#64748b', fontWeight: 600, marginRight: '4px' }}>Menangani kategori:</span>
+                {selectedInstansi.kategoris && selectedInstansi.kategoris.map((k, i) => (
+                  <span key={i} style={{ color: selectedInstansi.color, fontWeight: 700 }}>
+                    {i > 0 && <span style={{ color: '#94a3b8', fontWeight: 400, margin: '0 4px' }}>·</span>}
+                    {k}
+                  </span>
+                ))}
               </div>
 
               <p className="db-instansi-modal-deskripsi">{selectedInstansi.deskripsi}</p>

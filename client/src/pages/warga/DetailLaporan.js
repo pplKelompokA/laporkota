@@ -170,7 +170,7 @@ const DetailLaporan = () => {
 
   // Periksa kepemilikan laporan secara aman
   const isOwner = user && (
-    (laporan.id_user && user.id === laporan.id_user) ||
+    (laporan.id_user && (user.id === laporan.id_user || user.id_user === laporan.id_user)) ||
     (laporan.no_whatsapp && (user.no_hp === laporan.no_whatsapp || user.nomor_whatsapp === laporan.no_whatsapp))
   );
 
@@ -178,8 +178,7 @@ const DetailLaporan = () => {
   const isPending = statusLower === 'menunggu' || statusLower === 'belum diverifikasi';
 
   // Tombol aksi hanya boleh muncul jika user adalah warga pemilik laporan dan status laporan masih pending
-  // Tombol aksi hanya boleh muncul jika user adalah warga pemilik laporan dan status laporan masih pending
-  const showActions = true;
+  const showActions = isCitizen && isOwner && isPending;
 
   console.log("========== DETAIL LAPORAN ==========");
   console.log("USER:", user);
