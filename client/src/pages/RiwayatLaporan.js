@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './RiwayatLaporan.css';
-import LaporanCard from '../components/LaporanCard';
+import LaporanCard from '../components/warga/LaporanCard';
 
 const RiwayatLaporan = () => {
   const [waNumber, setWaNumber] = useState('');
@@ -18,7 +18,7 @@ const RiwayatLaporan = () => {
     setLoading(true);
 
     try {
-      const response = await fetch(`http://localhost:5000/api/laporan/history?wa=${waNumber}`);
+      const response = await fetch(`/api/laporan/history?wa=${waNumber}`);
       const data = await response.json();
 
       if (!response.ok) {

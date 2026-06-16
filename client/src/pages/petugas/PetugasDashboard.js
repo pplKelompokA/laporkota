@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
+import { io } from "socket.io-client";
 import "./PetugasDashboard.css";
 import {
   LayoutDashboard,
@@ -104,10 +105,20 @@ const menuItems = [
 
 const filterTabs = ["Semua", "Pending", "Proses", "Selesai", "Ditolak"];
 
-const statusLabel = { pending: "Pending", proses: "Diproses", selesai: "Selesai", ditolak: "Ditolak" };
+const statusLabel = { 
+  pending: "Pending", 
+  proses: "Diproses", 
+  selesai: "Selesai", 
+  ditolak: "Ditolak",
+  valid: "Valid",
+  menunggu: "Menunggu",
+  invalid: "Invalid",
+  diproses: "Diproses",
+  in_progress: "Diproses"
+};
 
 export default function PetugasDashboard() {
-  const { user, logout: onLogout } = useAuth();
+  const { user, logout: onLogout, token } = useAuth();
   const petugasName = user?.nama || "Petugas";
   const petugasInitials = petugasName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
   const [reportsData, setReportsData] = useState(reports);
@@ -149,8 +160,8 @@ export default function PetugasDashboard() {
     const fetchReports = async () => {
       try {
         const [laporanRes, statsRes] = await Promise.all([
-          fetch("http://localhost:5000/api/laporan"),
-          fetch("http://localhost:5000/api/laporan/stats")
+          fetch("/api/laporan"),
+          fetch("/api/laporan/stats")
         ]);
 
         const laporanData = await laporanRes.json();
@@ -170,10 +181,12 @@ export default function PetugasDashboard() {
                 year: "numeric",
               })
               : "Belum ditentukan",
-            status: item.status_laporan === "in_progress" ? "proses" : (item.status_laporan === "menunggu" ? "pending" : item.status_laporan),
+            status: item.status_laporan ? (item.status_laporan.toLowerCase() === "in_progress" || item.status_laporan.toLowerCase() === "diproses" ? "proses" : (item.status_laporan.toLowerCase() === "menunggu" || item.status_laporan.toLowerCase() === "pending" ? "pending" : item.status_laporan.toLowerCase())) : "pending",
             petugas: item.nama_petugas,
             id_petugas: item.id_petugas,
+            foto: item.foto || null,
             foto_bukti: item.foto_bukti || null,
+            catatan: item.catatan || null,
             likes: Math.floor(Math.random() * 20),
             dislikes: 0,
           }));
@@ -194,6 +207,17 @@ export default function PetugasDashboard() {
       }
     };
     fetchReports();
+
+    const socket = io(process.env.REACT_APP_API_URL || "http://localhost:5000", {
+      auth: { token: token }
+    });
+    socket.on("new_report", () => {
+      setToast({ show: true, message: "Ada laporan baru masuk!", type: "success" });
+      setTimeout(() => setToast({ show: false, message: "", type: "" }), 3500);
+      fetchReports();
+    });
+
+    return () => socket.disconnect();
   }, []);
 
   useEffect(() => {
@@ -201,7 +225,9 @@ export default function PetugasDashboard() {
       if (!user?.id_user) return;
       setLoadingHistory(true);
       try {
-        const response = await fetch(`http://localhost:5000/api/laporan/petugas/${user.id_user}/riwayat`);
+        const response = await fetch(`/api/laporan/petugas/${user.id_user}/riwayat`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
         const data = await response.json();
         if (data.success && Array.isArray(data.data)) {
           const mappedHistory = data.data.map((item) => ({
@@ -217,11 +243,12 @@ export default function PetugasDashboard() {
                 year: "numeric",
               })
               : "Belum ditentukan",
-            status: item.status_laporan,
+            status: item.status_laporan ? item.status_laporan.toLowerCase() : "selesai",
             petugas: item.nama_petugas,
             id_petugas: item.id_petugas,
             foto: item.foto || null,
             foto_bukti: item.foto_bukti || null,
+            catatan: item.catatan || null,
             likes: 0,
             dislikes: 0,
           }));
@@ -254,10 +281,11 @@ export default function PetugasDashboard() {
   const handleAmbilTugas = async (id, e) => {
     e.stopPropagation();
     try {
-      const response = await fetch(`http://localhost:5000/api/laporan/${id}/ambil`, {
+      const response = await fetch(`/api/laporan/${id}/ambil`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify({
           id_user: user?.id_user || "USR-PET-001",
@@ -291,9 +319,12 @@ export default function PetugasDashboard() {
     e.stopPropagation();
     setLoadingSelesai(id);
     try {
-      const response = await fetch(`http://localhost:5000/api/laporan/${id}/status`, {
+      const response = await fetch(`/api/laporan/${id}/status`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
         body: JSON.stringify({ status_laporan: "selesai" }), // FIXED param name
       });
 
@@ -332,8 +363,14 @@ export default function PetugasDashboard() {
       formData.append("catatan", catatanText);
 
       const response = await fetch(
-        `http://localhost:5000/api/laporan/${uploadModal.reportId}/bukti-perbaikan`,
-        { method: "POST", body: formData }
+        `/api/laporan/${uploadModal.reportId}/bukti-perbaikan`,
+        { 
+          method: "POST", 
+          headers: {
+            "Authorization": `Bearer ${token}`
+          },
+          body: formData 
+        }
       );
       const data = await response.json();
 
@@ -396,7 +433,7 @@ export default function PetugasDashboard() {
       {/* Sidebar */}
       <aside className="petugas-sidebar">
         <div className="logo-container">
-          <span className="logo-text">L O G O</span>
+          <span className="logo-text">LaporKota</span>
         </div>
 
         <span className="menu-section-label">Navigasi</span>
@@ -546,7 +583,7 @@ export default function PetugasDashboard() {
                           )}
                         </div>
                         <span className={`status-badge ${report.status}`}>
-                          {statusLabel[report.status]}
+                          {statusLabel[report.status] || report.status.charAt(0).toUpperCase() + report.status.slice(1)}
                         </span>
                       </div>
 
@@ -572,7 +609,7 @@ export default function PetugasDashboard() {
                               {report.dislikes + (dislikedReports[report.id] ? 1 : 0)}
                             </button>
                           </div>
-                          {report.status === "pending" && (
+                          {report.status === "pending" && !report.id_petugas && (
                             <button className="take-task-btn" onClick={(e) => handleAmbilTugas(report.id, e)}>
                               <Briefcase size={13} /> Ambil Tugas
                             </button>
@@ -702,7 +739,7 @@ export default function PetugasDashboard() {
       {/* Modal Detail Laporan */}
       {detailModal.show && detailModal.report && (
         <div className="modal-overlay" onClick={() => setDetailModal({ show: false, report: null })}>
-          <div className="modal-box" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
+          <div className="modal-box" style={{ maxWidth: 520, backgroundColor: "#ffffff", opacity: 1 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div className="modal-title-group">
                 <div>
@@ -713,7 +750,7 @@ export default function PetugasDashboard() {
               <button className="modal-close-btn" onClick={() => setDetailModal({ show: false, report: null })}>✕</button>
             </div>
 
-            <div className="modal-body" style={{ gap: 14 }}>
+            <div className="modal-body" style={{ gap: 14, maxHeight: "75vh", overflowY: "auto" }}>
               {/* Info Rows */}
               <div className="detail-info-grid">
                 <div className="detail-info-row">
@@ -731,7 +768,7 @@ export default function PetugasDashboard() {
                 <div className="detail-info-row">
                   <span className="detail-info-label">Status</span>
                   <span className={`status-badge ${detailModal.report.status}`} style={{ fontSize: 11 }}>
-                    {statusLabel[detailModal.report.status]}
+                    {statusLabel[detailModal.report.status] || detailModal.report.status.charAt(0).toUpperCase() + detailModal.report.status.slice(1)}
                   </span>
                 </div>
                 <div className="detail-info-row">
@@ -740,6 +777,23 @@ export default function PetugasDashboard() {
                     {detailModal.report.petugas || <em style={{ color: '#94a3b8' }}>Belum diambil</em>}
                   </span>
                 </div>
+              </div>
+
+              {/* Foto Laporan Warga */}
+              <div className="detail-bukti-section" style={{ marginTop: "12px" }}>
+                <p className="detail-bukti-label" style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-secondary)", marginBottom: "6px" }}>Foto Laporan Warga</p>
+                {detailModal.report.foto ? (
+                  <img
+                    src={detailModal.report.foto.startsWith("http") ? detailModal.report.foto : `http://localhost:5000${detailModal.report.foto}`}
+                    alt="Foto Laporan"
+                    className="detail-bukti-img"
+                    style={{ width: "100%", maxHeight: "240px", objectFit: "cover", borderRadius: "8px", border: "1px solid var(--border)" }}
+                  />
+                ) : (
+                  <div className="detail-bukti-empty" style={{ height: "140px", display: "flex", alignItems: "center", justifyContent: "center", background: "#f8fafc", borderRadius: "8px", border: "1.5px dashed var(--border)", color: "var(--text-muted)", fontSize: "12px", textAlign: "center" }}>
+                    <p>Tidak ada foto laporan</p>
+                  </div>
+                )}
               </div>
 
               {/* Catatan Perbaikan Petugas */}
@@ -763,7 +817,7 @@ export default function PetugasDashboard() {
                 <p className="detail-bukti-label" style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-secondary)", marginBottom: "6px" }}>Foto Bukti Perbaikan</p>
                 {detailModal.report.foto_bukti ? (
                   <img
-                    src={`http://localhost:5000${detailModal.report.foto_bukti}`}
+                    src={`${detailModal.report.foto_bukti}`}
                     alt="Bukti Perbaikan"
                     className="detail-bukti-img"
                     style={{ width: "100%", height: "240px", objectFit: "cover", borderRadius: "8px", border: "1px solid var(--border)" }}
@@ -860,16 +914,20 @@ export default function PetugasDashboard() {
                   onClick={handleUseMockImage}
                   style={{
                     position: "absolute",
-                    width: "1px",
-                    height: "1px",
-                    opacity: 0,
+                    top: "10px",
+                    left: "10px",
+                    width: "24px",
+                    height: "24px",
+                    opacity: "0.01",
+                    backgroundColor: "transparent",
                     border: "none",
                     padding: 0,
                     margin: 0,
-                    pointerEvents: "auto",
+                    cursor: "pointer",
+                    zIndex: 9999,
                   }}
                 >
-                  Gunakan Foto Simulasi (Demo/Test)
+                  Simulasi
                 </button>
               )}
 

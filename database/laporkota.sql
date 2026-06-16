@@ -72,20 +72,6 @@ CREATE TABLE IF NOT EXISTS komentar (
   FOREIGN KEY (id_user) REFERENCES users(id_user)
 );
 
--- NOTIFIKASI
-CREATE TABLE IF NOT EXISTS notifikasi (
-  id_notifikasi VARCHAR(50) PRIMARY KEY,
-  id_user VARCHAR(50),
-  id_laporan VARCHAR(50),
-  judul_notifikasi VARCHAR(150),
-  pesan VARCHAR(255),
-  jenis_notifikasi VARCHAR(50),
-  status_baca VARCHAR(20),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (id_user) REFERENCES users(id_user),
-  FOREIGN KEY (id_laporan) REFERENCES laporan(id_laporan)
-);
-
 -- NOTIFICATIONS (extended version with boolean status)
 CREATE TABLE IF NOT EXISTS notifications (
   id_notifikasi  VARCHAR(50)  PRIMARY KEY,
@@ -158,4 +144,18 @@ CREATE TABLE IF NOT EXISTS export_log (
   filter_status VARCHAR(50),
   tanggal_export TIMESTAMP,
   FOREIGN KEY (id_user) REFERENCES users(id_user)
+);
+
+-- LOGIN LOGS
+CREATE TABLE IF NOT EXISTS login_logs (
+  id_log        VARCHAR(50)  PRIMARY KEY,
+  id_user       VARCHAR(50)  NULL,
+  email         VARCHAR(100) NOT NULL,
+  status        VARCHAR(20)  NOT NULL,
+  alasan_gagal  VARCHAR(50)  NULL,
+  ip_address    VARCHAR(50)  NULL,
+  user_agent    VARCHAR(255) NULL,
+  created_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE SET NULL
 );

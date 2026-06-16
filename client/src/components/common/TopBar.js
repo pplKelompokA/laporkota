@@ -21,6 +21,14 @@ const TopBar = ({ pageTitle = 'Dashboard', onToggleSidebar }) => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+  // Helper untuk merapikan tampilan role
+  const formatRole = (role) => {
+    if (!role) return 'Warga';
+    const r = role.toLowerCase();
+    if (r === 'role-03' || r === 'admin' || r === 'r-1') return 'Admin';
+    if (r === 'role-02' || r === 'petugas' || r === 'r-2') return 'Petugas';
+    return 'Warga';
+  };
 
   return (
     <div className="topbar">
@@ -74,7 +82,7 @@ const TopBar = ({ pageTitle = 'Dashboard', onToggleSidebar }) => {
               </div>
               <div className="profile-info">
                 <span className="profile-name">{user?.nama || 'User'}</span>
-                <span className="profile-role">{user?.role || 'Warga'}</span>
+                <span className="profile-role">{formatRole(user?.role)}</span>
               </div>
               <ChevronDown
                 size={16}
@@ -97,6 +105,8 @@ const TopBar = ({ pageTitle = 'Dashboard', onToggleSidebar }) => {
                     </p>
                   </div>
                 </div>
+
+                <div className="dropdown-divider" />
 
                 <div className="dropdown-divider" />
 

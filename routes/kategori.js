@@ -14,6 +14,9 @@ router.post("/", KategoriController.create);
 // PUT update category
 router.put("/:id", KategoriController.update);
 
+// PATCH update status category
+router.patch("/:id/status", KategoriController.updateStatus);
+
 // DELETE category
 router.delete("/:id", KategoriController.delete);
 

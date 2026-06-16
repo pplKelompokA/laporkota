@@ -8,8 +8,9 @@ import 'react-toastify/dist/ReactToastify.css';
 
 const NotificationContext = createContext(null);
 
-const API_URL    = process.env.REACT_APP_API_URL    || 'http://localhost:5000';
-const SOCKET_URL = process.env.REACT_APP_SOCKET_URL || 'http://localhost:5000';
+const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+const API_URL = process.env.REACT_APP_API_URL || (isLocalhost ? 'http://localhost:5000' : window.location.origin);
+const SOCKET_URL = process.env.REACT_APP_SOCKET_URL || (isLocalhost ? 'http://localhost:5000' : window.location.origin);
 
 export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState([]);

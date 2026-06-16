@@ -1,7 +1,7 @@
 // client/src/services/authService.js
 // Semua API call yang berhubungan dengan autentikasi
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_URL = process.env.REACT_APP_API_URL || '';
 
 /**
  * Login admin / petugas
@@ -9,11 +9,15 @@ const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
  * @param {string} password
  * @returns {{ token: string, user: object }}
  */
-export const loginUser = async (email, password) => {
+export const loginUser = async (identifier, password, type = 'admin') => {
+  const payload = type === 'warga' 
+    ? { nomor_whatsapp: identifier, password } 
+    : { email: identifier, password };
+
   const res = await fetch(`${API_URL}/api/auth/login`, {
     method:  'POST',
     headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ email, password }),
+    body:    JSON.stringify(payload),
   });
 
   const data = await res.json();

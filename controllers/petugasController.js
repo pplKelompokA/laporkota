@@ -26,11 +26,11 @@ const getPetugasById = (req, res) => {
 
 // POST tambah petugas
 const createPetugas = (req, res) => {
-    const { nama, email, no_hp, bidang, status } = req.body;
+    const { nama, email, no_hp, bidang, status, password } = req.body;
     if (!nama || !email) {
         return res.status(400).json({ success: false, message: "Nama dan email wajib diisi" });
     }
-    petugasModel.createPetugas({ nama, email, no_hp, bidang, status }, (err, result) => {
+    petugasModel.createPetugas({ nama, email, no_hp, bidang, status, password }, (err, result) => {
         if (err) {
             if (err.code === "ER_DUP_ENTRY") {
                 return res.status(400).json({ success: false, message: "Email sudah terdaftar" });
@@ -44,11 +44,11 @@ const createPetugas = (req, res) => {
 // PUT update petugas
 const updatePetugas = (req, res) => {
     const { id } = req.params;
-    const { nama, email, no_hp, bidang, status } = req.body;
+    const { nama, email, no_hp, bidang, status, password } = req.body;
     if (!nama || !email) {
         return res.status(400).json({ success: false, message: "Nama dan email wajib diisi" });
     }
-    petugasModel.updatePetugas(id, { nama, email, no_hp, bidang, status }, (err, result) => {
+    petugasModel.updatePetugas(id, { nama, email, no_hp, bidang, status, password }, (err, result) => {
         if (err) {
             return res.status(500).json({ success: false, message: "Gagal mengupdate petugas" });
         }
